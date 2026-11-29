@@ -1,12 +1,15 @@
 // D14 Shift planner: week grid (nurses × days), AI-proposed plan, warnings when the ratio or rest rule breaks
 // (danger chip on the cell), drag to change, Publish with confirm + note. AI drafts, a person confirms.
 import { CalendarCheck, GripVertical, Sparkles, TriangleAlert } from 'lucide-react';
-import { useState } from 'react';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Chip } from '../../components/Chips';
 import { Card, PageHeader } from '../../components/PageHeader';
+import { ShiftPlanEmpty } from '../../components/ShiftPlanEmpty';
 import { ReasonDialog } from '../../components/ReasonDialog';
-import { EmptyState, ErrorState, TableSkeleton } from '../../components/States';
+import { ErrorState, TableSkeleton } from '../../components/States';
 import { MIN_REST_HOURS, PATIENTS_PER_NURSE, ROSTER, SHIFTS, checkPlan, dayDate, nursesNeeded, proposePlan, rosterName, type Warning } from '../../mock/shifts';
 import type { ShiftCode } from '../../mock/types';
 import { useStore, useT } from '../../state/store';
@@ -35,6 +38,22 @@ export function ShiftPlanner() {
   const [drag, setDrag] = useState<{ id: string; d: number } | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
+  // Each AI proposal replays the fill-in animation: rows slide in, then the shift cells pop in across the week.
+  const [proposals, setProposals] = useState(0);
+  const grid = useRef<HTMLDivElement>(null);
+  useGSAP(
+    () => {
+      if (loading || !grid.current?.querySelector('tbody')) return;
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.timeline()
+          .from('tbody tr', { opacity: 0, x: -16, duration: 0.3, stagger: 0.05, ease: 'power2.out', clearProps: 'opacity,transform' })
+          .from('tbody td > div', { opacity: 0, scale: 0.85, duration: 0.25, stagger: 0.006, ease: 'back.out(1.6)', clearProps: 'opacity,transform' }, '-=0.2');
+      });
+      return () => mm.revert();
+    },
+    { scope: grid, dependencies: [proposals, loading, !!plan] },
+  );
 
   const patients = beds.filter((b) => b.status === 'occupied').length;
   const need = nursesNeeded(patients);
@@ -44,6 +63,7 @@ export function ShiftPlanner() {
   const propose = () => {
     const cells = proposePlan(patients);
     dispatch({ type: 'plan-set', cells, aiProposed: true });
+    setProposals((n) => n + 1);
     logAudit('AI proposed a shift plan', '');
     toast(t('shifts.proposedToast', { n: checkPlan(cells, patients).length }));
   };
@@ -105,13 +125,14 @@ export function ShiftPlanner() {
       />
 
       {loading ? <Card><TableSkeleton rows={8} /></Card> : error ? <Card><ErrorState onRetry={retry} /></Card> : !plan ? (
-        <Card>
-          <EmptyState
-            title={t('shifts.emptyTitle')}
-            body={t('shifts.emptyBody')}
-            action={<button type="button" onClick={propose} className="btn-primary"><Sparkles size={16} aria-hidden /> {t('shifts.propose')}</button>}
-          />
-        </Card>
+        <ShiftPlanEmpty
+          eyebrow={t('shifts.emptyEyebrow')}
+          title={t('shifts.emptyTitle')}
+          body={t('shifts.emptyBody')}
+          steps={[t('shifts.emptyStep1'), t('shifts.emptyStep2'), t('shifts.emptyStep3')]}
+          hint={t('shifts.emptyHint')}
+          action={<button type="button" onClick={propose} className="btn-primary btn-glossy h-12 px-6"><Sparkles size={18} aria-hidden /> {t('shifts.propose')}</button>}
+        />
       ) : (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center gap-3">
@@ -129,7 +150,7 @@ export function ShiftPlanner() {
           )}
 
           <Card>
-            <div className="overflow-x-auto">
+            <div ref={grid} className="overflow-x-auto">
               <table className="w-full border-collapse text-sm">
                 <caption className="sr-only">{t('screen.D14.title')}</caption>
                 <thead className="bg-surface">

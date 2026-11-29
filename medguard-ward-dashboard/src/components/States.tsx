@@ -81,7 +81,7 @@ export function NoAccess() {
   const t = useT();
   const desk = role === 'desk';
   return (
-    <div className="rounded-card border border-border-subtle bg-surface">
+    <div className="card-soft">
       <StateBox icon={ShieldX} tone="bg-neutral-bg text-neutral-text" title={t('state.noAccess')} body={t(desk ? 'state.noAccessBody' : 'state.noAccessSenior')}>
         <Link to={desk ? '/queue' : '/'} className="btn-primary">{t(desk ? 'state.goQueue' : 'state.goOverview')}</Link>
       </StateBox>

@@ -1,7 +1,8 @@
 // Dev panel: fake events and switches for testing on mock data. Not part of the real product.
 import { Wrench, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { onDevPanelToggle } from './devEvents';
 import { MOCK_OTP, MOCK_PIN } from '../mock/auth';
 import { ESCALATE_AFTER_SECS } from '../mock/incidents';
 import { LIVE_INTERVAL_MS } from '../mock/liveEvents';
@@ -52,6 +53,10 @@ export function DevPanel() {
     if (session === 'out') { setOpen(false); clearTimers(); }
   }, [session]);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  // The sidebar has its own Dev button; the floating one is for pages without the sidebar (login, choose ward, lock, update, maintenance).
+  const sidebarShown = session === 'in' && !forceUpdate && maintenance.mode !== 'now' && pathname !== '/login' && pathname !== '/ward';
+  useEffect(() => onDevPanelToggle(() => setOpen((o) => !o)), []);
 
   const switchRole = (r: Role) => {
     dispatch({ type: 'set-role', role: r });
@@ -70,12 +75,13 @@ export function DevPanel() {
     });
   };
 
+  if (!open && sidebarShown) return null;
   if (!open) {
     return (
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-6 left-[264px] z-[58] inline-flex h-10 items-center gap-2 rounded-full bg-ink-900 px-4 font-semibold text-surface shadow-float"
+        className="fixed bottom-6 left-[112px] z-[58] inline-flex h-10 items-center gap-2 rounded-full bg-ink-900 px-4 font-semibold text-surface shadow-float"
       >
         <Wrench size={16} aria-hidden /> Dev
       </button>
@@ -83,7 +89,7 @@ export function DevPanel() {
   }
 
   return (
-    <div role="dialog" aria-label="Dev panel" className="fixed bottom-6 left-[264px] z-[58] max-h-[85vh] w-80 overflow-y-auto rounded-dialog border border-border-subtle bg-surface p-4 shadow-float">
+    <div role="dialog" aria-label="Dev panel" className="fixed bottom-6 left-[112px] z-[58] max-h-[85vh] w-80 overflow-y-auto rounded-dialog border border-border-subtle bg-surface p-4 shadow-float">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 font-semibold"><Wrench size={16} aria-hidden /> Dev panel</h2>
         <button type="button" aria-label="Close Dev panel" onClick={() => setOpen(false)} className="btn-icon"><X size={20} aria-hidden /></button>

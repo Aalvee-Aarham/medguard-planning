@@ -64,7 +64,7 @@ export function PatientProfile() {
         <Card><ErrorState onRetry={retry} /></Card>
       ) : (
         <div className="space-y-6">
-          <PatientHeader patient={patient} bedId={patient.bed} sticky />
+          <PatientHeader patient={patient} bedId={patient.bed} passport />
 
           <div className="grid grid-cols-12 gap-6">
             <Card title={t('patient.summary')} className="col-span-5 self-start">

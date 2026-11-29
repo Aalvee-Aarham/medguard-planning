@@ -10,6 +10,7 @@ import { ErrorState, LoadingBlock } from '../../components/States';
 import { doseStats, type DoseCount } from '../../mock/incidents';
 import { useStore, useT } from '../../state/store';
 import { useMockLoad } from '../../utils/hooks';
+import { useMotionOk } from '../../utils/motion';
 
 type Group = 'byNurse' | 'byDrug' | 'byTime';
 type Part = 'onTime' | 'late' | 'missed';
@@ -60,6 +61,8 @@ function DoseTooltip({ active, payload, label }: TipProps<DoseCount>) {
 export function DoseCompliance() {
   const t = useT();
   const { lang } = useStore();
+  // Bars grow segment by segment (on time, then late, then missed); they redraw when the period or grouping changes.
+  const motion = useMotionOk();
   const { loading, error, retry } = useMockLoad();
   const [days, setDays] = useState<7 | 28>(28);
   const [group, setGroup] = useState<Group>('byNurse');
@@ -135,7 +138,10 @@ export function DoseCompliance() {
                         fill={color}
                         stroke="#FFFFFF"
                         strokeWidth={2}
-                        isAnimationActive={false}
+                        isAnimationActive={motion}
+                        animationBegin={i * 250}
+                        animationDuration={800}
+                        animationEasing="ease-out"
                         radius={i === DOSE_PARTS.length - 1 ? (horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]) : 0}
                       />
                     ))}

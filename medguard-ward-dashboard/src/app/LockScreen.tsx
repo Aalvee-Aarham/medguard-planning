@@ -37,7 +37,7 @@ export function LockScreen() {
         <LangToggle />
       </div>
       <div className="flex flex-1 items-start justify-center px-8 py-16">
-        <form onSubmit={submit} noValidate className="w-full max-w-md rounded-card border border-border-subtle bg-surface p-8">
+        <form onSubmit={submit} noValidate className="w-full max-w-md card-soft p-8">
           <div className="flex items-center gap-3">
             <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-lg font-semibold text-primary-700">{initials}</span>
             <div>

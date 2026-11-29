@@ -49,7 +49,7 @@ export function SwapRequests() {
     const toShift = plan?.cells[req.toId][req.day];
     const adds = req.status === 'open' ? newWarnings(req) : [];
     return (
-      <li key={req.id} className="rounded-card border border-border-subtle bg-surface p-4">
+      <li key={req.id} className="card-soft p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <p className="flex flex-wrap items-center gap-2 text-lg font-semibold">
             {rosterName(req.fromId)} <ArrowLeftRight size={18} aria-label={t('swaps.with')} className="text-ink-500" /> {rosterName(req.toId)}
