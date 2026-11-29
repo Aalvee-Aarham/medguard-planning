@@ -48,6 +48,10 @@ interface State {
   serverDown: boolean;
   forceErrors: boolean;
   quickLock: boolean;
+  /** This app version is blocked until it is updated (a safety fix shipped). */
+  forceUpdate: boolean;
+  /** Planned downtime: a notice before it starts, a full page while it runs. */
+  maintenance: { mode: 'off' | 'scheduled' | 'now'; start: string; end: string };
 }
 
 type Action =
@@ -82,7 +86,9 @@ type Action =
   | { type: 'audit'; entry: AuditEntry }
   | { type: 'toast'; toast: Toast }
   | { type: 'toast-done'; id: string }
-  | { type: 'set-flag'; flag: 'liveOn' | 'serverDown' | 'forceErrors' | 'quickLock'; value: boolean }
+  | { type: 'set-flag'; flag: 'liveOn' | 'serverDown' | 'forceErrors' | 'quickLock' | 'forceUpdate'; value: boolean }
+  | { type: 'set-maintenance'; mode: 'off' | 'scheduled' | 'now'; at: string }
+  | { type: 'empty-lists' }
   | { type: 'line-decide'; orderId: string; lineId: string; status: 'approved' | 'rejected'; by: string; at: string; reason?: string; edit?: { dose: string; frequency: string } }
   | { type: 'order-add'; order: MedOrder }
   | { type: 'reset' };
@@ -136,6 +142,8 @@ function freshState(): State {
     serverDown: false,
     forceErrors: false,
     quickLock: false,
+    forceUpdate: false,
+    maintenance: { mode: 'off', start: '', end: '' },
   };
 }
 
@@ -407,6 +415,21 @@ function reducer(state: State, action: Action): State {
       return { ...state, toasts: [...state.toasts, action.toast] };
     case 'toast-done':
       return { ...state, toasts: state.toasts.filter((t) => t.id !== action.id) };
+    case 'set-maintenance': {
+      // Scheduled: tonight 2:00 to 3:00 AM. Now: started just now, back in 45 minutes.
+      const now = new Date(action.at);
+      if (action.mode === 'now') {
+        return { ...state, maintenance: { mode: 'now', start: action.at, end: new Date(now.getTime() + 45 * 60_000).toISOString() } };
+      }
+      const start = new Date(now);
+      start.setHours(2, 0, 0, 0);
+      if (start <= now) start.setDate(start.getDate() + 1);
+      const end = new Date(start.getTime() + 60 * 60_000);
+      return { ...state, maintenance: { mode: action.mode, start: start.toISOString(), end: end.toISOString() } };
+    }
+    case 'empty-lists':
+      // Dev: empties every list, to check each screen's empty state.
+      return { ...state, queue: [], alerts: [], incidents: [], swaps: [], orders: [], cameraEvents: [], alarmId: null };
     case 'set-flag':
       return { ...state, [action.flag]: action.value };
     case 'reset':

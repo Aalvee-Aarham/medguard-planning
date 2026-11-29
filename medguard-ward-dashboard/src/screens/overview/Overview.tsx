@@ -33,8 +33,9 @@ const TIER_TONE: Record<AlertTier, Tone> = { critical: 'danger', high: 'warning'
 const TIER_ICON: Record<AlertTier, string> = { critical: 'text-danger-text', high: 'text-warning-text', normal: 'text-ink-700' };
 
 function OverviewSkeleton() {
+  const t = useT();
   return (
-    <div role="status" aria-label="Loading" className="grid grid-cols-12 gap-6">
+    <div role="status" aria-label={t('state.loading')} className="grid grid-cols-12 gap-6">
       {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="col-span-3 h-[124px]" />)}
       <Skeleton className="col-span-12 h-[400px] 2xl:col-span-8" />
       <Skeleton className="col-span-5 h-[400px] 2xl:col-span-4" />

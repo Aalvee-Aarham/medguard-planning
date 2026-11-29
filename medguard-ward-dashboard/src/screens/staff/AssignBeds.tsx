@@ -61,7 +61,7 @@ export function AssignBeds() {
       {dirty && <p role="status" className="mb-4 rounded-control border border-primary-100 bg-primary-50 p-3 text-sm font-semibold text-primary-700">{t('assignBeds.unsaved', { n: changes.length })}</p>}
 
       {loading ? (
-        <div role="status" aria-label="Loading" className="grid grid-cols-3 gap-6">{nurses.map((n) => <Skeleton key={n.id} className="h-96" />)}</div>
+        <div role="status" aria-label={t('state.loading')} className="grid grid-cols-3 gap-6">{nurses.map((n) => <Skeleton key={n.id} className="h-96" />)}</div>
       ) : error ? (
         <Card><ErrorState onRetry={retry} /></Card>
       ) : (

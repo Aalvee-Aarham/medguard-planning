@@ -107,7 +107,7 @@ export function BedDetail() {
       />
 
       {loading ? (
-        <div role="status" aria-label="Loading" className="grid grid-cols-12 gap-6">
+        <div role="status" aria-label={t('state.loading')} className="grid grid-cols-12 gap-6">
           <Skeleton className="col-span-5 h-64" />
           <Skeleton className="col-span-7 h-64" />
         </div>

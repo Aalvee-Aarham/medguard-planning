@@ -58,7 +58,7 @@ export function CameraWall() {
       />
 
       {loading ? (
-        <div role="status" aria-label="Loading" className={`grid gap-6 ${spec.cols}`}>
+        <div role="status" aria-label={t('state.loading')} className={`grid gap-6 ${spec.cols}`}>
           {shown.map((c) => <Skeleton key={c.id} className="aspect-video" />)}
         </div>
       ) : error ? (

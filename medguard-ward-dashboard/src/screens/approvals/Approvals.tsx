@@ -10,7 +10,7 @@ import { PatientHeader } from '../../components/Patient';
 import { ReasonDialog } from '../../components/ReasonDialog';
 import { EmptyState, ErrorState, Skeleton } from '../../components/States';
 import { PATIENTS } from '../../mock/data';
-import { allergyConflict, LOW_CONFIDENCE } from '../../mock/medicines';
+import { allergyConflict, freqText, LOW_CONFIDENCE } from '../../mock/medicines';
 import type { MedLine, MedOrder, Patient } from '../../mock/types';
 import { useStore, useT } from '../../state/store';
 import { formatTime } from '../../utils/format';
@@ -72,7 +72,7 @@ function LineCard({ order, line, index, patient, active, onActive }: {
             {line.status === 'rejected' && <Chip tone="danger" icon={CircleX}>{t('approval.status.rejected')}</Chip>}
             {!done && <Chip tone="warning" icon={Hourglass}>{t('patient.awaitingOne')}</Chip>}
           </div>
-          <p className="text-ink-700 tabular-nums">{line.frequency} · {line.times.join(', ')}</p>
+          <p className="text-ink-700 tabular-nums">{freqText(t, line.frequency)} · {line.times.join(', ')}</p>
 
           {clash && (
             <p role={done ? undefined : 'alert'} className="flex items-start gap-2 rounded-control border border-danger-border bg-danger-bg px-3 py-2 font-semibold text-danger-text">
@@ -300,7 +300,7 @@ export function Approvals() {
     <>
       <PageHeader title={t('screen.D21.title')} subtitle={lines ? t('approval.subtitle', { n: lines, orders: waiting.length }) : t('approval.subtitleNone')} />
       {loading ? (
-        <div role="status" aria-label="Loading" className="grid grid-cols-[240px_1fr] gap-6 2xl:grid-cols-[280px_1fr]">
+        <div role="status" aria-label={t('state.loading')} className="grid grid-cols-[240px_1fr] gap-6 2xl:grid-cols-[280px_1fr]">
           <Skeleton className="h-64" />
           <Skeleton className="h-96" />
         </div>

@@ -4,7 +4,7 @@
 import { ArrowDownRight, ArrowUpRight, BedDouble, Clock, Download, Printer, Siren, type LucideIcon } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, PageHeader } from '../../components/PageHeader';
-import { ErrorState, Skeleton } from '../../components/States';
+import { ErrorState, LoadingBlock } from '../../components/States';
 import { average, pilotWeeks, type WeekPoint } from '../../mock/incidents';
 import { useStore, useT } from '../../state/store';
 import { formatDate } from '../../utils/format';
@@ -79,7 +79,7 @@ export function Reports() {
         }
       />
 
-      {loading ? <Skeleton className="h-96" /> : error ? <Card><ErrorState onRetry={retry} /></Card> : (
+      {loading ? <LoadingBlock className="h-96" /> : error ? <Card><ErrorState onRetry={retry} /></Card> : (
         <div className="space-y-6">
           <div className="grid grid-cols-3 gap-6 print:grid-cols-3">
             {METRICS.map(({ key, icon: Icon, better }) => {

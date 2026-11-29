@@ -9,9 +9,16 @@ export function Skeleton({ className = '' }: { className?: string }) {
   return <div aria-hidden className={`animate-pulse rounded-control bg-border-subtle ${className}`} />;
 }
 
+/** One grey block that screen readers announce as "Loading". */
+export function LoadingBlock({ className = '' }: { className?: string }) {
+  const t = useT();
+  return <div role="status" aria-label={t('state.loading')}><Skeleton className={className} /></div>;
+}
+
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
+  const t = useT();
   return (
-    <div role="status" aria-label="Loading" className="space-y-2 p-4">
+    <div role="status" aria-label={t('state.loading')} className="space-y-2 p-4">
       <Skeleton className="h-8 w-1/3" />
       {Array.from({ length: rows }, (_, i) => <Skeleton key={i} className="h-10" />)}
     </div>
@@ -68,12 +75,15 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
   );
 }
 
+/** Says why, who to ask, and offers the user's own home page. */
 export function NoAccess() {
+  const { role } = useStore();
   const t = useT();
+  const desk = role === 'desk';
   return (
     <div className="rounded-card border border-border-subtle bg-surface">
-      <StateBox icon={ShieldX} tone="bg-neutral-bg text-neutral-text" title={t('state.noAccess')} body={t('state.noAccessBody')}>
-        <Link to="/queue" className="btn-primary">{t('state.goQueue')}</Link>
+      <StateBox icon={ShieldX} tone="bg-neutral-bg text-neutral-text" title={t('state.noAccess')} body={t(desk ? 'state.noAccessBody' : 'state.noAccessSenior')}>
+        <Link to={desk ? '/queue' : '/'} className="btn-primary">{t(desk ? 'state.goQueue' : 'state.goOverview')}</Link>
       </StateBox>
     </div>
   );

@@ -6,7 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BedStatusChip, PriorityBadge } from '../../components/Chips';
 import { Card, PageHeader } from '../../components/PageHeader';
 import { ReasonDialog } from '../../components/ReasonDialog';
-import { EmptyState, ErrorState, Skeleton } from '../../components/States';
+import { EmptyState, ErrorState, LoadingBlock } from '../../components/States';
 import { rankQueue, type Ranked } from '../../mock/queue';
 import { useStore, useT } from '../../state/store';
 import { useMockLoad, useNow } from '../../utils/hooks';
@@ -73,7 +73,7 @@ export function AssignBed() {
   return (
     <>
       <PageHeader title={title} subtitle={<span className="flex items-center gap-2"><BedStatusChip status={bed.status} /> {t('bedType.General')}</span>} back={back} />
-      {loading ? <Skeleton className="h-64 max-w-3xl" /> : error ? <Card><ErrorState onRetry={retry} /></Card> : !top ? (
+      {loading ? <LoadingBlock className="h-64 max-w-3xl" /> : error ? <Card><ErrorState onRetry={retry} /></Card> : !top ? (
         <Card><EmptyState title={t('queue.empty')} body={t('assign.noneBody')} action={<Link to="/queue/add" className="btn-secondary">{t('screen.D9.title')}</Link>} /></Card>
       ) : (
         <div className="max-w-3xl space-y-6">

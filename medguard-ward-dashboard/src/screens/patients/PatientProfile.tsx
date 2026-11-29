@@ -8,7 +8,7 @@ import { PatientHeader, RISK_TONE } from '../../components/Patient';
 import { EmptyState, ErrorState, Skeleton } from '../../components/States';
 import { canSee } from '../../app/access';
 import { DOCTOR } from '../../mock/data';
-import { allergyConflict } from '../../mock/medicines';
+import { allergyConflict, freqText } from '../../mock/medicines';
 import { useStore, useT } from '../../state/store';
 import { formatDate, formatTime } from '../../utils/format';
 import { useAgo, useMockLoad } from '../../utils/hooks';
@@ -56,7 +56,7 @@ export function PatientProfile() {
       />
 
       {loading ? (
-        <div role="status" aria-label="Loading" className="space-y-6">
+        <div role="status" aria-label={t('state.loading')} className="space-y-6">
           <Skeleton className="h-32" />
           <Skeleton className="h-64" />
         </div>
@@ -130,7 +130,7 @@ export function PatientProfile() {
                               {clash && <span className="mt-1 flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-danger-text"><TriangleAlert size={16} aria-hidden /> {t('approval.conflictShort', { allergy: clash })}</span>}
                             </th>
                             <td className="whitespace-nowrap px-4 tabular-nums">{line.dose} · {line.route}</td>
-                            <td className="px-4 tabular-nums">{line.frequency}</td>
+                            <td className="px-4 tabular-nums">{freqText(t, line.frequency)}</td>
                           </tr>
                         );
                       })}

@@ -25,7 +25,7 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
 
 export function DevPanel() {
   const [open, setOpen] = useState(false);
-  const { role, session, liveOn, serverDown, forceErrors, quickLock, audit, beds, queue, cameras, incidents, orders, dispatch } = useStore();
+  const { role, session, liveOn, serverDown, forceErrors, quickLock, forceUpdate, maintenance, audit, beds, queue, cameras, incidents, orders, dispatch } = useStore();
   const rx4Sent = orders.some((o) => o.id === 'RX-304');
   const mizanur = queue.find((q) => q.id === 'Q-3');
   const cam2Online = cameras.find((c) => c.id === 'CAM-02')?.online ?? true;
@@ -102,6 +102,17 @@ export function DevPanel() {
         <Toggle label={`Live events (every ${LIVE_INTERVAL_MS / 1000} s)`} checked={liveOn} onChange={(v) => dispatch({ type: 'set-flag', flag: 'liveOn', value: v })} />
         <Toggle label="Hospital server unreachable" checked={serverDown} onChange={(v) => dispatch({ type: 'set-flag', flag: 'serverDown', value: v })} />
         <Toggle label="Force errors" checked={forceErrors} onChange={(v) => dispatch({ type: 'set-flag', flag: 'forceErrors', value: v })} />
+        <Toggle label="Forced update (old version)" checked={forceUpdate} onChange={(v) => dispatch({ type: 'set-flag', flag: 'forceUpdate', value: v })} />
+        <fieldset className="py-1">
+          <legend className="text-sm font-semibold text-ink-700">Maintenance</legend>
+          {(['off', 'scheduled', 'now'] as const).map((m) => (
+            <label key={m} className="flex h-9 cursor-pointer items-center gap-2">
+              <input type="radio" name="dev-maint" checked={maintenance.mode === m} onChange={() => dispatch({ type: 'set-maintenance', mode: m, at: new Date().toISOString() })} className="h-5 w-5 accent-primary-600" />
+              {m === 'off' ? 'Off' : m === 'scheduled' ? 'Scheduled tonight' : 'Happening now'}
+            </label>
+          ))}
+        </fieldset>
+        <button type="button" onClick={() => dispatch({ type: 'empty-lists' })} className="btn-secondary mb-2 h-10 w-full text-sm">Empty all lists (test empty states)</button>
       </div>
 
       <div className="mt-2 space-y-2 border-t border-border-subtle pt-2">

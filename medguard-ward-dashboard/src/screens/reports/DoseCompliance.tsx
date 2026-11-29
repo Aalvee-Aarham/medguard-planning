@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, PageHeader } from '../../components/PageHeader';
 import { StatTile } from '../../components/StatTile';
-import { ErrorState, Skeleton } from '../../components/States';
+import { ErrorState, LoadingBlock } from '../../components/States';
 import { doseStats, type DoseCount } from '../../mock/incidents';
 import { useStore, useT } from '../../state/store';
 import { useMockLoad } from '../../utils/hooks';
@@ -89,7 +89,7 @@ export function DoseCompliance() {
         }
       />
 
-      {loading ? <Skeleton className="h-96" /> : error ? <Card><ErrorState onRetry={retry} /></Card> : (
+      {loading ? <LoadingBlock className="h-96" /> : error ? <Card><ErrorState onRetry={retry} /></Card> : (
         <div className="space-y-6">
           <div className="grid grid-cols-3 gap-6">
             <StatTile label={t('dose.onTime')} value={`${pct(all.onTime, allTotal)}%`} icon={CircleCheck} trend={t('dose.ofDoses', { n: all.onTime, total: allTotal })} />

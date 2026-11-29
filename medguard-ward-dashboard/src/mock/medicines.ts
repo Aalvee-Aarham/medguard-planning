@@ -92,3 +92,10 @@ export function nextTime(times: string[], now = new Date()): string | undefined 
   const sorted = [...times].sort();
   return sorted.find((t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3)) >= mins) ?? sorted[0];
 }
+
+/** Common frequencies, shown in the user's language. Anything else (typed by the approver) shows as written. */
+const FREQ_KEY: Record<string, string> = {
+  'Once daily': 'freq.once', 'Twice daily': 'freq.twice', '3 times daily': 'freq.three', 'At night': 'freq.night',
+  'Before breakfast': 'freq.beforeBreakfast', 'Before meals': 'freq.beforeMeals', 'Every 6 hours if needed': 'freq.prn6',
+};
+export const freqText = (t: (key: string) => string, frequency: string) => (FREQ_KEY[frequency] ? t(FREQ_KEY[frequency]) : frequency);

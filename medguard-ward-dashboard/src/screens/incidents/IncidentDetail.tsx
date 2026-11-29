@@ -6,7 +6,7 @@ import { Link, useParams } from 'react-router-dom';
 import { CameraFeed } from '../../components/CameraFeed';
 import { Chip } from '../../components/Chips';
 import { Card, PageHeader } from '../../components/PageHeader';
-import { EmptyState, ErrorState, Skeleton } from '../../components/States';
+import { EmptyState, ErrorState, LoadingBlock } from '../../components/States';
 import type { CameraEvent, IncidentStep } from '../../mock/types';
 import { useStore, useT } from '../../state/store';
 import { formatDate, formatTime } from '../../utils/format';
@@ -77,7 +77,7 @@ export function IncidentDetail() {
         }
       />
 
-      {loading ? <Skeleton className="h-80" /> : error ? <Card><ErrorState onRetry={retry} /></Card> : (
+      {loading ? <LoadingBlock className="h-80" /> : error ? <Card><ErrorState onRetry={retry} /></Card> : (
         <div className="grid grid-cols-12 gap-6">
           <Card title={t('incident.timeline')} className="col-span-12 xl:col-span-7">
             <ol className="p-4">
