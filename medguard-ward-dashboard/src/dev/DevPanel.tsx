@@ -25,7 +25,8 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
 
 export function DevPanel() {
   const [open, setOpen] = useState(false);
-  const { role, session, liveOn, serverDown, forceErrors, quickLock, audit, beds, queue, cameras, incidents, dispatch } = useStore();
+  const { role, session, liveOn, serverDown, forceErrors, quickLock, audit, beds, queue, cameras, incidents, orders, dispatch } = useStore();
+  const rx4Sent = orders.some((o) => o.id === 'RX-304');
   const mizanur = queue.find((q) => q.id === 'Q-3');
   const cam2Online = cameras.find((c) => c.id === 'CAM-02')?.online ?? true;
   const fallOpen = incidents.some((i) => i.kind === 'fall' && !i.timeline.some((s) => s.step === 'acknowledged'));
@@ -144,6 +145,31 @@ export function DevPanel() {
         >
           New urgency request (Mizanur)
         </button>
+      </div>
+
+      <div className="mt-4 space-y-2 border-t border-border-subtle pt-4">
+        <p className="text-sm font-semibold text-ink-700">Medicines (from the Ward app)</p>
+        <button
+          type="button"
+          disabled={rx4Sent || beds.find((b) => b.id === 4)?.patientId !== 'P-1004'}
+          onClick={() => {
+            const at = new Date().toISOString();
+            dispatch({
+              type: 'order-add',
+              order: {
+                id: 'RX-304', patientId: 'P-1004', bedId: 4, source: 'photo', prescriber: 'Dr. Karim Hossain', submittedBy: 'Nurse Rina Akter', submittedAt: at,
+                lines: [
+                  { id: 'RX-304-1', drug: 'Lamotrigine', dose: '25 mg', route: 'Oral', frequency: 'Once daily', times: ['08:00'], confidence: 0.93, status: 'pending' },
+                  { id: 'RX-304-2', drug: 'Folic acid', dose: '5 mg', route: 'Oral', frequency: 'Once daily', times: ['08:00'], confidence: 0.96, status: 'pending' },
+                ],
+              },
+            });
+          }}
+          className="btn-secondary h-10 w-full text-sm"
+        >
+          New prescription to approve (Bed 4)
+        </button>
+        <p className="text-xs text-ink-500">Approvals only show for "Manager as senior nurse".</p>
       </div>
 
       <div className="mt-4 space-y-2 border-t border-border-subtle pt-4">

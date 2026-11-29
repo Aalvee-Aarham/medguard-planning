@@ -1,7 +1,8 @@
 // D7 Bed detail: current patient, history, cleaning log, mapped camera.
-import { Cctv, CircleCheck, Sparkles, TriangleAlert, UserRound, Wifi } from 'lucide-react';
+import { Cctv, Sparkles, TriangleAlert, UserRound, Wifi } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
-import { BedStatusChip, Chip, type Tone } from '../../components/Chips';
+import { BedStatusChip, Chip } from '../../components/Chips';
+import { AllergyStrip, RISK_TONE } from '../../components/Patient';
 import { Card, PageHeader } from '../../components/PageHeader';
 import { EmptyState, ErrorState, Skeleton } from '../../components/States';
 import { CAMERA_BEDS, PATIENTS } from '../../mock/data';
@@ -12,7 +13,6 @@ import { useAgo, useMockLoad } from '../../utils/hooks';
 import { useMarkReady } from './useMarkReady';
 
 const CLEANING = new Set<BedEvent['kind']>(['cleaningStart', 'cleaningDone', 'markedReady']);
-const RISK_TONE: Record<Patient['fallRisk'], Tone> = { high: 'danger', medium: 'warning', low: 'neutral' };
 
 function PatientCard({ patient }: { patient?: Patient }) {
   const t = useT();
@@ -33,17 +33,10 @@ function PatientCard({ patient }: { patient?: Patient }) {
           </p>
         </div>
         {/* Allergies always visible; "No known allergies" written, never blank (safety rule 5). */}
-        {patient.allergies.length ? (
-          <p className="flex items-center gap-2 rounded-control border border-danger-border bg-danger-bg px-3 py-2 font-semibold text-danger-text">
-            <TriangleAlert size={20} aria-hidden className="shrink-0" /> {t('bedDetail.allergies', { list: patient.allergies.join(', ') })}
-          </p>
-        ) : (
-          <p className="flex items-center gap-2 rounded-control border border-border-subtle bg-neutral-bg px-3 py-2 font-semibold text-neutral-text">
-            <CircleCheck size={20} aria-hidden className="shrink-0" /> {t('bedDetail.noAllergies')}
-          </p>
-        )}
+        <AllergyStrip allergies={patient.allergies} />
         <Chip tone={RISK_TONE[patient.fallRisk]} icon={TriangleAlert}>{t(`fallRisk.${patient.fallRisk}`)}</Chip>
         <p className="text-ink-700">{patient.summary}</p>
+        <Link to={`/patients/${patient.id}`} className="btn-secondary">{t('patient.openProfile')}</Link>
       </div>
     </Card>
   );

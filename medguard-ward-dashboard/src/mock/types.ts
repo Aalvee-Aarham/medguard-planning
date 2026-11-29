@@ -134,7 +134,7 @@ export interface Incident {
 }
 
 export type AlertTier = 'critical' | 'high' | 'normal';
-export type AlertKind = 'fall' | 'overdue' | 'visit' | 'bed' | 'request' | 'camera' | 'test';
+export type AlertKind = 'fall' | 'overdue' | 'visit' | 'bed' | 'request' | 'camera' | 'approval' | 'test';
 
 /** Text stored as a translation key + values, so it switches language. Drug and person names stay as written. */
 export interface Msg {
@@ -188,4 +188,49 @@ export interface AuditEntry {
   by: string;
   action: string;
   reason: string;
+}
+
+/** A medicine the patient is already on (approved). Read-only in the dashboard. */
+export interface ActiveMed {
+  drug: string;
+  dose: string;
+  route: string;
+  /** Times of day, "08:00". */
+  times: string[];
+}
+
+export type LineStatus = 'pending' | 'approved' | 'rejected';
+
+/** One medicine line read by the AI from a prescription photo, or typed by a nurse (W33, W34). */
+export interface MedLine {
+  id: string;
+  drug: string;
+  dose: string;
+  route: string;
+  /** How often, as written: "Once daily", "3 times daily". */
+  frequency: string;
+  times: string[];
+  /** AI reading confidence 0..1; below 0.75 the line is marked "check against the image". Absent for typed lines. */
+  confidence?: number;
+  /** What the prescription really says, when the AI misread it (mock only: drawn on the image). */
+  asWritten?: string;
+  status: LineStatus;
+  decidedBy?: string;
+  decidedAt?: string;
+  /** Why it was rejected, approved despite a warning, or edited. */
+  reason?: string;
+  /** Set when the approver corrected the AI reading; keeps what was read. */
+  editedFrom?: string;
+}
+
+export interface MedOrder {
+  id: string;
+  patientId: string;
+  bedId: number;
+  /** Photo of a paper prescription (AI-read) or typed by a nurse in the Ward app. */
+  source: 'photo' | 'typed';
+  prescriber: string;
+  submittedBy: string;
+  submittedAt: string;
+  lines: MedLine[];
 }

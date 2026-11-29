@@ -22,6 +22,9 @@ import { AssignBed } from '../screens/queue/AssignBed';
 import { Queue } from '../screens/queue/Queue';
 import { UrgencyRequests } from '../screens/queue/UrgencyRequests';
 import { Placeholder } from '../screens/Placeholder';
+import { Approvals } from '../screens/approvals/Approvals';
+import { PatientDirectory } from '../screens/patients/PatientDirectory';
+import { PatientProfile } from '../screens/patients/PatientProfile';
 import { useStore, useT } from '../state/store';
 import { canSee } from './access';
 import { SCREENS, type Section } from './screens';
@@ -76,6 +79,8 @@ const BUILT: Record<string, () => React.ReactElement> = {
   D17: IncidentDetail,
   D18: DoseCompliance,
   D19: Reports,
+  D20: PatientDirectory,
+  D21: Approvals,
 };
 
 export function AppRoutes() {
@@ -91,6 +96,8 @@ export function AppRoutes() {
             <Route key={s.id} path={s.path} element={<RoleGate section={s.section}>{Screen ? <Screen /> : <Placeholder screen={s} />}</RoleGate>} />
           );
         })}
+        {/* D20 read-only profile, opened from the directory. */}
+        <Route path="/patients/:patientId" element={<RoleGate section="patients"><PatientProfile /></RoleGate>} />
         <Route path="/dev/screens" element={<ScreenIndex />} />
         <Route path="/dev/components" element={<ComponentGallery />} />
         <Route path="*" element={<NotFound />} />

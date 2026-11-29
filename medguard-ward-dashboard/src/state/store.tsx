@@ -6,8 +6,9 @@ import { CLEANER, DOCTOR, PATIENTS, QUEUE, STAFF, USERS, WARDS, initialAlerts, i
 import { raise } from '../mock/queue';
 import { applySwap, initialSwaps, nextMonday } from '../mock/shifts';
 import { initialIncidents } from '../mock/incidents';
+import { initialOrders } from '../mock/medicines';
 import { LIVE_INTERVAL_MS, nextLiveEvent } from '../mock/liveEvents';
-import type { Alert, AuditEntry, Bed, BedEvent, Camera, CameraEvent, Incident, QueueEntry, Role, ShiftPlan, Staff, SwapRequest, User, Ward } from '../mock/types';
+import type { Alert, AuditEntry, Bed, BedEvent, Camera, CameraEvent, Incident, MedOrder, QueueEntry, Role, ShiftPlan, Staff, SwapRequest, User, Ward } from '../mock/types';
 
 export type Lang = 'en' | 'bn';
 
@@ -33,6 +34,8 @@ interface State {
   shiftPlan: ShiftPlan | null;
   swaps: SwapRequest[];
   incidents: Incident[];
+  /** Medicine orders waiting for approval (D21) and the ones already decided. */
+  orders: MedOrder[];
   /** Fall incident currently shown full screen to the manager (after escalation). */
   alarmId: string | null;
   cameraEvents: CameraEvent[];
@@ -80,6 +83,8 @@ type Action =
   | { type: 'toast'; toast: Toast }
   | { type: 'toast-done'; id: string }
   | { type: 'set-flag'; flag: 'liveOn' | 'serverDown' | 'forceErrors' | 'quickLock'; value: boolean }
+  | { type: 'line-decide'; orderId: string; lineId: string; status: 'approved' | 'rejected'; by: string; at: string; reason?: string; edit?: { dose: string; frequency: string } }
+  | { type: 'order-add'; order: MedOrder }
   | { type: 'reset' };
 
 const PREFS_KEY = 'mg-dashboard-prefs';
@@ -120,6 +125,7 @@ function freshState(): State {
     shiftPlan: null,
     swaps: initialSwaps(),
     incidents: initialIncidents(),
+    orders: initialOrders(),
     alarmId: null,
     cameraEvents: initialCameraEvents(beds),
     alerts: initialAlerts(),
@@ -362,6 +368,39 @@ function reducer(state: State, action: Action): State {
         queue: state.queue.filter((q) => q.id !== entry.id),
       };
     }
+    case 'order-add': {
+      // A new prescription from the Ward app (faked by the Dev panel).
+      if (state.orders.some((o) => o.id === action.order.id)) return state;
+      const patient = PATIENTS.find((p) => p.id === action.order.patientId)?.name ?? '';
+      return {
+        ...state,
+        orders: [...state.orders, action.order],
+        alerts: [
+          {
+            id: `rx-${action.order.id}`, tier: 'normal', kind: 'approval', bedId: action.order.bedId, at: action.order.submittedAt, acknowledged: false,
+            title: { key: 'alert.approval.title', vars: { bed: action.order.bedId } },
+            detail: { key: 'alert.approval.detail', vars: { patient, n: action.order.lines.length } },
+          } satisfies Alert,
+          ...state.alerts,
+        ].slice(0, MAX_ALERTS),
+      };
+    }
+    case 'line-decide':
+      return {
+        ...state,
+        orders: state.orders.map((o) => (o.id !== action.orderId ? o : {
+          ...o,
+          lines: o.lines.map((l) => {
+            if (l.id !== action.lineId || l.status !== 'pending') return l;
+            const edited = action.edit && (action.edit.dose !== l.dose || action.edit.frequency !== l.frequency);
+            return {
+              ...l,
+              ...(edited ? { dose: action.edit!.dose, frequency: action.edit!.frequency, editedFrom: `${l.dose} · ${l.frequency}` } : {}),
+              status: action.status, decidedBy: action.by, decidedAt: action.at, reason: action.reason || undefined,
+            };
+          }),
+        })),
+      };
     case 'audit':
       return { ...state, audit: [action.entry, ...state.audit] };
     case 'toast':

@@ -16,7 +16,7 @@ const GROUPS: { id: string; sections: Section[] }[] = [
 ];
 
 export function Sidebar() {
-  const { role, queue, lang, dispatch } = useStore();
+  const { role, queue, orders, lang, dispatch } = useStore();
   const t = useT();
   const { pathname } = useLocation();
   const nav = useRef<HTMLElement>(null);
@@ -24,6 +24,8 @@ export function Sidebar() {
 
   // Urgency requests waiting for an answer (D10): shown as a count on Queue.
   const openRequests = queue.filter((q) => q.urgencyRequest?.status === 'open').length;
+  // Medicine lines waiting for approval (D21).
+  const waitingLines = orders.reduce((n, o) => n + o.lines.filter((l) => l.status === 'pending').length, 0);
 
   // Move the highlight under the active link; measure again when the language or text size changes it.
   useLayoutEffect(() => {
@@ -89,6 +91,12 @@ export function Sidebar() {
                           <Icon size={20} strokeWidth={1.75} />
                         </span>
                         <span className="min-w-0 flex-1 leading-5">{t(`nav.${section}`)}</span>
+                        {section === 'approvals' && waitingLines > 0 && (
+                          <span className="shrink-0 rounded-full bg-warning-text px-2 text-sm tabular-nums text-surface" title={t('nav.waitingLines', { n: waitingLines })}>
+                            {waitingLines}
+                            <span className="sr-only"> {t('nav.waitingLines', { n: waitingLines })}</span>
+                          </span>
+                        )}
                         {section === 'queue' && openRequests > 0 && (
                           <span className="shrink-0 rounded-full bg-primary-600 px-2 text-sm tabular-nums text-surface" title={t('nav.openRequests', { n: openRequests })}>
                             {openRequests}
