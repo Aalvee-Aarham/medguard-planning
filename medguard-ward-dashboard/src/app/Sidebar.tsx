@@ -91,7 +91,7 @@ export function Sidebar() {
 
         {/* Testing tool: only in npm run dev, removed from the real build. */}
         {import.meta.env.DEV && (
-          <button type="button" onClick={openDevPanel} className="rail-tile group relative ml-1 hidden h-11 w-11 shrink-0 md:grid place-items-center rounded-[14px] !bg-ink-900 !text-surface md:ml-0 md:mt-3 md:h-[48px] md:w-[48px] md:rounded-[16px]">
+          <button type="button" data-dev-toggle onClick={openDevPanel} className="rail-tile group relative ml-1 hidden h-11 w-11 shrink-0 md:grid place-items-center rounded-[14px] !bg-ink-900 !text-surface md:ml-0 md:mt-3 md:h-[48px] md:w-[48px] md:rounded-[16px]">
             <Wrench size={20} strokeWidth={1.75} aria-hidden />
             <span className="rail-tip">Dev</span>
           </button>

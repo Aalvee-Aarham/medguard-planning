@@ -58,6 +58,24 @@ export function DevPanel() {
   const sidebarShown = session === 'in' && !forceUpdate && maintenance.mode !== 'now' && pathname !== '/login' && pathname !== '/ward';
   useEffect(() => onDevPanelToggle(() => setOpen((o) => !o)), []);
 
+  // Close on a click or tap anywhere outside the panel, or on Escape. The Dev buttons themselves toggle it.
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (!target || panel.current?.contains(target) || target.closest('[data-dev-toggle]')) return;
+      setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+
   const switchRole = (r: Role) => {
     dispatch({ type: 'set-role', role: r });
     if (r === 'desk') navigate('/queue');
@@ -78,7 +96,7 @@ export function DevPanel() {
   if (!open && sidebarShown) {
     // Phones: the rail has no Dev tile, so a round button floats bottom-right.
     return (
-      <button key="dev-phone" type="button" onClick={() => setOpen(true)} className="fixed bottom-24 right-3 z-[58] grid size-12 place-items-center rounded-full border border-border-input bg-surface text-ink-700 shadow-float md:hidden">
+      <button key="dev-phone" data-dev-toggle type="button" onClick={() => setOpen(true)} className="fixed bottom-24 right-3 z-[58] grid size-12 place-items-center rounded-full border border-border-input bg-surface text-ink-700 shadow-float md:hidden">
         <Wrench size={20} aria-hidden /><span className="sr-only">Dev</span>
       </button>
     );
@@ -87,6 +105,7 @@ export function DevPanel() {
     return (
       <button
         key="dev-float"
+        data-dev-toggle
         type="button"
         onClick={() => setOpen(true)}
         className="fixed bottom-24 left-4 z-[58] inline-flex md:bottom-6 md:left-[112px] h-10 items-center gap-2 rounded-full bg-ink-900 px-4 font-semibold text-surface shadow-float"
@@ -97,7 +116,7 @@ export function DevPanel() {
   }
 
   return (
-    <div role="dialog" aria-label="Dev panel" className="fixed bottom-24 left-4 right-4 z-[58] max-h-[70vh] overflow-y-auto md:bottom-6 md:left-[112px] md:right-auto md:max-h-[85vh] md:w-80 overflow-y-auto rounded-dialog border border-border-subtle bg-surface p-4 shadow-float">
+    <div ref={panel} role="dialog" aria-label="Dev panel" className="fixed bottom-24 left-4 right-4 z-[58] max-h-[70vh] overflow-y-auto md:bottom-6 md:left-[112px] md:right-auto md:max-h-[85vh] md:w-80 overflow-y-auto rounded-dialog border border-border-subtle bg-surface p-4 shadow-float">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 font-semibold"><Wrench size={16} aria-hidden /> Dev panel</h2>
         <button type="button" aria-label="Close Dev panel" onClick={() => setOpen(false)} className="btn-icon"><X size={20} aria-hidden /></button>
