@@ -9,6 +9,7 @@ import { average, pilotWeeks, type WeekPoint } from '../../mock/incidents';
 import { useStore, useT } from '../../state/store';
 import { formatDate } from '../../utils/format';
 import { useDuration, useMockLoad } from '../../utils/hooks';
+import { useMotionOk } from '../../utils/motion';
 
 type Key = 'turnoverHours' | 'onTimePct' | 'fallResponseSecs';
 const METRICS: { key: Key; icon: LucideIcon; better: 'down' | 'up' }[] = [
@@ -58,6 +59,8 @@ export function Reports() {
   const axisTick = (key: Key, v: number) =>
     key === 'turnoverHours' ? t('report.hours', { n: v }) : key === 'onTimePct' ? `${v}%` : t('report.minutes', { n: Math.round(v / 60) });
   const fmt = useFormat();
+  // Lines draw left to right, one card after another, so the charts look like they are being generated.
+  const motion = useMotionOk();
   const { loading, error, retry } = useMockLoad();
   const weeks = pilotWeeks();
   const before = weeks.filter((w) => !w.pilot);
@@ -82,7 +85,7 @@ export function Reports() {
       {loading ? <LoadingBlock className="h-96" /> : error ? <Card><ErrorState onRetry={retry} /></Card> : (
         <div className="space-y-6">
           <div className="grid grid-cols-3 gap-6 print:grid-cols-3">
-            {METRICS.map(({ key, icon: Icon, better }) => {
+            {METRICS.map(({ key, icon: Icon, better }, mi) => {
               const b = average(before, key);
               const a = average(after, key);
               const change = Math.round(((a - b) / b) * 100);
@@ -116,7 +119,7 @@ export function Reports() {
                           <YAxis tick={AXIS} axisLine={false} tickLine={false} width={52} domain={['auto', 'auto']} tickFormatter={(v: number) => axisTick(key, v)} />
                           <ReferenceLine x="W5" stroke="#7B8BA1" strokeDasharray="4 4" label={{ value: t('report.pilotStart'), position: 'top', fill: '#475467', fontSize: 12 }} />
                           <Tooltip content={<WeekTooltip metric={key} />} cursor={{ stroke: '#7B8BA1' }} />
-                          <Line type="monotone" dataKey={key} stroke="#1D5FBF" strokeWidth={2} dot={{ r: 4, fill: '#1D5FBF', stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 6 }} isAnimationActive={false} />
+                          <Line type="monotone" dataKey={key} stroke="#1D5FBF" strokeWidth={2} dot={{ r: 4, fill: '#1D5FBF', stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 6 }} isAnimationActive={motion} animationBegin={mi * 300} animationDuration={1400} animationEasing="ease-out" />
                         </LineChart>
                       </ResponsiveContainer>
                     </div>

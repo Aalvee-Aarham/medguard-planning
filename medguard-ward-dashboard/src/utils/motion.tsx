@@ -4,7 +4,7 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useRef, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -78,4 +78,16 @@ export function useParallax(scope: RefObject<HTMLElement | null>) {
     },
     { scope },
   );
+}
+
+/** True unless the user asked for reduced motion; follows the setting live. Used to switch chart animations on. */
+export function useMotionOk() {
+  const [ok, setOk] = useState(() => typeof window !== 'undefined' && window.matchMedia(MOTION_OK).matches);
+  useEffect(() => {
+    const query = window.matchMedia(MOTION_OK);
+    const update = () => setOk(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return ok;
 }

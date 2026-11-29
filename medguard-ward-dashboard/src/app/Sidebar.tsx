@@ -1,42 +1,52 @@
-// 248 px sidebar (PLAN.md section 5). Active item: primary-50 background, primary-700 text, 3 px blue bar on the left.
-// Items are grouped; the active highlight slides to the new item (200 ms, off under "reduce motion").
-// Admission desk sees only Queue.
-import { Lock, ShieldPlus } from 'lucide-react';
-import { useLayoutEffect, useRef, useState } from 'react';
+// Floating icon rail:
+// 80 px glass pill, page names as tooltips (and as the links' accessible names), the active page as a glossy
+// blue tile with a glowing marker that slides to it. Groups are split by thin dividers; counts sit on the icons.
+// Admission desk sees only Queue. Bottom slot: the Dev button in npm run dev.
+// Note: replaces the plan's 248 px labelled sidebar so all MedGuard apps share one look.
+import { ShieldPlus, Wrench } from 'lucide-react';
+import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { openDevPanel } from '../dev/devEvents';
 import { useStore, useT } from '../state/store';
 import { canSee } from './access';
 import { NAV, type Section } from './screens';
 
-const GROUPS: { id: string; sections: Section[] }[] = [
+export const GROUPS: { id: string; sections: Section[] }[] = [
   { id: 'ward', sections: ['overview', 'camera', 'beds'] },
   { id: 'patients', sections: ['queue', 'patients'] },
   { id: 'team', sections: ['staff', 'shifts'] },
   { id: 'review', sections: ['incidents', 'reports', 'approvals'] },
 ];
 
+/** Small count bubble on a tile's corner, with the full meaning for screen readers. */
+function Badge({ n, label, tone }: { n: number; label: string; tone: 'primary' | 'warning' }) {
+  return (
+    <span
+      title={label}
+      className={`absolute -right-1 -top-1 min-w-5 rounded-full px-1 text-center text-xs font-bold leading-5 tabular-nums text-surface ring-2 ring-surface ${tone === 'warning' ? 'bg-warning-text' : 'bg-primary-600'}`}
+    >
+      {n}
+      <span className="sr-only"> {label}</span>
+    </span>
+  );
+}
+
 export function Sidebar() {
-  const { role, queue, orders, lang, dispatch } = useStore();
+  const { role, queue, orders, lang } = useStore();
   const t = useT();
   const { pathname } = useLocation();
-  const nav = useRef<HTMLElement>(null);
-  const [mark, setMark] = useState<{ top: number; height: number } | null>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const [mark, setMark] = useState<{ y: number; on: boolean }>({ y: 0, on: false });
 
-  // Urgency requests waiting for an answer (D10): shown as a count on Queue.
+  // Urgency requests waiting for an answer (D10) on Queue; medicine lines waiting (D21) on Approvals.
   const openRequests = queue.filter((q) => q.urgencyRequest?.status === 'open').length;
-  // Medicine lines waiting for approval (D21).
   const waitingLines = orders.reduce((n, o) => n + o.lines.filter((l) => l.status === 'pending').length, 0);
 
-  // Move the highlight under the active link; measure again when the language or text size changes it.
+  // Slide the glowing marker to the active tile.
   useLayoutEffect(() => {
-    const active = nav.current?.querySelector<HTMLElement>('a[aria-current="page"]');
-    if (!active || !nav.current) { setMark(null); return; }
-    const measure = () => setMark({ top: active.offsetTop, height: active.offsetHeight });
-    measure();
-    const watch = new ResizeObserver(measure);
-    watch.observe(nav.current);
-    watch.observe(active);
-    return () => watch.disconnect();
+    const el = list.current?.querySelector<HTMLElement>('a[aria-current="page"]');
+    if (!el) { setMark((m) => ({ ...m, on: false })); return; }
+    setMark({ y: el.offsetTop + el.offsetHeight / 2, on: true });
   }, [pathname, role, lang]);
 
   const visible = GROUPS
@@ -44,86 +54,49 @@ export function Sidebar() {
     .filter((g) => g.items.length > 0);
 
   return (
-    <aside className="sticky top-0 flex h-screen w-[248px] shrink-0 flex-col border-r border-border-subtle bg-surface">
-      <div className="flex h-16 items-center gap-3 px-6">
-        <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-control bg-primary-600 text-surface">
-          <ShieldPlus size={24} strokeWidth={1.75} />
+    <>
+      {/* Keeps page content clear of the floating rail. */}
+      <div aria-hidden className="w-[108px] shrink-0" />
+      <aside className="rail fixed left-4 z-40 flex w-[80px] flex-col items-center rounded-[32px] py-4">
+        <span role="img" aria-label={`${t('app.name')} ${t('app.subtitle')}`} title={`${t('app.name')} · ${t('app.subtitle')}`} className="skeuo-icon relative grid h-14 w-14 shrink-0 place-items-center rounded-[20px]">
+          <ShieldPlus size={28} strokeWidth={1.75} aria-hidden />
         </span>
-        <div className="leading-5">
-          <div className="font-bold italic tracking-tight text-primary-700">{t('app.name')}</div>
-          <div className="text-sm text-ink-700">{t('app.subtitle')}</div>
-        </div>
-      </div>
 
-      <nav ref={nav} aria-label={t('nav.label')} className="relative flex-1 overflow-y-auto px-3 pb-4">
-        {/* Sliding highlight: primary-50 pill with the 3 px blue bar at the sidebar's left edge. */}
-        {mark && (
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-x-3 rounded-control bg-primary-50 transition-[top,height] duration-200 ease-out motion-reduce:transition-none before:absolute before:inset-y-0 before:-left-3 before:w-[3px] before:bg-primary-600"
-            style={{ top: mark.top, height: mark.height }}
-          />
-        )}
-
-        {visible.map((group) => (
-          <div key={group.id} className="mt-4 first:mt-2">
-            <p className="px-3 pb-1 text-sm font-semibold text-ink-500">{t(`nav.group.${group.id}`)}</p>
-            <ul className="space-y-1">
-              {group.items.map(({ section, to, icon: Icon }) => (
-                <li key={section}>
-                  <NavLink
-                    to={to}
-                    end={to === '/'}
-                    className={({ isActive }) =>
-                      `group relative flex min-h-12 items-center gap-3 rounded-control px-3 py-2 font-semibold transition-colors duration-150 ease-out ${
-                        isActive ? 'text-primary-700' : 'text-ink-700 hover:bg-page hover:text-ink-900'
-                      }`
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <span
-                          aria-hidden
-                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-control transition-colors duration-150 ease-out ${
-                            isActive ? 'bg-primary-600 text-surface' : 'text-ink-700 group-hover:text-primary-600'
-                          }`}
-                        >
-                          <Icon size={20} strokeWidth={1.75} />
-                        </span>
-                        <span className="min-w-0 flex-1 leading-5">{t(`nav.${section}`)}</span>
-                        {section === 'approvals' && waitingLines > 0 && (
-                          <span className="shrink-0 rounded-full bg-warning-text px-2 text-sm tabular-nums text-surface" title={t('nav.waitingLines', { n: waitingLines })}>
-                            {waitingLines}
-                            <span className="sr-only"> {t('nav.waitingLines', { n: waitingLines })}</span>
-                          </span>
-                        )}
-                        {section === 'queue' && openRequests > 0 && (
-                          <span className="shrink-0 rounded-full bg-primary-600 px-2 text-sm tabular-nums text-surface" title={t('nav.openRequests', { n: openRequests })}>
-                            {openRequests}
-                            <span className="sr-only"> {t('nav.openRequests', { n: openRequests })}</span>
-                          </span>
-                        )}
-                      </>
-                    )}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
+        <nav aria-label={t('nav.label')} className="relative mt-4 flex min-h-0 w-full flex-1 flex-col items-center">
+          <span aria-hidden className={`rail-mark ${mark.on ? 'on' : ''}`} style={{ transform: `translateY(${mark.y}px)` }} />
+          <div ref={list} className="flex w-full flex-col items-center overflow-visible">
+            {visible.map((group, gi) => (
+              <Fragment key={group.id}>
+                {gi > 0 && <span aria-hidden className="my-2 h-px w-8 bg-primary-100" />}
+                <ul aria-label={t(`nav.group.${group.id}`)} className="flex flex-col items-center gap-2">
+                  {group.items.map(({ section, to, icon: Icon }) => (
+                    <li key={section}>
+                      <NavLink
+                        to={to}
+                        end={to === '/'}
+                        className={({ isActive }) => `rail-tile group relative grid h-[48px] w-[48px] place-items-center rounded-[16px] ${isActive ? 'is-active' : ''}`}
+                      >
+                        <Icon size={22} strokeWidth={1.75} aria-hidden className="relative" />
+                        <span className="rail-tip">{t(`nav.${section}`)}</span>
+                        {section === 'approvals' && waitingLines > 0 && <Badge n={waitingLines} label={t('nav.waitingLines', { n: waitingLines })} tone="warning" />}
+                        {section === 'queue' && openRequests > 0 && <Badge n={openRequests} label={t('nav.openRequests', { n: openRequests })} tone="primary" />}
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              </Fragment>
+            ))}
           </div>
-        ))}
-      </nav>
+        </nav>
 
-      {/* Shared PCs: locking is one tap away. */}
-      <div className="border-t border-border-subtle p-3">
-        <button
-          type="button"
-          onClick={() => dispatch({ type: 'lock', reason: 'manual' })}
-          className="flex h-12 w-full items-center gap-3 rounded-control px-3 font-semibold text-ink-700 transition-colors duration-150 ease-out hover:bg-page hover:text-ink-900"
-        >
-          <span aria-hidden className="flex h-8 w-8 items-center justify-center"><Lock size={20} strokeWidth={1.75} /></span>
-          {t('user.lock')}
-        </button>
-      </div>
-    </aside>
+        {/* Testing tool: only in npm run dev, removed from the real build. */}
+        {import.meta.env.DEV && (
+          <button type="button" onClick={openDevPanel} className="rail-tile group relative mt-3 grid h-[48px] w-[48px] shrink-0 place-items-center rounded-[16px] !bg-ink-900 !text-surface">
+            <Wrench size={20} strokeWidth={1.75} aria-hidden />
+            <span className="rail-tip">Dev</span>
+          </button>
+        )}
+      </aside>
+    </>
   );
 }

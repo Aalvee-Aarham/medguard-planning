@@ -11,7 +11,7 @@ export function LangToggle() {
   const { lang, dispatch } = useStore();
   const t = useT();
   return (
-    <div role="group" aria-label={t('top.language')} className="flex rounded-control border border-border-input p-1">
+    <div role="group" aria-label={t('top.language')} className="flex rounded-xl bg-primary-50/80 p-1 ring-1 ring-primary-100">
       {LANGS.map(({ id, short, name }) => (
         <button
           key={id}
@@ -21,7 +21,7 @@ export function LangToggle() {
           aria-label={name}
           title={name}
           onClick={() => dispatch({ type: 'set-lang', lang: id })}
-          className={`h-8 min-w-10 rounded-[6px] px-2 text-sm font-semibold tracking-wide ${lang === id ? 'bg-primary-100 text-primary-700' : 'text-ink-700 hover:bg-page'}`}
+          className={`h-8 min-w-10 rounded-lg px-2 text-sm font-semibold tracking-wide ${lang === id ? 'bg-surface text-primary-700 shadow-[0_2px_6px_-2px_rgba(23,76,153,0.35)]' : 'text-ink-700 hover:text-primary-700'}`}
         >
           {short}
         </button>

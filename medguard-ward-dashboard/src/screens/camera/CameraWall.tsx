@@ -73,7 +73,7 @@ export function CameraWall() {
                   <Link
                     to={`/camera/${cam.id}`}
                     aria-label={t('camera.open', { cam: cam.id, name: t(`camName.${cam.id}`) })}
-                    className="block rounded-card border border-border-subtle bg-surface p-2 hover:border-primary-600"
+                    className="block card-soft p-2 hover:border-primary-600"
                   >
                     <CameraFeed camera={cam} beds={beds} events={cameraEvents} now={now} size={layout === '3x3' ? 'thumb' : 'tile'} />
                     <span className="flex flex-wrap items-center justify-between gap-2 px-2 pb-1 pt-3">

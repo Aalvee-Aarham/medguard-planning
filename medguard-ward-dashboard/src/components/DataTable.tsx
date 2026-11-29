@@ -64,7 +64,7 @@ export function DataTable<T>({ rows, columns, rowId, onRowClick, searchText, fil
     setSort((s) => (s?.key !== key ? { key, dir: 'asc' } : s.dir === 'asc' ? { key, dir: 'desc' } : null));
 
   return (
-    <div className="rounded-card border border-border-subtle bg-surface">
+    <div className="card-soft">
       {(searchText || filters) && (
         <div className="flex flex-wrap items-end gap-4 border-b border-border-subtle p-4">
           {searchText && (

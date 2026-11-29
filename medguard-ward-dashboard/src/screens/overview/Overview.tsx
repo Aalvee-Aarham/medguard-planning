@@ -7,13 +7,14 @@ import { Link } from 'react-router-dom';
 import { KIND_ICON } from '../../app/AlertsPanel';
 import { BedTile } from '../../components/BedTile';
 import { BED_STATUS, Chip, type Tone } from '../../components/Chips';
-import { Card, PageHeader } from '../../components/PageHeader';
+import { Card } from '../../components/PageHeader';
+import { OverviewHero } from './OverviewHero';
 import { StatTile } from '../../components/StatTile';
 import { ErrorState, Skeleton } from '../../components/States';
 import { DOSES_TODAY, SHIFT_RULE, STAFF } from '../../mock/data';
 import type { AlertTier, BedStatus } from '../../mock/types';
 import { useStore, useT } from '../../state/store';
-import { formatDate, formatTime } from '../../utils/format';
+import { formatTime } from '../../utils/format';
 import { useAgo, useMockLoad } from '../../utils/hooks';
 import { useEntrance } from '../../utils/motion';
 
@@ -204,7 +205,7 @@ function StaffOnDuty() {
 }
 
 export function Overview() {
-  const { beds, alerts, openAlerts, ward, dispatch } = useStore();
+  const { beds, alerts, openAlerts, dispatch } = useStore();
   const t = useT();
   const { loading, error, retry } = useMockLoad();
   const grid = useRef<HTMLDivElement>(null);
@@ -224,10 +225,7 @@ export function Overview() {
 
   return (
     <>
-      <PageHeader
-        title={t('screen.D3.title')}
-        subtitle={<span className="tabular-nums">{ward.name} · {formatDate(new Date().toISOString())}</span>}
-      />
+      <OverviewHero />
 
       {loading ? <OverviewSkeleton /> : error ? <Card><ErrorState onRetry={retry} /></Card> : (
         <div ref={grid} className="grid grid-cols-12 items-start gap-6 2xl:items-stretch">

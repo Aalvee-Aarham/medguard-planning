@@ -77,7 +77,7 @@ function UserMenu() {
       </button>
 
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-40 mt-2 w-56 rounded-card border border-border-subtle bg-surface py-2 shadow-float">
+        <div role="menu" className="absolute right-0 top-full z-40 mt-2 w-56 card-soft py-2 shadow-float">
           <div className="border-b border-border-subtle px-4 pb-2 2xl:hidden">
             <div className="font-semibold">{user.name}</div>
             <div className="text-sm text-ink-700">{t(`role.${role}`)}</div>
@@ -109,10 +109,10 @@ export function TopBar() {
   const t = useT();
 
   return (
-    <header className="flex h-16 items-center gap-4 whitespace-nowrap border-b border-border-subtle bg-surface px-8 shadow-bar 2xl:gap-6">
+    <header className="topbar flex h-16 items-center gap-4 whitespace-nowrap px-8 2xl:gap-6">
       {/* Ward switcher with the hospital underneath. The native select covers the whole block (48 px target). */}
-      <label className="relative flex h-12 cursor-pointer items-center gap-3 rounded-control pl-1 pr-3 transition-colors duration-150 ease-out hover:bg-page focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-600">
-        <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-control bg-primary-50 text-primary-600">
+      <label className="relative flex h-12 cursor-pointer items-center gap-3 rounded-xl pl-1 pr-3 transition-colors duration-150 ease-out hover:bg-white/60 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-600">
+        <span aria-hidden className="skeuo-icon flex h-10 w-10 items-center justify-center rounded-xl">
           <Building2 size={20} strokeWidth={1.75} />
         </span>
         <span aria-hidden className="leading-5">
@@ -143,7 +143,7 @@ export function TopBar() {
           aria-expanded={alertsOpen}
           aria-controls="alerts-panel"
           onClick={() => dispatch({ type: 'alerts-open', open: !alertsOpen })}
-          className={`btn-secondary relative transition-colors duration-150 ease-out ${alertsOpen ? 'bg-primary-50' : ''}`}
+          className={`top-icon relative inline-flex h-10 items-center gap-2 rounded-xl px-4 font-semibold ${alertsOpen ? 'is-active' : ''}`}
         >
           <Bell size={20} strokeWidth={1.75} aria-hidden />
           {t('top.alerts')}
