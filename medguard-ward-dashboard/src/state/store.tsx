@@ -12,6 +12,8 @@ import type { Alert, AuditEntry, Bed, BedEvent, Camera, CameraEvent, Incident, M
 
 export type Lang = 'en' | 'bn';
 
+const DESK_ALERTS = new Set<Alert['kind']>(['bed', 'request', 'test']);
+
 interface Toast {
   id: string;
   text: string;
@@ -154,6 +156,7 @@ const visitEvent = (state: State, alert: Alert): CameraEvent => {
 };
 
 let eventSeq = 0;
+let auditSeq = 0;
 const bedEvent = (bedId: number, at: string, kind: BedEvent['kind'], by: string, patient?: string): BedEvent => ({
   id: `be-live-${++eventSeq}`, bedId, at, kind, by, patient,
 });
@@ -481,21 +484,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const user = USERS[state.role];
   const logAudit = useCallback(
     (action: string, reason: string) =>
-      dispatch({ type: 'audit', entry: { id: `au-${Date.now()}`, at: new Date().toISOString(), by: user.name, action, reason } }),
+      dispatch({ type: 'audit', entry: { id: `au-${Date.now()}-${++auditSeq}`, at: new Date().toISOString(), by: user.name, action, reason } }),
     [user.name],
   );
 
+  // The admission desk works only on the queue, so it gets only queue alerts (bed freed, urgency request).
+  // Clinical alerts (falls, overdue doses, cameras, approvals) stay with the manager; the desk cannot acknowledge them.
+  const alerts = useMemo(
+    () => (state.role === 'desk' ? state.alerts.filter((a) => DESK_ALERTS.has(a.kind)) : state.alerts),
+    [state.role, state.alerts],
+  );
   const value = useMemo<Store>(
     () => ({
       ...state,
+      alerts,
       user,
       ward: WARDS.find((w) => w.id === state.wardId) ?? WARDS[0],
-      openAlerts: state.alerts.filter((a) => !a.acknowledged).length,
+      openAlerts: alerts.filter((a) => !a.acknowledged).length,
       dispatch,
       toast,
       logAudit,
     }),
-    [state, user, toast, logAudit],
+    [state, alerts, user, toast, logAudit],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

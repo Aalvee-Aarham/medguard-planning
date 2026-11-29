@@ -1,6 +1,6 @@
 // Dev panel: fake events and switches for testing on mock data. Not part of the real product.
 import { Wrench, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { MOCK_OTP, MOCK_PIN } from '../mock/auth';
 import { ESCALATE_AFTER_SECS } from '../mock/incidents';
@@ -32,22 +32,24 @@ export function DevPanel() {
   const fallOpen = incidents.some((i) => i.kind === 'fall' && !i.timeline.some((s) => s.step === 'acknowledged'));
 
   // Fakes the Ward app side: the nurse either answers in 6 s, or not at all and it escalates.
+  const timers = useRef<number[]>([]);
+  const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   const fall = (nurseAnswers: boolean) => {
     // Next number after the existing incidents, e.g. INC-23.
     const id = `INC-${Math.max(0, ...incidents.map((i) => Number(i.id.replace(/\D/g, '')) || 0)) + 1}`;
     const start = Date.now();
     dispatch({ type: 'fall-start', id, bedId: 7, at: new Date(start).toISOString() });
     if (nurseAnswers) {
-      setTimeout(() => dispatch({ type: 'fall-ack', id, at: new Date().toISOString(), by: 'Nurse Rina Akter' }), 6000);
+      timers.current.push(window.setTimeout(() => dispatch({ type: 'fall-ack', id, at: new Date().toISOString(), by: 'Nurse Rina Akter' }), 6000));
     } else {
-      setTimeout(() => dispatch({ type: 'fall-escalate', id, at: new Date().toISOString(), to: 'Habib Rahman' }), ESCALATE_AFTER_SECS * 1000);
+      timers.current.push(window.setTimeout(() => dispatch({ type: 'fall-escalate', id, at: new Date().toISOString(), to: 'Habib Rahman' }), ESCALATE_AFTER_SECS * 1000));
     }
   };
   const bed2Occupied = beds.find((b) => b.id === 2)?.status === 'occupied';
 
   // Close the panel on logout, so the login page starts clean.
   useEffect(() => {
-    if (session === 'out') setOpen(false);
+    if (session === 'out') { setOpen(false); clearTimers(); }
   }, [session]);
   const navigate = useNavigate();
 
@@ -200,7 +202,7 @@ export function DevPanel() {
         <Link to="/dev/screens" className="font-semibold text-primary-600 hover:underline">All 21 screens →</Link>
         <Link to="/dev/components" className="font-semibold text-primary-600 hover:underline">Component gallery →</Link>
         <span className="text-ink-500">Audit log entries: {audit.length}</span>
-        <button type="button" onClick={() => { dispatch({ type: 'reset' }); navigate('/'); }} className="btn-secondary mt-2 h-10">Reset all mock data</button>
+        <button type="button" onClick={() => { clearTimers(); dispatch({ type: 'reset' }); navigate('/'); }} className="btn-secondary mt-2 h-10">Reset all mock data</button>
       </div>
     </div>
   );

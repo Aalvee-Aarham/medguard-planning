@@ -21,7 +21,6 @@ import { AddToQueue } from '../screens/queue/AddToQueue';
 import { AssignBed } from '../screens/queue/AssignBed';
 import { Queue } from '../screens/queue/Queue';
 import { UrgencyRequests } from '../screens/queue/UrgencyRequests';
-import { Placeholder } from '../screens/Placeholder';
 import { Approvals } from '../screens/approvals/Approvals';
 import { PatientDirectory } from '../screens/patients/PatientDirectory';
 import { PatientProfile } from '../screens/patients/PatientProfile';
@@ -60,7 +59,7 @@ function ManagerOnly({ children }: { children: React.ReactNode }) {
   return role === 'desk' ? <Navigate to="/queue" replace /> : <>{children}</>;
 }
 
-/** Screens that are built. Everything else shows its placeholder until its step. */
+/** Every screen from the plan, by ID. */
 const BUILT: Record<string, () => React.ReactElement> = {
   D3: Overview,
   D4: CameraWall,
@@ -93,13 +92,14 @@ export function AppRoutes() {
         {inShell.map((s) => {
           const Screen = BUILT[s.id];
           return (
-            <Route key={s.id} path={s.path} element={<RoleGate section={s.section}>{Screen ? <Screen /> : <Placeholder screen={s} />}</RoleGate>} />
+            <Route key={s.id} path={s.path} element={<RoleGate section={s.section}>{Screen ? <Screen /> : <NotFound />}</RoleGate>} />
           );
         })}
         {/* D20 read-only profile, opened from the directory. */}
         <Route path="/patients/:patientId" element={<RoleGate section="patients"><PatientProfile /></RoleGate>} />
-        <Route path="/dev/screens" element={<ScreenIndex />} />
-        <Route path="/dev/components" element={<ComponentGallery />} />
+        {/* Testing pages: only in npm run dev, removed from the real build (like the Dev panel). */}
+        {import.meta.env.DEV && <Route path="/dev/screens" element={<ScreenIndex />} />}
+        {import.meta.env.DEV && <Route path="/dev/components" element={<ComponentGallery />} />}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

@@ -1,6 +1,6 @@
 // All 21 screens from PLAN.md section 6, named by their plan IDs.
 // Names and descriptions live in i18n as screen.<id>.title / screen.<id>.about.
-// `step` is the build step that turns the placeholder into the real screen.
+// `step` is the build step that made the screen (shown in the Dev screen index).
 import {
   BedDouble, CalendarDays, Cctv, ChartColumn, ClipboardCheck, LayoutDashboard, ListOrdered, Siren, UserSearch, Users,
   type LucideIcon,
