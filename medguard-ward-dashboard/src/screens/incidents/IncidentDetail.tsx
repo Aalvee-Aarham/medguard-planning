@@ -78,8 +78,8 @@ export function IncidentDetail() {
       />
 
       {loading ? <LoadingBlock className="h-80" /> : error ? <Card><ErrorState onRetry={retry} /></Card> : (
-        <div className="grid grid-cols-12 gap-6">
-          <Card title={t('incident.timeline')} className="col-span-12 xl:col-span-7">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <Card title={t('incident.timeline')} className="xl:col-span-12 xl:col-span-7">
             <ol className="p-4">
               {STEPS.map(({ step, icon: Icon }, idx) => {
                 const done = inc.timeline.find((s) => s.step === step);
@@ -108,7 +108,7 @@ export function IncidentDetail() {
             </ol>
           </Card>
 
-          <div className="col-span-12 space-y-6 xl:col-span-5">
+          <div className="xl:col-span-12 space-y-6 xl:col-span-5">
             {snapshot && camera && (
               <Card title={t('incident.snapshot')}>
                 <div className="p-3">

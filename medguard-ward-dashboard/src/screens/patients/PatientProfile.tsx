@@ -16,7 +16,7 @@ import { usePatients } from './usePatients';
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[160px_1fr] items-baseline gap-4 px-4 py-3">
+    <div className="grid grid-cols-1 items-baseline gap-1 px-4 py-3 sm:grid-cols-[160px_1fr] sm:gap-4">
       <dt className="text-sm text-ink-500">{label}</dt>
       <dd>{children}</dd>
     </div>
@@ -66,8 +66,8 @@ export function PatientProfile() {
         <div className="space-y-6">
           <PatientHeader patient={patient} bedId={patient.bed} passport />
 
-          <div className="grid grid-cols-12 gap-6">
-            <Card title={t('patient.summary')} className="col-span-5 self-start">
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <Card title={t('patient.summary')} className="xl:col-span-5 self-start">
               <dl className="divide-y divide-border-subtle">
                 <Row label={t('patient.col.diagnosis')}><span className="font-semibold">{patient.summary}</span></Row>
                 <Row label={t('patient.col.fallRisk')}><Chip tone={RISK_TONE[patient.fallRisk]} icon={TriangleAlert}>{t(`fallRisk.${patient.fallRisk}`)}</Chip></Row>
@@ -94,7 +94,7 @@ export function PatientProfile() {
               </dl>
             </Card>
 
-            <Card title={t('patient.meds')} className="col-span-7 self-start">
+            <Card title={t('patient.meds')} className="xl:col-span-7 self-start">
               {patient.bed === undefined ? (
                 <p className="p-4 text-ink-700">{t('patient.medsStopped')}</p>
               ) : (

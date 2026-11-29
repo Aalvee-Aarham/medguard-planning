@@ -94,7 +94,7 @@ export function DoseCompliance() {
 
       {loading ? <LoadingBlock className="h-96" /> : error ? <Card><ErrorState onRetry={retry} /></Card> : (
         <div className="space-y-6">
-          <div className="grid grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-6">
             <StatTile label={t('dose.onTime')} value={`${pct(all.onTime, allTotal)}%`} icon={CircleCheck} trend={t('dose.ofDoses', { n: all.onTime, total: allTotal })} />
             <StatTile label={t('dose.late')} value={`${pct(all.late, allTotal)}%`} icon={Clock} trend={t('dose.ofDoses', { n: all.late, total: allTotal })} />
             <StatTile label={t('dose.missed')} value={all.missed} icon={XCircle} tone={all.missed ? 'danger' : 'neutral'} trend={t('dose.missedHint')} />
@@ -149,7 +149,7 @@ export function DoseCompliance() {
                 </ResponsiveContainer>
               </div>
 
-              <table className="w-full border-collapse text-sm">
+              <div className="overflow-x-auto"><table className="w-full border-collapse text-sm max-md:whitespace-nowrap">
                 <caption className="sr-only">{t(`dose.title.${group}`)}</caption>
                 <thead>
                   <tr className="h-12 border-b border-border-subtle text-left text-ink-700">
@@ -169,7 +169,7 @@ export function DoseCompliance() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             </div>
           </Card>
         </div>

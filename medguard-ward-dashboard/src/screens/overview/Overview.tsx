@@ -36,11 +36,11 @@ const TIER_ICON: Record<AlertTier, string> = { critical: 'text-danger-text', hig
 function OverviewSkeleton() {
   const t = useT();
   return (
-    <div role="status" aria-label={t('state.loading')} className="grid grid-cols-12 gap-6">
-      {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="col-span-3 h-[124px]" />)}
-      <Skeleton className="col-span-12 h-[400px] 2xl:col-span-8" />
-      <Skeleton className="col-span-5 h-[400px] 2xl:col-span-4" />
-      <Skeleton className="col-span-7 h-[320px] 2xl:col-span-12 2xl:h-[200px]" />
+    <div role="status" aria-label={t('state.loading')} className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-12">
+      {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[124px] xl:col-span-3" />)}
+      <Skeleton className="col-span-2 h-[400px] xl:col-span-12 2xl:col-span-8" />
+      <Skeleton className="col-span-2 h-[400px] xl:col-span-5 2xl:col-span-4" />
+      <Skeleton className="col-span-2 h-[320px] xl:col-span-7 2xl:col-span-12 2xl:h-[200px]" />
     </div>
   );
 }
@@ -60,7 +60,7 @@ function BedMap() {
   const present = STATUS_ORDER.filter((s) => count(s) > 0);
 
   return (
-    <Card title={t('bedmap.title')} className="col-span-12 2xl:col-span-8" action={<CardLink to="/beds">{t('bedmap.open')}</CardLink>}>
+    <Card title={t('bedmap.title')} className="col-span-2 xl:col-span-12 2xl:col-span-8" action={<CardLink to="/beds">{t('bedmap.open')}</CardLink>}>
       <div className="px-4 pt-4">
         {/* Ward mix at a glance. */}
         <div aria-hidden className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-neutral-bg">
@@ -78,7 +78,7 @@ function BedMap() {
           ))}
         </ul>
       </div>
-      <ul data-bed-grid className="grid grid-cols-5 gap-3 p-4">
+      <ul data-bed-grid className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-5">
         {beds.map((b) => <li key={b.id}><BedTile bed={b} /></li>)}
       </ul>
     </Card>
@@ -111,7 +111,7 @@ function LiveAlerts() {
   return (
     <Card
       title={t('liveFeed.title')}
-      className="no-motion col-span-5 flex flex-col 2xl:col-span-4"
+      className="no-motion col-span-2 flex flex-col xl:col-span-5 2xl:col-span-4"
       action={
         <button type="button" onClick={() => dispatch({ type: 'alerts-open', open: true })} className="h-10 whitespace-nowrap text-sm font-semibold text-primary-600 hover:underline">
           {t('liveFeed.viewAll', { n: openAlerts })}
@@ -160,8 +160,8 @@ function StaffOnDuty() {
   const max = SHIFT_RULE.patientsPerNurse;
 
   return (
-    <Card title={t('staff.title')} className="col-span-7 2xl:col-span-12" action={<CardLink to="/staff">{t('staff.open')}</CardLink>}>
-      <ul className="grid grid-cols-2 gap-3 p-4 2xl:grid-cols-4">
+    <Card title={t('staff.title')} className="col-span-2 xl:col-span-7 2xl:col-span-12" action={<CardLink to="/staff">{t('staff.open')}</CardLink>}>
+      <ul className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 2xl:grid-cols-4">
         {staff.map((s) => {
           const patients = s.beds.filter((b) => occupied.has(b)).length;
           const overdue = overdueBeds.filter((b) => b !== undefined && s.beds.includes(b)).length;
@@ -228,17 +228,17 @@ export function Overview() {
       <OverviewHero />
 
       {loading ? <OverviewSkeleton /> : error ? <Card><ErrorState onRetry={retry} /></Card> : (
-        <div ref={grid} className="grid grid-cols-12 items-start gap-6 2xl:items-stretch">
-          <div className="col-span-3 self-stretch">
+        <div ref={grid} className="grid grid-cols-2 items-start gap-3 md:gap-6 xl:grid-cols-12 2xl:items-stretch">
+          <div className="self-stretch xl:col-span-3">
             <StatTile label={t('stat.free')} value={count('ready') + count('cleaning')} icon={BedDouble} to="/beds?status=ready" trend={t('stat.freeTrend', { ready: count('ready'), cleaning: count('cleaning') })} />
           </div>
-          <div className="col-span-3 self-stretch">
+          <div className="self-stretch xl:col-span-3">
             <StatTile label={t('stat.alerts')} value={openAlerts} icon={Bell} tone={openAlerts > 0 ? 'danger' : 'neutral'} onClick={() => dispatch({ type: 'alerts-open', open: true })} trend={alertsTrend} />
           </div>
-          <div className="col-span-3 self-stretch">
+          <div className="self-stretch xl:col-span-3">
             <StatTile label={t('stat.doses')} value={`${DOSES_TODAY.onTimePct}%`} icon={Clock} to="/reports/doses" trend={t('stat.dosesTrend', { before: DOSES_TODAY.beforePct })} />
           </div>
-          <div className="col-span-3 self-stretch">
+          <div className="self-stretch xl:col-span-3">
             <StatTile label={t('stat.staff')} value={STAFF.length} icon={Users} to="/staff" trend={t('stat.staffTrend', { nurses: role('nurse'), senior: role('senior'), doctors: role('doctor') })} />
           </div>
 

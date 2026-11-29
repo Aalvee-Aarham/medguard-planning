@@ -93,8 +93,8 @@ export function DataTable<T>({ rows, columns, rowId, onRowClick, searchText, fil
         empty ?? <EmptyState title={t('state.empty')} />
       ) : (
         <>
-          <div className="max-h-[560px] overflow-auto">
-            <table className="w-full border-collapse text-sm">
+          <div className="max-h-[560px] max-w-full overflow-auto">
+            <table className="w-full border-collapse text-sm max-md:whitespace-nowrap">
               <caption className="sr-only">{caption}</caption>
               <thead className="sticky top-0 z-10 bg-surface shadow-bar">
                 <tr>

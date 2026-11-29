@@ -75,13 +75,21 @@ export function DevPanel() {
     });
   };
 
-  if (!open && sidebarShown) return null;
+  if (!open && sidebarShown) {
+    // Phones: the rail has no Dev tile, so a round button floats bottom-right.
+    return (
+      <button key="dev-phone" type="button" onClick={() => setOpen(true)} className="fixed bottom-24 right-3 z-[58] grid size-12 place-items-center rounded-full border border-border-input bg-surface text-ink-700 shadow-float md:hidden">
+        <Wrench size={20} aria-hidden /><span className="sr-only">Dev</span>
+      </button>
+    );
+  }
   if (!open) {
     return (
       <button
+        key="dev-float"
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-6 left-[112px] z-[58] inline-flex h-10 items-center gap-2 rounded-full bg-ink-900 px-4 font-semibold text-surface shadow-float"
+        className="fixed bottom-24 left-4 z-[58] inline-flex md:bottom-6 md:left-[112px] h-10 items-center gap-2 rounded-full bg-ink-900 px-4 font-semibold text-surface shadow-float"
       >
         <Wrench size={16} aria-hidden /> Dev
       </button>
@@ -89,7 +97,7 @@ export function DevPanel() {
   }
 
   return (
-    <div role="dialog" aria-label="Dev panel" className="fixed bottom-6 left-[112px] z-[58] max-h-[85vh] w-80 overflow-y-auto rounded-dialog border border-border-subtle bg-surface p-4 shadow-float">
+    <div role="dialog" aria-label="Dev panel" className="fixed bottom-24 left-4 right-4 z-[58] max-h-[70vh] overflow-y-auto md:bottom-6 md:left-[112px] md:right-auto md:max-h-[85vh] md:w-80 overflow-y-auto rounded-dialog border border-border-subtle bg-surface p-4 shadow-float">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 font-semibold"><Wrench size={16} aria-hidden /> Dev panel</h2>
         <button type="button" aria-label="Close Dev panel" onClick={() => setOpen(false)} className="btn-icon"><X size={20} aria-hidden /></button>

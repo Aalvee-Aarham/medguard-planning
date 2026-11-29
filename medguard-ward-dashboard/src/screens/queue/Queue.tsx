@@ -92,9 +92,9 @@ export function Queue() {
         {loading ? <TableSkeleton /> : error ? <ErrorState onRetry={retry} /> : ranked.length === 0 ? (
           <EmptyState title={t('queue.empty')} action={<Link to="/queue/add" className="btn-secondary">{t('screen.D9.title')}</Link>} />
         ) : (
-          <table className="w-full border-collapse whitespace-nowrap text-sm">
+          <table className="w-full border-collapse whitespace-nowrap text-sm max-md:block max-md:whitespace-normal">
             <caption className="sr-only">{t('screen.D8.title')}</caption>
-            <thead className="sticky top-0 bg-surface shadow-bar">
+            <thead className="sticky top-0 bg-surface shadow-bar max-md:hidden">
               <tr className="h-12 text-left text-ink-700">
                 <th scope="col" className="px-3 font-semibold">#</th>
                 <th scope="col" className="px-3 font-semibold">{t('queue.col.patient')}</th>
@@ -105,14 +105,14 @@ export function Queue() {
                 <th scope="col" className="px-3 text-right font-semibold"><span className="sr-only">{t('beds.col.action')}</span></th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-md:block">
               {ranked.map((r, i) => {
                 const expanded = open === r.entry.id;
                 const above = ranked[i - 1];
                 return (
                   <Fragment key={r.entry.id}>
-                    <tr className="border-t border-border-subtle hover:bg-primary-50 [&>td]:py-2">
-                      <td className="px-3 text-lg font-semibold tabular-nums">{r.rank}</td>
+                    <tr className="border-t border-border-subtle hover:bg-primary-50 [&>td]:py-2 max-md:grid max-md:grid-cols-[1.75rem_1fr_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-1 max-md:px-4 max-md:py-3 max-md:first:border-t-0 max-md:[&>td]:p-0">
+                      <td className="px-3 text-lg font-semibold tabular-nums max-md:self-start">{r.rank}</td>
                       <td className="px-3">
                         <span className="font-semibold">{r.entry.name}</span>
                         <span className="block text-ink-500">{t(`source.${r.entry.source}`)}</span>
@@ -122,13 +122,13 @@ export function Queue() {
                           </Link>
                         )}
                       </td>
-                      <td className="px-3"><PriorityBadge priority={r.entry.priority} /></td>
-                      <td className="px-3 tabular-nums">
-                        <span className="font-semibold">{t('time.h', { n: r.score.hours })}</span>
-                        <span className="block text-ink-500">{booked(r.entry.bookedAt)}</span>
+                      <td className="px-3 max-md:self-start max-md:justify-self-end"><PriorityBadge priority={r.entry.priority} /></td>
+                      <td className="px-3 tabular-nums max-md:col-start-2 max-md:text-ink-700">
+                        <span className="font-semibold max-md:font-normal">{t('time.h', { n: r.score.hours })}</span>
+                        <span className="block text-ink-500 max-md:inline"><span aria-hidden className="hidden max-md:inline"> · </span>{booked(r.entry.bookedAt)}</span>
                       </td>
-                      <td className="px-3">{t(`bedType.${r.entry.bedType}`)}</td>
-                      <td className="px-3 text-right">
+                      <td className="px-3 max-md:justify-self-end max-md:text-ink-700">{t(`bedType.${r.entry.bedType}`)}</td>
+                      <td className="px-3 text-right max-md:col-start-2 max-md:-ml-2 max-md:text-left">
                         <button
                           type="button"
                           aria-expanded={expanded}
@@ -159,9 +159,9 @@ export function Queue() {
                       </td>
                     </tr>
                     {expanded && (
-                      <tr id={`why-${r.entry.id}`} className="bg-primary-50">
-                        <td />
-                        <td colSpan={6} className="px-3 py-3"><WhyHere r={r} /></td>
+                      <tr id={`why-${r.entry.id}`} className="bg-primary-50 max-md:block">
+                        <td className="max-md:hidden" />
+                        <td colSpan={6} className="px-3 py-3 max-md:block max-md:px-4"><WhyHere r={r} /></td>
                       </tr>
                     )}
                   </Fragment>

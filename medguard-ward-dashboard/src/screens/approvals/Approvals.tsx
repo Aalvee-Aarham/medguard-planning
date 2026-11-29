@@ -186,7 +186,7 @@ function OrderView({ order, nextOrder, onNext }: { order: MedOrder; nextOrder?: 
         <span className="tabular-nums">{order.id}</span>
       </p>
 
-      <div className="grid grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         <Card
           title={t(order.source === 'photo' ? 'approval.image' : 'approval.typed')}
           action={order.source === 'photo' && (
@@ -203,7 +203,7 @@ function OrderView({ order, nextOrder, onNext }: { order: MedOrder; nextOrder?: 
               <span aria-hidden className="hidden 2xl:inline">{t(zoom ? 'approval.zoomOut' : 'approval.zoomIn')}</span>
             </button>
           )}
-          className="col-span-5 self-start 2xl:sticky 2xl:top-20"
+          className="xl:col-span-5 self-start 2xl:sticky 2xl:top-20"
         >
           {order.source === 'photo' ? (
             <div className={`p-2 ${zoom ? 'max-h-[70vh] overflow-auto' : ''}`}>
@@ -219,7 +219,7 @@ function OrderView({ order, nextOrder, onNext }: { order: MedOrder; nextOrder?: 
           )}
         </Card>
 
-        <div className="col-span-7 space-y-3">
+        <div className="xl:col-span-7 space-y-3">
           <p className="text-sm font-semibold text-ink-700" aria-live="polite">
             {left ? t('approval.leftInOrder', { n: left, total: order.lines.length }) : t('approval.orderDone')}
           </p>
@@ -300,7 +300,7 @@ export function Approvals() {
     <>
       <PageHeader title={t('screen.D21.title')} subtitle={lines ? t('approval.subtitle', { n: lines, orders: waiting.length }) : t('approval.subtitleNone')} />
       {loading ? (
-        <div role="status" aria-label={t('state.loading')} className="grid grid-cols-[240px_1fr] gap-6 2xl:grid-cols-[280px_1fr]">
+        <div role="status" aria-label={t('state.loading')} className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_1fr] 2xl:grid-cols-[280px_1fr]">
           <Skeleton className="h-64" />
           <Skeleton className="h-96" />
         </div>
@@ -309,7 +309,7 @@ export function Approvals() {
       ) : !orders.length ? (
         <Card><EmptyState title={t('approval.empty')} body={t('approval.emptyBody')} /></Card>
       ) : (
-        <div className="grid grid-cols-[240px_1fr] items-start gap-6 2xl:grid-cols-[280px_1fr]">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[240px_1fr] 2xl:grid-cols-[280px_1fr]">
           <nav aria-label={t('approval.queue')} className="space-y-4 card-soft p-3">
             <div>
               <h2 className="px-1 pb-2 text-sm font-semibold text-ink-700">{t('approval.waitingHeading', { n: waiting.length })}</h2>

@@ -43,7 +43,7 @@ export function Shell() {
           <ServerBanner />
           <MaintenanceBanner />
         </div>
-        <main ref={main} className="mx-auto w-full max-w-[1440px] flex-1 p-8">
+        <main ref={main} className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 p-4 pb-28 md:p-8">
           <Outlet />
         </main>
       </div>

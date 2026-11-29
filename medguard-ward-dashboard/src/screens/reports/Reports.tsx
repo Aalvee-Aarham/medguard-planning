@@ -84,7 +84,7 @@ export function Reports() {
 
       {loading ? <LoadingBlock className="h-96" /> : error ? <Card><ErrorState onRetry={retry} /></Card> : (
         <div className="space-y-6">
-          <div className="grid grid-cols-3 gap-6 print:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-6 print:grid-cols-3">
             {METRICS.map(({ key, icon: Icon, better }, mi) => {
               const b = average(before, key);
               const a = average(after, key);
@@ -130,7 +130,7 @@ export function Reports() {
           </div>
 
           <Card title={t('report.weekly')} className="break-inside-avoid">
-            <table className="w-full border-collapse text-sm">
+            <div className="overflow-x-auto"><table className="w-full border-collapse text-sm max-md:whitespace-nowrap">
               <caption className="sr-only">{t('report.weekly')}</caption>
               <thead>
                 <tr className="h-12 border-b border-border-subtle text-left text-ink-700">
@@ -148,7 +148,7 @@ export function Reports() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </Card>
           <p className="text-sm text-ink-500">{t('report.note')}</p>
         </div>

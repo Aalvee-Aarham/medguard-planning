@@ -107,15 +107,15 @@ export function BedDetail() {
       />
 
       {loading ? (
-        <div role="status" aria-label={t('state.loading')} className="grid grid-cols-12 gap-6">
-          <Skeleton className="col-span-5 h-64" />
-          <Skeleton className="col-span-7 h-64" />
+        <div role="status" aria-label={t('state.loading')} className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <Skeleton className="xl:col-span-5 h-64" />
+          <Skeleton className="xl:col-span-7 h-64" />
         </div>
       ) : error ? (
         <Card><ErrorState onRetry={retry} /></Card>
       ) : (
-        <div className="grid grid-cols-12 gap-6">
-          <div className="col-span-5 space-y-6">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <div className="xl:col-span-5 space-y-6">
             {bed.reservedFor ? (
               <Card title={t('bedDetail.patient')}><p className="p-4 font-semibold">{t('bedmap.reservedFor', { name: bed.reservedFor })}</p></Card>
             ) : <PatientCard patient={patient} />}
@@ -130,7 +130,7 @@ export function BedDetail() {
               </div>
             </Card>
           </div>
-          <div className="col-span-7 space-y-6">
+          <div className="xl:col-span-7 space-y-6">
             <Card title={t('bedDetail.cleaning')}>
               <EventList events={cleaning} empty={t('bedDetail.noCleaning')} />
             </Card>

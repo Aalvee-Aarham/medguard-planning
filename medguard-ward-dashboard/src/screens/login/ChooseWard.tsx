@@ -30,7 +30,7 @@ export function ChooseWard() {
       <h1 className="text-2xl font-semibold">{t('ward.title')}</h1>
       <p className="mt-1 text-ink-700">{t('ward.subtitle', { name: user.name, n: WARDS.length })}</p>
 
-      <ul className="mt-6 grid grid-cols-2 gap-4">
+      <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {WARDS.map((w) => {
           const s = stats(w);
           const last = w.id === wardId;

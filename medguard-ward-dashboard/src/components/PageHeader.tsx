@@ -58,7 +58,7 @@ export function PageHeader({ title, subtitle, actions, back, illustration, eyebr
           {subtitle && <div className="mt-1 text-ink-700">{subtitle}</div>}
         </div>
         {(actions || illustration) && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
             {illustration && <HeaderIllustration />}
             {actions}
           </div>

@@ -101,8 +101,8 @@ export function AddToQueue() {
   return (
     <>
       <PageHeader title={t('screen.D9.title')} back={{ to: '/queue', label: t('screen.D8.title') }} />
-      <form onSubmit={submit} noValidate className="grid grid-cols-12 gap-6">
-        <Card className="col-span-8 2xl:col-span-6">
+      <form onSubmit={submit} noValidate className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <Card className="xl:col-span-8 2xl:col-span-6">
           <div className="space-y-6 p-6">
             <div className="flex items-center justify-between gap-4 rounded-card border border-primary-100 bg-primary-50 p-4">
               <div>
@@ -113,7 +113,7 @@ export function AddToQueue() {
             </div>
 
             <Field label={t('add.name')} value={form.name} onChange={set('name')} error={errors.name} autoComplete="off" />
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label={t('add.phone')} help={t('add.optional')} prefix="+88" type="tel" inputMode="tel" value={form.phone} onChange={set('phone')} error={errors.phone} className="tabular-nums" />
               <Field label={t('add.age')} help={t('add.optional')} inputMode="numeric" value={form.age} onChange={set('age')} error={errors.age} className="tabular-nums" />
             </div>
@@ -130,7 +130,7 @@ export function AddToQueue() {
             </div>
           </div>
         </Card>
-        <aside className="col-span-4 text-sm text-ink-700 2xl:col-span-3">
+        <aside className="xl:col-span-4 text-sm text-ink-700 2xl:col-span-3">
           <Card title={t('add.howTitle')}>
             <p className="p-4">{t('queue.rule')}</p>
           </Card>
