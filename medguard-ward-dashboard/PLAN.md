@@ -284,11 +284,11 @@ Loading skeleton · Empty ("No one waiting") · Error + Retry · Hospital server
 
 ## 12. Done when
 
-- [ ] All 21 screens reachable; admission desk sees only queue screens
-- [ ] Overview updates live from mock events
-- [ ] Every override / decline / publish has confirm + reason and is audited
-- [ ] Queue shows *why* each patient is ranked
-- [ ] Camera views show bed IDs only, faces blurred
-- [ ] Fall escalation reaches the manager as full-screen alarm
-- [ ] Bed status always colour + icon + word
-- [ ] Works at 1280 and 1920 px; Bangla + English complete
+- [x] All 21 screens reachable; admission desk sees only queue screens
+- [x] Overview updates live from mock events
+- [x] Every override / decline / publish has confirm + reason and is audited
+- [x] Queue shows *why* each patient is ranked
+- [x] Camera views show bed IDs only, faces blurred
+- [x] Fall escalation reaches the manager as full-screen alarm
+- [x] Bed status always colour + icon + word
+- [x] Works at 1280 and 1920 px; Bangla + English complete
