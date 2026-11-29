@@ -78,23 +78,23 @@ export function FallAlarm() {
   };
 
   return (
-    <div role="alertdialog" aria-modal="true" aria-labelledby="fall-title" aria-describedby="fall-body" className="fixed inset-0 z-[70] flex flex-col bg-danger-text text-surface">
-      <div className="flex items-center justify-between px-8 pt-6">
-        <p className="text-lg font-semibold">{t('alarm.escalatedTo', { name: user.name })}</p>
+    <div role="alertdialog" aria-modal="true" aria-labelledby="fall-title" aria-describedby="fall-body" className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-danger-text text-surface">
+      <div className="flex items-center justify-between gap-3 px-4 pt-4 md:px-8 md:pt-6">
+        <p className="font-semibold md:text-lg">{t('alarm.escalatedTo', { name: user.name })}</p>
         <button
           type="button"
           onClick={() => setMuted((m) => !m)}
           aria-pressed={muted}
-          className="inline-flex h-12 items-center gap-2 rounded-control border-2 border-surface px-4 font-semibold"
+          className="inline-flex h-12 shrink-0 items-center gap-2 rounded-control border-2 border-surface px-3 font-semibold md:px-4"
         >
           {muted ? <VolumeX size={20} aria-hidden /> : <Volume2 size={20} aria-hidden />}
           {muted ? t('alarm.soundOff') : t('alarm.soundOn')}
         </button>
       </div>
 
-      <div className="mx-auto flex w-full max-w-4xl flex-1 items-center gap-12 px-8">
-        <div className="flex-1">
-          <Siren size={64} strokeWidth={1.75} aria-hidden className="fall-pulse" />
+      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-6 px-4 py-6 md:flex-row md:items-center md:gap-12 md:px-8 md:py-0">
+        <div className="md:flex-1">
+          <Siren size={64} strokeWidth={1.75} aria-hidden className="fall-pulse max-md:size-12" />
           <h1 id="fall-title" className="mt-4 text-[32px] font-bold leading-10">{t('alert.fall.title', { bed: incident.bedId })}</h1>
           <div id="fall-body" className="mt-2 space-y-1 text-lg">
             <p className="text-2xl font-semibold">{incident.patient}</p>
@@ -103,7 +103,7 @@ export function FallAlarm() {
           </div>
 
           {!falseStep ? (
-            <div className="mt-8 flex flex-wrap gap-4">
+            <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap sm:gap-4 md:mt-8">
               <button ref={going} type="button" onClick={goingNow} className="h-14 rounded-control bg-surface px-8 text-lg font-bold text-danger-text">
                 {t('alarm.going')}
               </button>
@@ -125,7 +125,7 @@ export function FallAlarm() {
                 className={`input mt-2 h-auto w-full py-2 ${reasonError ? 'border-2 border-danger-text' : ''}`}
               />
               {reasonError && <p role="alert" className="mt-1 text-sm text-danger-text">{t('dialog.reasonError')}</p>}
-              <div className="mt-4 flex justify-between gap-4">
+              <div className="mt-4 flex flex-wrap justify-between gap-3">
                 <button type="button" onClick={() => setFalseStep(false)} className="btn-secondary">{t('dialog.cancel')}</button>
                 <button type="button" onClick={confirmFalse} className="btn-danger">{t('alarm.falseConfirm')}</button>
               </div>
@@ -134,7 +134,7 @@ export function FallAlarm() {
         </div>
 
         {camera && event && (
-          <figure className="w-80 shrink-0">
+          <figure className="w-full max-w-80 shrink-0 md:w-80">
             <div className="rounded-card bg-surface p-2"><CameraFeed camera={camera} beds={beds} events={cameraEvents} now={now} snapshot={event} size="tile" /></div>
             <figcaption className="mt-2 text-sm">{t('alarm.snapshot', { cam: camera.id })}</figcaption>
           </figure>

@@ -1,4 +1,4 @@
-import { Bell, Building2, ChevronDown, Clock, Lock, LogOut } from 'lucide-react';
+import { Bell, Building2, ChevronDown, Clock, Lock, LogOut, ShieldPlus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { LangToggle } from '../components/LangToggle';
 import { WARDS } from '../mock/data';
@@ -55,7 +55,7 @@ function UserMenu() {
   }, [open]);
 
   return (
-    <div ref={box} className="relative border-l border-border-subtle pl-4">
+    <div ref={box} className="relative md:border-l md:border-border-subtle md:pl-4">
       <button
         type="button"
         aria-haspopup="menu"
@@ -63,9 +63,9 @@ function UserMenu() {
         aria-label={t('user.menu')}
         title={`${user.name} · ${t(`role.${role}`)}`}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-3 rounded-control p-1 pr-2 text-left transition-colors duration-150 ease-out hover:bg-page"
+        className="flex items-center gap-1 rounded-control p-1 text-left md:gap-3 md:pr-2 transition-colors duration-150 ease-out hover:bg-page"
       >
-        <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-600 font-semibold text-surface ring-4 ring-primary-50">
+        <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-600 text-sm font-semibold text-surface ring-2 ring-primary-50 md:h-10 md:w-10 md:text-base md:ring-4">
           {initials}
         </span>
         {/* Name shows on wide screens; on narrow ones the initials stay and the name is in the tooltip. */}
@@ -73,7 +73,7 @@ function UserMenu() {
           <span className="block font-semibold">{user.name}</span>
           <span className="block text-sm text-ink-700">{t(`role.${role}`)}</span>
         </span>
-        <ChevronDown size={16} aria-hidden className="text-ink-700" />
+        <ChevronDown size={16} aria-hidden className="hidden text-ink-700 sm:block" />
       </button>
 
       {open && (
@@ -109,17 +109,21 @@ export function TopBar() {
   const t = useT();
 
   return (
-    <header className="topbar flex h-16 items-center gap-4 whitespace-nowrap px-8 2xl:gap-6">
+    <header className="topbar flex h-16 items-center gap-2 whitespace-nowrap px-3 md:gap-4 md:px-8 2xl:gap-6">
+      {/* MedGuard logo on phones (desktop shows it at the top of the rail). */}
+      <span role="img" aria-label={t('app.name')} title={t('app.name')} className="skeuo-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl md:hidden">
+        <ShieldPlus size={22} strokeWidth={1.75} aria-hidden />
+      </span>
       {/* Ward switcher with the hospital underneath. The native select covers the whole block (48 px target). */}
-      <label className="relative flex h-12 cursor-pointer items-center gap-3 rounded-xl pl-1 pr-3 transition-colors duration-150 ease-out hover:bg-white/60 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-600">
-        <span aria-hidden className="skeuo-icon flex h-10 w-10 items-center justify-center rounded-xl">
+      <label className="relative flex h-12 min-w-0 cursor-pointer items-center gap-2 rounded-xl pl-1 pr-2 md:gap-3 md:pr-3 transition-colors duration-150 ease-out hover:bg-white/60 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-600">
+        <span aria-hidden className="skeuo-icon hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:flex">
           <Building2 size={20} strokeWidth={1.75} />
         </span>
-        <span aria-hidden className="leading-5">
-          <span className="flex items-center gap-1 font-semibold text-ink-900">
-            {ward.name} <ChevronDown size={16} className="text-ink-700" />
+        <span aria-hidden className="min-w-0 leading-5">
+          <span className="flex items-center gap-1 font-semibold text-ink-900 [&>svg]:shrink-0"><span className="truncate">
+            {ward.name}</span> <ChevronDown size={16} className="text-ink-700" />
           </span>
-          <span className="block text-sm text-ink-700">{ward.hospital}</span>
+          <span className="hidden truncate text-sm text-ink-700 sm:block">{ward.hospital}</span>
         </span>
         <span className="sr-only">{t('top.ward')}</span>
         <select
@@ -131,11 +135,12 @@ export function TopBar() {
         </select>
       </label>
 
-      <span aria-hidden className="h-8 w-px bg-border-subtle" />
-      <LiveStatus />
+      <span aria-hidden className="hidden h-8 w-px bg-border-subtle sm:block" />
+      <span className="hidden sm:contents"><LiveStatus /></span>
       <WardClock />
 
-      <div className="ml-auto flex items-center gap-4">
+
+      <div className="ml-auto flex shrink-0 items-center gap-1.5 md:gap-4">
         <LangToggle />
 
         <button
@@ -143,11 +148,11 @@ export function TopBar() {
           aria-expanded={alertsOpen}
           aria-controls="alerts-panel"
           onClick={() => dispatch({ type: 'alerts-open', open: !alertsOpen })}
-          className={`top-icon relative inline-flex h-10 items-center gap-2 rounded-xl px-4 font-semibold ${alertsOpen ? 'is-active' : ''}`}
+          className={`top-icon group relative inline-flex items-center gap-2 font-semibold max-md:size-11 max-md:justify-center max-md:rounded-2xl md:h-10 md:rounded-xl md:px-4 ${alertsOpen ? 'is-active' : ''}`}
         >
-          <Bell size={20} strokeWidth={1.75} aria-hidden />
-          {t('top.alerts')}
-          <span className={`min-w-6 rounded-full px-2 text-center text-sm tabular-nums ${openAlerts ? 'bg-danger-text text-surface' : 'bg-neutral-bg text-neutral-text'}`}>
+          <Bell size={20} strokeWidth={1.75} aria-hidden className="max-md:size-[22px] max-md:motion-safe:group-hover:animate-[bell-ring_600ms_ease-in-out]" />
+          <span className="sr-only md:not-sr-only">{t('top.alerts')}</span>
+          <span className={`min-w-6 rounded-full px-2 text-center text-sm tabular-nums max-md:absolute max-md:-right-1 max-md:-top-1 max-md:h-5 max-md:min-w-5 max-md:px-1 max-md:text-xs max-md:leading-5 max-md:font-semibold ${openAlerts ? 'bg-danger-text text-surface badge-pop' : 'bg-neutral-bg text-neutral-text max-md:hidden'}`}>
             {openAlerts}
           </span>
         </button>

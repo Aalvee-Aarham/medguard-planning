@@ -12,9 +12,9 @@ import { useAgo, useMockLoad, useNow } from '../../utils/hooks';
 
 type Layout = '2x1' | '2x2' | '3x3';
 const LAYOUTS: { id: Layout; cols: string; perPage: number }[] = [
-  { id: '2x1', cols: 'grid-cols-2', perPage: 2 },
-  { id: '2x2', cols: 'grid-cols-2', perPage: 4 },
-  { id: '3x3', cols: 'grid-cols-3', perPage: 9 },
+  { id: '2x1', cols: 'grid-cols-1 md:grid-cols-2', perPage: 2 },
+  { id: '2x2', cols: 'grid-cols-1 md:grid-cols-2', perPage: 4 },
+  { id: '3x3', cols: 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3', perPage: 9 },
 ];
 const LAYOUT_KEY = 'mg-dashboard-camera-layout';
 
@@ -41,7 +41,7 @@ export function CameraWall() {
         title={t('screen.D4.title')}
         subtitle={t('camera.wallSubtitle', { n: cameras.length, online })}
         actions={
-          <div role="group" aria-label={t('camera.layout')} className="flex rounded-control border border-border-input p-1">
+          <div role="group" aria-label={t('camera.layout')} className="flex rounded-control border border-border-input p-1 max-md:hidden">
             {LAYOUTS.map((l) => (
               <button
                 key={l.id}
@@ -58,14 +58,14 @@ export function CameraWall() {
       />
 
       {loading ? (
-        <div role="status" aria-label={t('state.loading')} className={`grid gap-6 ${spec.cols}`}>
+        <div role="status" aria-label={t('state.loading')} className={`grid gap-4 md:gap-6 ${spec.cols}`}>
           {shown.map((c) => <Skeleton key={c.id} className="aspect-video" />)}
         </div>
       ) : error ? (
         <Card><ErrorState onRetry={retry} /></Card>
       ) : (
         <>
-          <ul className={`grid gap-6 ${spec.cols}`}>
+          <ul className={`grid gap-4 md:gap-6 ${spec.cols}`}>
             {shown.map((cam) => {
               const last = cameraEvents.find((e) => e.cameraId === cam.id);
               return (

@@ -53,15 +53,15 @@ export function SingleCamera() {
       />
 
       {loading ? (
-        <div role="status" aria-label={t('state.loading')} className="grid grid-cols-12 gap-6">
-          <Skeleton className="col-span-8 aspect-video" />
-          <Skeleton className="col-span-4 h-96" />
+        <div role="status" aria-label={t('state.loading')} className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <Skeleton className="xl:col-span-8 aspect-video" />
+          <Skeleton className="xl:col-span-4 h-96" />
         </div>
       ) : error ? (
         <Card><ErrorState onRetry={retry} /></Card>
       ) : (
-        <div className="grid grid-cols-12 gap-6">
-          <div className="col-span-12 space-y-6 xl:col-span-8">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <div className="xl:col-span-12 space-y-6 xl:col-span-8">
             <Card>
               <div className="p-3">
                 <CameraFeed camera={camera} beds={beds} events={cameraEvents} now={now} snapshot={selected ?? undefined} size="large" />
@@ -79,14 +79,14 @@ export function SingleCamera() {
             {camBeds.length > 0 && (
               <Card title={t('camera.bedsHere')}>
                 {/* Camera-related view: patient IDs only, no names. */}
-                <ul className="grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-3 p-4">
+                <ul className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-3 p-4">
                   {camBeds.map((b) => <li key={b.id}><BedTile bed={b} showName={false} /></li>)}
                 </ul>
               </Card>
             )}
           </div>
 
-          <Card title={t('camera.events')} className="col-span-12 xl:col-span-4">
+          <Card title={t('camera.events')} className="xl:col-span-12 xl:col-span-4">
             <div role="group" aria-label={t('camera.filter')} className="flex gap-2 border-b border-border-subtle p-3">
               {(['all', 'fall', 'visit'] as Filter[]).map((f) => (
                 <button

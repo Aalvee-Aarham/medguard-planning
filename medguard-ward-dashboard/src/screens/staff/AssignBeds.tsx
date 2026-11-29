@@ -61,11 +61,11 @@ export function AssignBeds() {
       {dirty && <p role="status" className="mb-4 rounded-control border border-primary-100 bg-primary-50 p-3 text-sm font-semibold text-primary-700">{t('assignBeds.unsaved', { n: changes.length })}</p>}
 
       {loading ? (
-        <div role="status" aria-label={t('state.loading')} className="grid grid-cols-3 gap-6">{nurses.map((n) => <Skeleton key={n.id} className="h-96" />)}</div>
+        <div role="status" aria-label={t('state.loading')} className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">{nurses.map((n) => <Skeleton key={n.id} className="h-96" />)}</div>
       ) : error ? (
         <Card><ErrorState onRetry={retry} /></Card>
       ) : (
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {nurses.map((n) => {
             const count = patientsOf(n.id);
             const overRatio = count > SHIFT_RULE.patientsPerNurse;

@@ -88,7 +88,7 @@ export function AlertsPanel() {
       aria-label={t('alerts.title')}
       aria-hidden={!alertsOpen}
       inert={!alertsOpen}
-      className={`fixed right-0 top-0 z-40 flex h-screen w-[360px] flex-col border-l border-border-subtle bg-surface shadow-float transition-transform duration-200 ease-out motion-reduce:transition-none ${
+      className={`fixed right-0 top-0 z-40 flex h-dvh w-full flex-col sm:w-[360px] border-l border-border-subtle bg-surface shadow-float transition-transform duration-200 ease-out motion-reduce:transition-none ${
         alertsOpen ? 'translate-x-0' : 'translate-x-full'
       }`}
     >

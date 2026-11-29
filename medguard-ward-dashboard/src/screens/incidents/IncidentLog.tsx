@@ -64,7 +64,7 @@ export function IncidentLog() {
   return (
     <>
       <PageHeader title={t('screen.D16.title')} subtitle={t('incident.subtitle')} />
-      <div className="mb-6 grid grid-cols-4 gap-6">
+      <div className="mb-6 grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-4">
         <StatTile label={t('incident.tile.falls')} value={falls.length} icon={Siren} trend={t('incident.tile.last28')} />
         <StatTile label={t('incident.tile.response')} value={dur(median(responded))} icon={Timer} trend={t('incident.tile.responseHint')} />
         <StatTile label={t('incident.tile.escalations')} value={escalations} icon={BellRing} trend={t('incident.tile.escalationsHint')} />

@@ -19,7 +19,7 @@ export function ShiftPlanEmpty({ eyebrow, title, body, steps, hint, action }: { 
         <span className="blob blob-b bottom-[-120px] left-[30%] h-[260px] w-[260px]" />
         <div className="hero-grid absolute inset-0" />
       </div>
-      <div className="grid grid-cols-[1fr_minmax(360px,460px)] items-center gap-10 p-10">
+      <div className="grid grid-cols-1 items-center gap-8 p-5 md:p-10 lg:grid-cols-[1fr_minmax(360px,460px)] lg:gap-10">
         <div>
           <p className="eyebrow">{eyebrow}</p>
           <h2 className="mt-2 text-[28px] font-bold leading-9 tracking-tight">{title}</h2>

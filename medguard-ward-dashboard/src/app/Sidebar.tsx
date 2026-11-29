@@ -56,25 +56,25 @@ export function Sidebar() {
   return (
     <>
       {/* Keeps page content clear of the floating rail. */}
-      <div aria-hidden className="w-[108px] shrink-0" />
-      <aside className="rail fixed left-4 z-40 flex w-[80px] flex-col items-center rounded-[32px] py-4">
-        <span role="img" aria-label={`${t('app.name')} ${t('app.subtitle')}`} title={`${t('app.name')} · ${t('app.subtitle')}`} className="skeuo-icon relative grid h-14 w-14 shrink-0 place-items-center rounded-[20px]">
+      <div aria-hidden className="hidden w-[108px] shrink-0 md:block" />
+      <aside className="rail fixed inset-x-3 bottom-3 z-40 flex items-center rounded-[24px] px-2 py-1.5 md:inset-x-auto md:bottom-auto md:left-4 md:w-[80px] md:flex-col md:rounded-[32px] md:px-0 md:py-4">
+        <span role="img" aria-label={`${t('app.name')} ${t('app.subtitle')}`} title={`${t('app.name')} · ${t('app.subtitle')}`} className="skeuo-icon relative hidden h-14 w-14 shrink-0 place-items-center rounded-[20px] md:grid">
           <ShieldPlus size={28} strokeWidth={1.75} aria-hidden />
         </span>
 
-        <nav aria-label={t('nav.label')} className="relative mt-4 flex min-h-0 w-full flex-1 flex-col items-center">
-          <span aria-hidden className={`rail-mark ${mark.on ? 'on' : ''}`} style={{ transform: `translateY(${mark.y}px)` }} />
-          <div ref={list} className="flex w-full flex-col items-center overflow-visible">
+        <nav aria-label={t('nav.label')} className="relative flex min-h-0 min-w-0 flex-1 items-center md:mt-4 md:w-full md:flex-col">
+          <span aria-hidden className={`rail-mark hidden md:block ${mark.on ? 'on' : ''}`} style={{ transform: `translateY(${mark.y}px)` }} />
+          <div ref={list} className="rail-scroll flex w-full items-center overflow-x-auto pt-1.5 pb-0.5 md:flex-col md:overflow-visible md:p-0">
             {visible.map((group, gi) => (
               <Fragment key={group.id}>
-                {gi > 0 && <span aria-hidden className="my-2 h-px w-8 bg-primary-100" />}
-                <ul aria-label={t(`nav.group.${group.id}`)} className="flex flex-col items-center gap-2">
+                {gi > 0 && <span aria-hidden className="mx-1 h-8 w-px shrink-0 bg-primary-100 md:mx-0 md:my-2 md:h-px md:w-8" />}
+                <ul aria-label={t(`nav.group.${group.id}`)} className="flex shrink-0 items-center gap-1 md:flex-col md:gap-2">
                   {group.items.map(({ section, to, icon: Icon }) => (
                     <li key={section}>
                       <NavLink
                         to={to}
                         end={to === '/'}
-                        className={({ isActive }) => `rail-tile group relative grid h-[48px] w-[48px] place-items-center rounded-[16px] ${isActive ? 'is-active' : ''}`}
+                        className={({ isActive }) => `rail-tile group relative grid h-11 w-11 place-items-center rounded-[14px] md:h-[48px] md:w-[48px] md:rounded-[16px] ${isActive ? 'is-active' : ''}`}
                       >
                         <Icon size={22} strokeWidth={1.75} aria-hidden className="relative" />
                         <span className="rail-tip">{t(`nav.${section}`)}</span>
@@ -91,7 +91,7 @@ export function Sidebar() {
 
         {/* Testing tool: only in npm run dev, removed from the real build. */}
         {import.meta.env.DEV && (
-          <button type="button" onClick={openDevPanel} className="rail-tile group relative mt-3 grid h-[48px] w-[48px] shrink-0 place-items-center rounded-[16px] !bg-ink-900 !text-surface">
+          <button type="button" onClick={openDevPanel} className="rail-tile group relative ml-1 hidden h-11 w-11 shrink-0 md:grid place-items-center rounded-[14px] !bg-ink-900 !text-surface md:ml-0 md:mt-3 md:h-[48px] md:w-[48px] md:rounded-[16px]">
             <Wrench size={20} strokeWidth={1.75} aria-hidden />
             <span className="rail-tip">Dev</span>
           </button>

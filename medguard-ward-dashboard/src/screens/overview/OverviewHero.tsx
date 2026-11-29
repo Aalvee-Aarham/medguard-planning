@@ -36,7 +36,7 @@ function NextCard() {
   const top = rankQueue(queue, now).find((r) => r.entry.bedType === 'General');
 
   return (
-    <section aria-labelledby="next-title" className="glass flex items-center gap-3 rounded-2xl py-2 pl-2 pr-3">
+    <section aria-labelledby="next-title" className="glass flex w-full flex-wrap items-center gap-3 rounded-2xl py-2 pl-2 pr-3 sm:w-auto sm:flex-nowrap">
       <span aria-hidden className="skeuo-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"><BedDouble size={20} strokeWidth={1.75} /></span>
       <div className="min-w-0">
         <p id="next-title" className="text-xs font-semibold uppercase tracking-wide text-ink-500">{t('hero.next')}</p>
@@ -53,12 +53,12 @@ function NextCard() {
         )}
       </div>
       {ready && top ? (
-        <div className="ml-2 flex shrink-0 gap-2">
+        <div className="flex w-full shrink-0 gap-2 sm:ml-2 sm:w-auto [&>a]:flex-1 sm:[&>a]:flex-none">
           <Link to={`/queue/assign/${ready.id}`} className="btn-primary">{t('beds.assign')}</Link>
           <Link to="/queue" className="btn-secondary">{t('hero.openQueue')}</Link>
         </div>
       ) : cleaning ? (
-        <Link to={`/beds/${cleaning.id}`} className="btn-secondary ml-2 shrink-0">{t('hero.openBed')} <ArrowRight size={16} aria-hidden /></Link>
+        <Link to={`/beds/${cleaning.id}`} className="btn-secondary shrink-0 sm:ml-2">{t('hero.openBed')} <ArrowRight size={16} aria-hidden /></Link>
       ) : null}
     </section>
   );
