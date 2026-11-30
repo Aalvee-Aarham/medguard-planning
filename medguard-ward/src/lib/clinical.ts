@@ -101,6 +101,31 @@ export function shiftEnd(now = new Date()): Date {
   } else end.setHours(SHIFT_HOURS[kind][1])
   return end
 }
+/** Date the shift containing `now` started on: before 8 AM it is still last night's shift */
+export function shiftDate(now = new Date()): Date {
+  const d = new Date(now)
+  if (now.getHours() < 8) d.setDate(d.getDate() - 1)
+  return d
+}
+/** Start, end and how far through (0 to 100) the shift that contains `now` is. From the shift length: the night shift crosses midnight. */
+export function shiftProgress(now = new Date()) {
+  const end = shiftEnd(now)
+  const [from, to] = SHIFT_HOURS[shiftKindAt(now)]
+  const start = new Date(end.getTime() - (to - from) * 3600000)
+  const pct = Math.round(Math.min(100, Math.max(0, ((now.getTime() - start.getTime()) / (end.getTime() - start.getTime())) * 100)))
+  return { start, end, pct }
+}
+/** Names one particular shift, so "shift started" expires when the next shift begins */
+export const shiftKey = (now: Date) => shiftProgress(now).start.toISOString()
+/** Take-home sheet: medicines in the order of the day, by the clock time of each dose. As-needed ones have no time. */
+export function dayParts<T extends { times: string[] }>(orders: T[]) {
+  const part = (time: string) => (Number(time.slice(0, 2)) < 11 ? 0 : Number(time.slice(0, 2)) < 16 ? 1 : 2)
+  const parts = [0, 1, 2].map((p) => orders.flatMap((o) => o.times.filter((x) => part(x) === p).map((time) => ({ o, time }))).sort((a, b) => a.time.localeCompare(b.time)))
+  return { morning: parts[0], noon: parts[1], night: parts[2], asNeeded: orders.filter((o) => !o.times.length) }
+}
+
+/** Day of stay, counting from 1 */
+export const stayDay = (admittedAt: string, now: number) => Math.max(1, Math.round((now - new Date(admittedAt).getTime()) / 86400000))
 export const nextKind = (k: ShiftKind): ShiftKind => (k === 'morning' ? 'evening' : k === 'evening' ? 'night' : 'morning')
 
 // ---- Formulary (MedGuard base list + hospital additions, Admin A9/M9): generic + Bangladeshi brand ----

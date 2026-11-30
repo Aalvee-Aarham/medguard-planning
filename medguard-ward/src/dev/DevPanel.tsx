@@ -11,7 +11,15 @@ import { Sheet } from '../components/overlays'
 import { Button, Select, Toggle } from '../components/ui'
 import type { Dev } from '../state/init'
 
+// Always in dev builds. A deployed demo turns it on once with ?dev in the URL (remembered on this device).
+if (new URLSearchParams(location.search).has('dev')) localStorage.setItem('medguard-dev', '1')
+const SHOW = import.meta.env.DEV || localStorage.getItem('medguard-dev') === '1'
+
 export function DevPanel() {
+  return SHOW ? <Panel /> : null
+}
+
+function Panel() {
   const [open, setOpen] = useState(false)
   const [bed, setBed] = useState('nb-7')
   const nav = useNavigate()
@@ -29,7 +37,7 @@ export function DevPanel() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Open Dev panel"
-        className="fixed top-1/2 left-0 z-[110] flex min-h-10 -translate-y-1/2 items-center gap-1 rounded-r-full border border-l-0 border-border-input bg-surface/90 px-2 text-caption font-semibold text-ink-700 shadow-float md:left-[248px]"
+        className="fixed top-1/2 left-0 z-[110] flex min-h-10 -translate-y-1/2 items-center gap-1 rounded-r-full border border-l-0 border-border-input bg-surface/90 px-2 text-caption font-semibold text-ink-700 shadow-float md:top-auto md:bottom-2 md:left-[264px] md:translate-y-0 md:rounded-full md:border-l"
       >
         <Wrench className="size-4" aria-hidden /> Dev
       </button>

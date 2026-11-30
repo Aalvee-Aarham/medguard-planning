@@ -2,6 +2,7 @@
 import type { AppState } from './init'
 import type { Alert, Dose, Patient, Staff } from '../mock/types'
 import { roleKey } from '../lib/perms'
+import { doseGroup } from '../lib/clinical'
 import { assignedNurse } from './actions'
 
 export const staffById = (s: AppState, id?: string) => s.staff.find((x) => x.id === id)
@@ -37,6 +38,19 @@ export function myPatients(s: AppState, me?: Staff) {
 export const pendingDoses = (s: AppState, patients: Patient[]): Dose[] => {
   const ids = new Set(patients.map((p) => p.id))
   return s.doses.filter((d) => d.status === 'due' && ids.has(d.patientId))
+}
+/** Patient list "most urgent first": overdue (most late first), then an open high or critical alert, then a dose due now, then bed number */
+export function byUrgency(s: AppState, me: Staff | undefined, patients: Patient[], now: number): Patient[] {
+  const alerting = new Set(myAlerts(s, me).filter((a) => !a.closedAt && !a.ackAt && a.tier !== 'normal').map((a) => a.patientId))
+  const rank = (p: Patient): [number, number, number] => {
+    const next = s.doses.filter((d) => d.patientId === p.id && d.status === 'due').sort((a, b) => a.due.localeCompare(b.due))[0]
+    const g = next ? doseGroup(next, now) : undefined
+    return [g === 'overdue' ? 0 : alerting.has(p.id) ? 1 : g === 'now' ? 2 : 3, g === 'overdue' ? new Date(next!.due).getTime() : 0, bedNoOf(s, p)]
+  }
+  return patients
+    .map((p) => [rank(p), p] as const)
+    .sort(([a], [b]) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])
+    .map(([, p]) => p)
 }
 export const orderOf = (s: AppState, d?: Dose) => s.orders.find((o) => o.id === d?.orderId)
 

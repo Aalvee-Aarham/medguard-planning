@@ -1,6 +1,6 @@
 // Pure state changes shared by screens, the Dev panel and the self-check (scripts/selfcheck.ts).
 // Each takes the draft state, the acting staff id and the time. Callers wrap them in write() for audit + offline queue.
-import { dosesFor, FREQ_TIMES, shiftEnd, shiftKindAt } from '../lib/clinical'
+import { dosesFor, FREQ_TIMES, shiftDate, shiftEnd, shiftKindAt } from '../lib/clinical'
 import { ymd } from '../lib/format'
 import { nurseFor, uid } from '../mock/seed'
 import type { AppState } from './init'
@@ -10,9 +10,7 @@ const bedNoOf = (d: AppState, bedId?: string) => d.beds.find((b) => b.id === bed
 
 /** Staff ids with a published shift that contains `now` (night shift belongs to the day it started) */
 export function onDutyIds(d: Pick<AppState, 'shifts'>, now = new Date()): string[] {
-  const day = new Date(now)
-  if (now.getHours() < 8) day.setDate(day.getDate() - 1)
-  return d.shifts.filter((s) => s.published && s.date === ymd(day) && s.kind === shiftKindAt(now)).map((s) => s.staffId)
+  return d.shifts.filter((s) => s.published && s.date === ymd(shiftDate(now)) && s.kind === shiftKindAt(now)).map((s) => s.staffId)
 }
 
 /** The nurse on duty now whose beds include this bed; falls back to the day-shift nurse */
@@ -52,9 +50,18 @@ export function rejectOrder(d: AppState, orderId: string, by: string, now: numbe
   Object.assign(o, { status: 'rejected', decidedBy: by, decidedAt: new Date(now).toISOString(), reason })
   closeApprovalAlertIfDone(d, now)
 }
-function closeApprovalAlertIfDone(d: AppState, now: number) {
-  if (d.orders.some((o) => o.status === 'awaiting')) return
-  for (const a of d.alerts) if (a.kind === 'approval' && !a.closedAt) a.closedAt = new Date(now).toISOString()
+/** Keeps the "awaiting approval" alert's count right; closes it when nothing waits */
+export function closeApprovalAlertIfDone(d: AppState, now: number) {
+  const n = new Set(d.orders.filter((o) => o.status === 'awaiting').map((o) => o.requestId)).size
+  for (const a of d.alerts) if (a.kind === 'approval' && !a.closedAt) n ? (a.vars = { n }) : (a.closedAt = new Date(now).toISOString())
+}
+
+/** Incoming nurse acknowledges; the "Handover to acknowledge" alert is done too */
+export function ackHandover(d: AppState, handoverId: string, now: number) {
+  const h = d.handovers.find((x) => x.id === handoverId)
+  if (!h || h.ackAt) return
+  h.ackAt = new Date(now).toISOString()
+  for (const a of d.alerts) if (a.kind === 'handover' && !a.closedAt && a.to.includes(h.to)) Object.assign(a, { ackBy: h.to, ackAt: h.ackAt, closedAt: h.ackAt })
 }
 
 /** New order. Doctor: active now. Intern or nurse: awaiting approval (never reaches a dose list until approved). */

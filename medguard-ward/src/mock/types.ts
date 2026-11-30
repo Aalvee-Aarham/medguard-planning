@@ -90,6 +90,8 @@ export interface MedOrder {
   source: 'ai' | 'nurse' | 'doctor' | 'intern'
   requestId?: string
   docId?: string
+  /** line of that original (index into Doc.lines) */
+  line?: number
   /** AI confidence per field, 0..1. Below 0.75 is highlighted. */
   confidence?: Partial<Record<'drug' | 'dose' | 'freq', number>>
   createdBy: string
@@ -128,6 +130,8 @@ export interface Vital {
 }
 
 export interface AiFieldT {
+  /** line of the original (index into Doc.lines) this value was read from; only this mapping is ever highlighted */
+  line?: number
   key: string
   label: string
   value: string

@@ -1,16 +1,19 @@
 // I. Discharge and transfer: W47 Summary, W48 Take-home meds, W49 Confirm, W50 Bed transfer
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, LogOut, Sparkles, Video } from 'lucide-react'
-import { useT } from '../../i18n'
+import { ArrowRight, CheckCircle2, LogOut, Sparkles, Video, Moon, Pill, Sun, Sunrise } from 'lucide-react'
+import { useT, translate } from '../../i18n'
 import { useApp } from '../../state/store'
+import { BedFloor, ROUTE_LOOK } from '../../components/record'
+import { PatientFacts } from '../../components/patient'
 import type { AppState, DischargeDraft } from '../../state/init'
 import { bedById, cameraFor, nameOf, staffById } from '../../state/select'
-import { FREQ_LABEL, medLine } from '../../lib/clinical'
-import { fmtDate, fmtDateTime } from '../../lib/format'
+import { FREQ_LABEL, medLine, dayParts } from '../../lib/clinical'
+import { fmtDate, fmtDateTime, fmtHHMM } from '../../lib/format'
 import { uid } from '../../mock/seed'
-import type { Patient } from '../../mock/types'
-import { Button, Card, Checkbox, Input, Note, PageHeader, Screen, Select, Textarea, Toggle, cx } from '../../components/ui'
+import { closeApprovalAlertIfDone } from '../../state/actions'
+import type { Patient, MedOrder } from '../../mock/types'
+import { Button, Card, Checkbox, Input, Note, PageHeader, Screen, Textarea, Toggle, cx } from '../../components/ui'
 import { SourceLabel, StatusChip, TONE } from '../../components/status'
 import { ConfirmDialog } from '../../components/overlays'
 import { usePatient } from '../patients/Profile'
@@ -70,7 +73,7 @@ export function DischargeSummary() {
   if (!d) return null
   const signed = !!d.signedBy
   return (
-    <Screen>
+    <Screen aside={<PatientFacts p={p} meds />} asideClass="top-52">
       <PageHeader title={t('Discharge summary')} />
       <Steps step={0} />
       {!signed ? (
@@ -143,10 +146,69 @@ export function DischargeMeds() {
       <Card className="mt-4">
         <Toggle label={t('Send to the patient’s Health Profile with reminders')} checked={d.sendToProfile} onChange={(v) => set((x) => void (x.sendToProfile = v))} desc={p.access === 'new' ? t('Their profile is handed to their phone at discharge.') : t('They and their caregivers get dose reminders.')} />
       </Card>
+      <TakeHomeSheet orders={orders.filter((o) => d.meds[o.id].include)} />
       <Button full className="mt-6" onClick={() => nav(`/patients/${p.id}/discharge/confirm`)}>
         {t('Continue')}
       </Button>
     </Screen>
+  )
+}
+
+/** What the patient sees, always in Bangla: morning, noon and night in order. Drug names are never translated. */
+function TakeHomeSheet({ orders }: { orders: MedOrder[] }) {
+  const t = useT()
+  const bn = (key: string) => translate('bn', key)
+  if (!orders.length) return null
+  const day = dayParts(orders)
+  const parts = [
+    [Sunrise, 'Morning', day.morning],
+    [Sun, 'Noon', day.noon],
+    [Moon, 'Night', day.night],
+  ] as const
+  const row = (o: MedOrder, time?: string) => {
+    const [word, Icon] = ROUTE_LOOK[o.route] ?? [o.route, Pill]
+    const injection = ['SC', 'IV', 'IM'].includes(o.route)
+    return (
+    <li key={o.id + (time ?? '')} className="flex items-center gap-3 rounded-card border border-border-subtle bg-surface p-3">
+      <span className="grid size-12 shrink-0 place-items-center rounded-control bg-primary-50 text-primary-700">
+        <Icon className="size-6" aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{o.drug}</span>
+        <span className="block text-small text-ink-700 tabular">
+          {o.dose} {o.unit} · {bn(injection ? 'Injection' : word)}
+        </span>
+      </span>
+      {time && <span className="text-small font-semibold tabular">{fmtHHMM(time)}</span>}
+    </li>
+    )
+  }
+  return (
+    <section aria-label={t('Preview for the patient')} className="mt-6 rounded-sheet border border-primary-100 bg-primary-50 p-4">
+      <h2 className="text-small font-semibold text-ink-700">{t('Preview for the patient')}</h2>
+      <div lang="bn" className="mt-3">
+        {parts
+          .filter(([, , list]) => list.length)
+          .map(([Icon, name, list], i, all) => (
+            <div key={name} className="relative flex gap-3 pb-4 last:pb-0">
+              {i < all.length - 1 && <span aria-hidden className="absolute top-12 bottom-0 left-6 w-0.5 bg-primary-100" />}
+              <span className="grid size-12 shrink-0 place-items-center rounded-full border-2 border-primary-100 bg-surface text-primary-600">
+                <Icon className="size-6" aria-hidden />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h3 className="flex min-h-12 items-center text-h3 font-semibold">{bn(name)}</h3>
+                <ul className="flex flex-col gap-2">{list.map((x) => row(x.o, x.time))}</ul>
+              </div>
+            </div>
+          ))}
+        {day.asNeeded.length > 0 && (
+          <div className="mt-3">
+            <h3 className="mb-2 text-h3 font-semibold">{bn('As needed')}</h3>
+            <ul className="flex flex-col gap-2">{day.asNeeded.map((o) => row(o))}</ul>
+          </div>
+        )}
+      </div>
+    </section>
   )
 }
 
@@ -176,7 +238,7 @@ export function DischargeConfirm() {
   const take = s.orders.filter((o) => d.meds[o.id]?.include)
   const next = [...s.queue].sort((a, b) => ['emergency', 'urgent', 'routine'].indexOf(a.priority) - ['emergency', 'urgent', 'routine'].indexOf(b.priority) || a.addedAt.localeCompare(b.addedAt))[0]
   return (
-    <Screen>
+    <Screen aside={<PatientFacts p={p} meds />} asideClass="top-52">
       <PageHeader title={t('Confirm discharge')} />
       <Steps step={2} />
       <Card>
@@ -225,6 +287,7 @@ export function DischargeConfirm() {
             st.doses = st.doses.filter((x) => !(x.patientId === p.id && x.status === 'due'))
             st.docs.push({ id: uid('doc'), patientId: p.id, kind: 'discharge', title: 'Discharge summary', pages: 1, lines: st.discharge[p.id].summary.split('\n'), fields: [{ key: 's', label: 'Summary', value: 'Signed', confidence: 1, confirmedBy: st.discharge[p.id].signedBy, confirmedAt: st.discharge[p.id].signedAt }], createdBy: me!.id, createdAt: at })
             for (const a of st.alerts) if (a.patientId === p.id && !a.closedAt) a.closedAt = at
+            closeApprovalAlertIfDone(st, Date.now()) // their awaiting lines were just stopped
             st.alerts.unshift({ id: uid('a'), tier: 'normal', kind: 'bed', title: 'Bed {bed} is being cleaned', body: next ? 'Next in queue: {name}.' : 'No one waiting in the queue.', vars: { bed: bed.number, name: next?.name ?? '' }, bedId: bed.id, at, to: ['manager'] })
           }, { target: p.id })
           toast(t('{name} discharged. Bed {n} is being cleaned.', { name: p.name, n: bed.number }))
@@ -248,20 +311,42 @@ export function BedTransfer() {
   const target = bedById(s, to)
   const wardName = (id?: string) => s.wards.find((w) => w.id === id)?.name ?? ''
   return (
-    <Screen>
+    <Screen aside={<PatientFacts p={p} meds />} asideClass="top-52">
       <PageHeader title={t('Bed transfer')} sub={t('Attending: {name}', { name: staffById(s, p.attending)?.name ?? '' })} />
-      <Select label={t('New bed')} value={to} onChange={(e) => setTo(e.target.value)}>
-        <option value="">{t('Choose a free bed')}</option>
-        {s.wards.map((w) => (
-          <optgroup key={w.id} label={w.name}>
-            {free.filter((b) => b.wardId === w.id).map((b) => (
-              <option key={b.id} value={b.id}>
-                {t('Bed {n}', { n: b.number })} · {wardName(b.wardId)}
-              </option>
-            ))}
-          </optgroup>
+      <div className="mb-4 flex items-center gap-3" aria-live="polite">
+        <div className="flex-1 rounded-card border border-primary-600 bg-primary-50 p-3">
+          <p className="text-caption font-semibold text-ink-700">{t('Now')}</p>
+          <p className="text-h3 font-semibold tabular">{t('Bed {n}', { n: from.number })}</p>
+          <p className="text-small text-ink-700">{wardName(from.wardId)}</p>
+        </div>
+        <ArrowRight className="size-6 shrink-0 text-primary-700" aria-hidden />
+        <div className={cx('flex-1 rounded-card border p-3', target ? 'border-success-text bg-success-bg' : 'border-dashed border-border-input')}>
+          <p className="text-caption font-semibold text-ink-700">{t('Moving to')}</p>
+          <p className="text-h3 font-semibold tabular">{target ? t('Bed {n}', { n: target.number }) : t('Choose a free bed')}</p>
+          <p className="text-small text-ink-700">{target ? wardName(target.wardId) : ''}</p>
+        </div>
+      </div>
+      {s.wards
+        .filter((w) => w.id === from.wardId || free.some((b) => b.wardId === w.id))
+        .map((w) => (
+          <section key={w.id} aria-label={w.name} className="mb-4">
+            <h2 className="mb-2 text-small font-semibold text-ink-700">{w.name}</h2>
+            <BedFloor
+              beds={s.beds.filter((b) => b.wardId === w.id)}
+              tile={(b) => {
+                const free = b.status === 'ready'
+                return {
+                  name: t('Bed {n}', { n: b.number }),
+                  note: b.id === from.id ? t('Now') : <StatusChip status={b.status} />,
+                  tone: b.id === from.id ? 'mine' : free ? 'ready' : b.status === 'cleaning' ? 'warn' : 'off',
+                  selected: free ? to === b.id : undefined,
+                  onClick: free ? () => setTo(b.id) : undefined,
+                  disabled: !free,
+                }
+              }}
+            />
+          </section>
         ))}
-      </Select>
       {!free.length && <Note tone="warning" className="mt-3">{t('No free beds. A bed must be Ready before a transfer.')}</Note>}
       {target && (
         <Card className="mt-4">

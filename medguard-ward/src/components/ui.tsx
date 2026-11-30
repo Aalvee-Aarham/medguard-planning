@@ -1,5 +1,7 @@
 import { forwardRef, useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import type { LinkProps } from 'react-router-dom'
+import { growTo } from '../lib/motion'
 import { ArrowLeft, ChevronRight, Loader2, type LucideIcon } from 'lucide-react'
 import { useT } from '../i18n'
 
@@ -276,9 +278,67 @@ export function PageHeader({ title, back = true, action, sub }: { title: string;
   )
 }
 
-/** Page body. Phones: 16 px margins. Desktop: 32 px padding, a 768 px reading column unless `wide`. */
-export function Screen({ children, className, wide }: { children: ReactNode; className?: string; wide?: boolean }) {
-  return <div className={cx('mx-auto w-full px-4 pt-4 pb-8 md:px-6 lg:px-8 lg:pt-8', wide ? 'max-w-[1400px]' : 'max-w-3xl', className)}>{children}</div>
+/** Page body, centred in the space beside the sidebar. Phones: 16 px margins. Desktop: 32 px padding, a 768 px reading column unless `wide`. */
+/**
+ * `aside`: a supporting panel beside the task when there is room (nurse-station PCs); hidden on narrow screens, so it must
+ * only repeat what helps, never hold the only copy or a control. `rise`: blocks come in one after another (lists and
+ * overviews only, never dose, alarm, allergy or confirm surfaces).
+ */
+export function Screen({ children, className, wide, aside, asideClass = 'top-20', rise }: { children: ReactNode; className?: string; wide?: boolean; aside?: ReactNode; asideClass?: string; rise?: boolean }) {
+  const pad = 'px-4 pt-4 pb-8 md:px-6 lg:px-8 lg:pt-8 lg:pb-12'
+  if (aside)
+    return (
+      <div className="@container">
+        <div className={cx('mx-auto grid w-full max-w-3xl items-start gap-8 @4xl:max-w-[1180px] @4xl:grid-cols-[minmax(0,1fr)_22rem]', pad, className)}>
+          <div className={cx('min-w-0', rise && 'rise')}>{children}</div>
+          <aside className={cx('sticky hidden flex-col gap-4 @4xl:flex', asideClass)}>{aside}</aside>
+        </div>
+      </div>
+    )
+  return <div className={cx('mx-auto w-full', pad, wide ? 'max-w-[1240px]' : 'max-w-3xl', rise && 'rise', className)}>{children}</div>
+}
+
+/** Side-panel block: a heading over label and value rows */
+export function SideFacts({ title, rows, children }: { title: string; rows: [ReactNode, ReactNode][]; children?: ReactNode }) {
+  return (
+    <section className="rounded-card border border-border-subtle bg-surface p-4">
+      <h2 className="text-small font-semibold text-ink-700">{title}</h2>
+      <dl className="mt-1 divide-y divide-border-subtle">
+        {rows.map(([label, value], i) => (
+          <div key={i} className="flex items-baseline justify-between gap-3 py-2">
+            <dt className="text-small text-ink-700">{label}</dt>
+            <dd className="text-right font-semibold tabular">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {children}
+    </section>
+  )
+}
+
+/** A link to a patient whose tile grows into the patient header (see growTo) */
+export function GrowLink({ to, onClick, ...rest }: Omit<LinkProps, 'to'> & { to: string }) {
+  const nav = useNavigate()
+  return <Link to={to} {...rest} onClick={(e) => (onClick?.(e), growTo(e, () => nav(to)))} />
+}
+
+/** Headline number: label, then the number. Colour only when it needs attention, always with an icon and a word. */
+export function StatTile({ label, value, icon: Icon, to, tone, hint, reveal }: { label: string; value: ReactNode; icon: LucideIcon; to: string; tone?: 'danger' | 'warning' | 'success' | 'overdue'; hint?: string; reveal?: boolean }) {
+  const color = tone ? { danger: 'text-danger-text', warning: 'text-warning-text', success: 'text-success-text', overdue: 'text-overdue-text' }[tone] : 'text-ink-900'
+  const chip = tone ? { danger: 'bg-danger-bg text-danger-text', warning: 'bg-warning-bg text-warning-text', success: 'bg-success-bg text-success-text', overdue: 'bg-overdue-bg text-overdue-text' }[tone] : 'bg-neutral-bg text-ink-700'
+  const loud = tone === 'danger' || tone === 'overdue'
+  return (
+    <Link to={to} data-reveal={reveal || undefined} className={cx('card-link flex flex-col gap-1 rounded-card border p-3', loud ? (tone === 'danger' ? 'border-danger-border bg-danger-bg' : 'border-overdue-border bg-overdue-bg') : 'border-border-subtle bg-surface')}>
+      <span className="flex items-start justify-between gap-2">
+        <span className="text-small font-semibold text-ink-700">{label}</span>
+        <span className={cx('grid size-8 shrink-0 place-items-center rounded-full', loud ? 'bg-surface ' + color : chip)}>
+          <Icon className="size-4" strokeWidth={2} aria-hidden />
+        </span>
+      </span>
+      <span className={cx('text-h1 font-bold tabular', color)}>{value}</span>
+      {hint && <span className="text-caption text-ink-700">{hint}</span>}
+    </Link>
+  )
 }
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
@@ -290,8 +350,8 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
   )
 }
 
-export function ListRow({ icon: Icon, title, sub, to, onClick, right, danger, iconTone = 'primary' }: { icon?: LucideIcon; title: ReactNode; sub?: ReactNode; to?: string; onClick?: () => void; right?: ReactNode; danger?: boolean; iconTone?: 'primary' | 'danger' | 'neutral' | 'success' | 'warning' }) {
-  const tone = { primary: 'bg-primary-50 text-primary-600', danger: 'bg-danger-bg text-danger-text', neutral: 'bg-neutral-bg text-neutral-text', success: 'bg-success-bg text-success-text', warning: 'bg-warning-bg text-warning-text' }[iconTone]
+export function ListRow({ icon: Icon, title, sub, to, onClick, right, danger, iconTone = 'primary' }: { icon?: LucideIcon; title: ReactNode; sub?: ReactNode; to?: string; onClick?: () => void; right?: ReactNode; danger?: boolean; iconTone?: 'primary' | 'danger' | 'neutral' | 'success' | 'warning' | 'approval' }) {
+  const tone = { primary: 'bg-primary-50 text-primary-600', danger: 'bg-danger-bg text-danger-text', neutral: 'bg-neutral-bg text-neutral-text', success: 'bg-success-bg text-success-text', warning: 'bg-warning-bg text-warning-text', approval: 'bg-approval-bg text-approval-text' }[iconTone]
   const inner = (
     <>
       {Icon && (
@@ -307,7 +367,7 @@ export function ListRow({ icon: Icon, title, sub, to, onClick, right, danger, ic
       {(to || onClick) && !right && <ChevronRight className="size-5 shrink-0 text-ink-500" aria-hidden />}
     </>
   )
-  const cls = 'flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left'
+  const cls = 'flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left lg:px-6'
   if (to)
     return (
       <Link to={to} className={cx(cls, 'transition-colors hover:bg-primary-50')}>
@@ -321,6 +381,38 @@ export function ListRow({ icon: Icon, title, sub, to, onClick, right, danger, ic
       </button>
     )
   return <div className={cls}>{inner}</div>
+}
+
+/** Text roles: the same kind of text looks the same on every screen, and different kinds look different */
+export const TYPE = {
+  item: 'text-h3 font-semibold text-ink-900', // the thing to act on: medicine in a dose row, patient in a patient list
+  context: 'text-body text-ink-700', // who or what it is about: the patient under a medicine
+  info: 'text-small text-ink-700', // ID, age, diagnosis, hours
+  meta: 'text-caption text-ink-500', // timestamps and sources
+  time: 'text-body font-bold text-ink-900 tabular', // scheduled time
+} as const
+
+/** Bed number as a small tag, so it never reads like a name */
+export function BedTag({ no }: { no: number }) {
+  const t = useT()
+  return <span className="inline-flex shrink-0 items-center rounded-control bg-primary-50 px-2 text-small font-bold text-primary-700 tabular">{t('Bed {n}', { n: no })}</span>
+}
+
+/** Card with a header strip (title left, action right); rows inside are divided by lines */
+export function Panel({ title, action, children, className }: { title: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
+  const id = useId()
+  return (
+    <section aria-labelledby={id} className={cx('overflow-hidden rounded-card border border-border-subtle bg-surface', className)}>
+      {/* Panel titles sit below row items (TYPE.item) so the rows lead */}
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-border-subtle px-4 py-2 lg:px-6">
+        <h2 id={id} className="text-body font-semibold text-ink-900">
+          {title}
+        </h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  )
 }
 
 export function List({ children, className }: { children: ReactNode; className?: string }) {
@@ -350,7 +442,7 @@ export function Note({ tone = 'info', icon: Icon, children, className }: { tone?
     check: 'bg-check-bg text-check-text border-warning-border',
   }[tone]
   return (
-    <div className={cx('flex gap-3 rounded-card border p-3', t, className)}>
+    <div className={cx('flex gap-3 rounded-card border p-4', t, className)}>
       {Icon && <Icon className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} aria-hidden />}
       <div className="min-w-0 flex-1 text-body">{children}</div>
     </div>

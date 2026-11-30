@@ -10,7 +10,7 @@
 | | |
 |---|---|
 | **What it is** | The ward's working tool: patient list, dose checklist, AI-read prescriptions, vitals, fall alarms, admission → discharge |
-| **Who uses it** | Staff nurses · senior nurse (sister-in-charge) · doctors (consultant, MO, intern) · ward manager (phone view) |
+| **Who uses it** | Staff nurses · senior nurse (sister-in-charge) · doctors (consultant, MO) · interns (separate role, fewer rights — section 8) · ward manager (phone view) |
 | **Devices** | Nurses' own phones, shared ward tablets, nurse-station PCs — **one app, three layouts** |
 | **Offline** | Works on hospital Wi-Fi with no internet. Actions queue locally and sync; conflicts are resolved by a person |
 | **Languages** | Bangla + English |
@@ -115,6 +115,8 @@ shadow-bar: 0 1px 3px rgba(15,27,45,.08) · shadow-float: 0 8px 24px rgba(15,27,
 └──────────────────────────────┘
 ```
 
+**Ward manager on phone:** own bottom bar **Overview (W55) · Patients · Queue (W57) · Alerts · Me**, with no Command. Overview has cards for Bed board (W56) and Shift plan (W58) with badges. With the senior-nurse flag, Overview also gets an Approvals card (W33).
+
 ### Tablet / PC
 
 ```
@@ -190,7 +192,7 @@ Auto-lock after inactivity (default 2 min shared, 5 min personal).
 | ID | Route | Screen | What's on it |
 |---|---|---|---|
 | W10 | `/home` (nurse) | Nurse home | Dose checklist grouped **Overdue / Now / Next** with photo + bed ⭐ · My beds · Handover to acknowledge · shift time left |
-| W11 | `/home` (doctor) | Doctor home | **Needs your approval** (AI-read meds, documents) · new results · my patients · alerts on my patients |
+| W11 | `/home` (doctor) | Doctor home | **Needs your approval** (AI-read meds, documents) · new results · my patients · alerts on my patients. **Intern** (doctor tier): "Needs your approval" → **My drafts** (W35 orders: Awaiting / Approved / Rejected + approver) and **Doses due on my patients** added |
 | W12 | `/home` (senior nurse) | Senior nurse home | Nurse home + approvals + ward strip (free beds, open alerts, overdue doses) |
 
 ```
@@ -343,7 +345,9 @@ sequenceDiagram
 | W55 | `/manager` | Ward overview | Free beds, open alerts, staff on duty |
 | W56 | `/manager/beds` | Bed board | Bed statuses; Mark ready. (Nurses see this read-only as "Beds") |
 | W57 | `/manager/queue` | Queue | Ranked waiting list; add patient; review urgency requests |
-| W58 | `/manager/shift-plan` | Approve shift plan | Review + publish |
+| W58 | `/manager/shift-plan` | Approve shift plan | Review + publish · **Swap requests** list: Approve / Decline (same job as Dashboard D15) |
+
+Manager's other screens follow section 8: patient list + profile tabs read-only (no Similar cases), bed camera, bed transfer, alerts incl. fall alarm + outcome, approvals only with the senior-nurse flag. No admission, orders, dose, vitals, discharge, Command or nurse shift screens. Details: [WARD_APP_UIUX.md](WARD_APP_UIUX.md) section 9.
 
 ### L. Sync (2)
 
@@ -368,7 +372,7 @@ sequenceDiagram
 
 ## 7. Key flows to click through
 
-1. **Admission → first dose:** W24 Bed 3 → W25 scan → W27 3 pages → W28 → W29 send for approval → switch user to Dr. Karim (W7) → W11 → W34 approve (allergy warning on one line) → switch to Nurse Rina → W10 shows dose → W37 Given + "Visit seen by camera".
+1. **Admission → first dose:** W24 Bed 3 → W25 scan → W27 3 pages → W28 → W29 send for approval → W30 consent (signature) → W31 done → switch user to Dr. Karim (W7) → W11 → W34 approve (allergy warning on one line) → switch to Nurse Rina → W10 shows dose → W37 Given + "Visit seen by camera".
 2. **Fall:** Dev panel "Fall Bed 7" → W42 on Rina → wait 60 s (Dev: fast-forward) → escalated badge → I am going → W43 No injury.
 3. **Voice vitals:** Command → "Bed 7 BP 120 by 80" → W46 → Confirm → W16 chart updated.
 4. **Offline:** Dev toggle offline → give 2 doses → banner "2 actions waiting" → Dev "conflict" → back online → W60 resolve.
@@ -418,7 +422,7 @@ Every record carries who created it and when (audit). Make an `audit(action, tar
 
 Seed 8 occupied beds, 1 Ready, 1 Cleaning; doses relative to *now* so all three groups show; 2 items in approval queue; 3 in waiting queue.
 
-**Dev panel:** toggle offline · force errors · simulate fall (bed picker) · fast-forward 60 s · overdue dose · critical result · sync conflict · switch user/role · switch device type (personal/shared) · end shift · reset data.
+**Dev panel:** toggle offline · force errors · simulate fall (bed picker) · fast-forward 60 s · overdue dose · critical result · sync conflict · switch user/role · switch device type (personal/shared) · end shift · reset data. Shown in dev builds; on a deployed build open the app once with `?dev` to turn it on for that device.
 
 ---
 

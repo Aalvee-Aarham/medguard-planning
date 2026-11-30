@@ -8,18 +8,32 @@ import { nameOf, orderOf, patientById } from '../../state/select'
 import { medLine } from '../../lib/clinical'
 import { fmtDateTime } from '../../lib/format'
 import type { ConflictVersion } from '../../mock/types'
-import { Button, Card, List, ListRow, Note, PageHeader, Screen, SectionTitle, Textarea, cx } from '../../components/ui'
+import { Button, Card, List, ListRow, Note, PageHeader, Screen, SectionTitle, Textarea, cx, SideFacts } from '../../components/ui'
 import { StatusChip } from '../../components/status'
 import { PatientHeader } from '../../components/patient'
 import { EmptyState } from '../../components/states'
 
 export function SyncStatus() {
   const t = useT()
-  const { s, online, connected } = useApp()
+  const { s, me, online, connected } = useApp()
   const open = s.conflicts.filter((c) => !c.resolved)
   const done = s.conflicts.filter((c) => c.resolved)
   return (
-    <Screen>
+    <Screen
+      rise
+      aside={
+        <SideFacts
+          title={t('This device')}
+          rows={[
+            [t('Hospital code'), s.device.code ?? '—'],
+            [t('Use'), s.device.kind === 'shared' ? t('Shared') : t('Personal')],
+            [t('Signed in'), me?.name],
+          ]}
+        >
+          <p className="mt-2 text-small text-ink-700">{t('Keep working. Every action is saved on this device and sent when the server answers again.')}</p>
+        </SideFacts>
+      }
+    >
       <PageHeader title={t('Sync status')} />
       <Card className="flex items-center gap-3">
         {connected ? <CheckCircle2 className="size-8 text-success-text" aria-hidden /> : online ? <ServerOff className="size-8 text-warning-text" aria-hidden /> : <WifiOff className="size-8 text-warning-text" aria-hidden />}
@@ -65,14 +79,20 @@ export function SyncStatus() {
   )
 }
 
-function Version({ title, v, chosen, onChoose }: { title: string; v: ConflictVersion; chosen: boolean; onChoose: () => void }) {
+function Version({ title, v, other, chosen, onChoose }: { title: string; v: ConflictVersion; other: ConflictVersion; chosen: boolean; onChoose: () => void }) {
+  const t = useT()
   const { s } = useApp()
+  // what differs between the two records is marked
+  const differs = (a: unknown, b: unknown) => cx(a !== b && 'rounded border border-dashed border-warning-border bg-warning-bg px-1')
   return (
     <button type="button" role="radio" aria-checked={chosen} onClick={onChoose} className={cx('flex flex-col gap-2 rounded-card border bg-surface p-4 text-left', chosen ? 'border-2 border-primary-600 bg-primary-50' : 'border-border-subtle')}>
       <p className="text-small font-semibold text-ink-700">{title}</p>
-      <StatusChip status={v.status} />
-      <p className="text-body font-semibold">{nameOf(s, v.by)}</p>
-      <p className="text-small text-ink-700 tabular">{fmtDateTime(v.at)}</p>
+      <span className={cx('self-start', differs(v.status, other.status))}>
+        <StatusChip status={v.status} />
+      </span>
+      <p className={cx('self-start text-body font-semibold', differs(v.by, other.by))}>{nameOf(s, v.by)}</p>
+      <p className={cx('self-start text-small text-ink-700 tabular', differs(fmtDateTime(v.at), fmtDateTime(other.at)))}>{fmtDateTime(v.at)}</p>
+      <span className="mt-auto text-small font-semibold text-primary-700">{chosen ? t('This one will stay') : t('Choose this record')}</span>
     </button>
   )
 }
@@ -109,9 +129,16 @@ export function ResolveConflict() {
           </Note>
         ) : (
           <>
+            <ul className="mb-3 flex flex-col gap-1 text-body">
+              {[c.local, c.server].map((v, i) => (
+                <li key={i}>
+                  {t('{name} recorded “{status}” at {time}.', { name: nameOf(s, v.by), status: t({ given: 'Given', late: 'Given late', notGiven: 'Not given', held: 'Held', missed: 'Missed', due: 'Due now' }[v.status]), time: fmtDateTime(v.at) })}
+                </li>
+              ))}
+            </ul>
             <div role="radiogroup" aria-label={t('Versions')} className="grid grid-cols-2 gap-3">
-              <Version title={t('On this device')} v={c.local} chosen={choice === 'local'} onChoose={() => setChoice('local')} />
-              <Version title={t('On the server')} v={c.server} chosen={choice === 'server'} onChoose={() => setChoice('server')} />
+              <Version title={t('On this device')} v={c.local} other={c.server} chosen={choice === 'local'} onChoose={() => setChoice('local')} />
+              <Version title={t('On the server')} v={c.server} other={c.local} chosen={choice === 'server'} onChoose={() => setChoice('server')} />
             </div>
             <Note tone="warning" className="mt-4">{t('Check with both people before choosing. Only one dose should be recorded.')}</Note>
             <Textarea className="mt-4" label={t('Reason')} value={reason} onChange={(e) => setReason(e.target.value)} hint={t('Required')} />

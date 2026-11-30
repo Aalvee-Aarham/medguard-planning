@@ -14,11 +14,15 @@ function load(): AppState {
     if (raw) {
       let saved = { ...initial(), ...JSON.parse(raw) } as AppState
       if (saved.v !== VERSION) return initial()
+      const age = Date.now() - new Date(saved.savedAt).getTime()
       // shortcut: mock data older than 6 h is re-seeded (doses are relative to seed time); device, settings and sign-in are kept
-      if (Date.now() - new Date(saved.savedAt).getTime() > 6 * 3600000) {
+      if (age > 6 * 3600000) {
         const fresh = initial()
         saved = { ...fresh, device: saved.device, settings: saved.settings, session: { ...fresh.session, userId: saved.session.userId, wardId: saved.session.wardId, pins: { ...fresh.session.pins, ...saved.session.pins } } }
       }
+      // a closed tab never ran the auto-lock timer: reopened later than that, it opens locked
+      // shortcut: savedAt moves on data changes, not taps, so reading 2+ min then refreshing also locks; store last activity if that annoys
+      if (saved.session.userId && age > (saved.settings.autoLockMin ?? (saved.device.kind === 'shared' ? 2 : 5)) * 60000) saved.session.locked = true
       return saved
     }
   } catch {

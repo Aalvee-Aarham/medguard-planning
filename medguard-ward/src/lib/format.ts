@@ -12,6 +12,8 @@ export function fmtDate(iso: string | Date) {
   return `${d.getDate()} ${(lang === 'bn' ? BN_M : EN_M)[d.getMonth()]} ${d.getFullYear()}`
 }
 export const weekday = (iso: string | Date) => (lang === 'bn' ? BN_D : EN_D)[new Date(iso).getDay()]
+/** "November 2026" */
+export const monthName = (d: Date) => d.toLocaleDateString(lang === 'bn' ? 'bn-BD-u-nu-latn' : 'en-GB', { month: 'long', year: 'numeric' })
 export function fmtTime(iso: string | Date) {
   const d = new Date(iso)
   return hm12(d.getHours(), d.getMinutes())
@@ -42,3 +44,19 @@ export function countdown(ms: number) {
 export const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 export const initials = (name: string) =>
   name.replace(/^(Dr\.|Nurse|Sister)\s*/, '').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+
+// English only: a count of 1 takes the singular ("1 doses" → "1 dose"). Bangla nouns after a numeral do not change.
+// `{}` stands for the count's placeholder. Longer phrases first, so "actions have" wins over "actions".
+const ONE: [string, string][] = [
+  ['There are {} gaps', 'There is {} gap'],
+  ['{} actions have', '{} action has'],
+  ['{} medicine lists need', '{} medicine list needs'],
+  ['{} people can', '{} person can'],
+  ...['pending doses', 'next doses', 'doses', 'new admissions', 'open alerts', 'beds', 'actions', 'patients', 'take-home medicines', 'medicines', 'medicine lists', 'swap requests', 'urgency requests', 'days', 'pages', 'gaps'].map(
+    (w) => [`{} ${w}`, `{} ${w.slice(0, -1)}`] as [string, string],
+  ),
+]
+export function singularEn(key: string, vars: Record<string, string | number>) {
+  for (const [k, v] of Object.entries(vars)) if (v === 1) for (const [pl, sg] of ONE) key = key.replace(pl.replace('{}', `{${k}}`), sg.replace('{}', `{${k}}`))
+  return key
+}

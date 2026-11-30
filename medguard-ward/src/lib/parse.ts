@@ -18,7 +18,8 @@ const BN_WORDS: [string, string][] = [
 ]
 
 export function normalise(input: string) {
-  let s = input.toLowerCase()
+  // NFC: precomposed য় ড় ঢ় (some keyboards and voice input) become the decomposed form the word list uses
+  let s = input.normalize('NFC').toLowerCase()
   for (const [bn, en] of BN_WORDS) s = s.replaceAll(bn, en)
   s = s.replace(/[০-৯]/g, (c) => String(BN_DIGITS.indexOf(c)))
   return s.replace(/[,;]/g, ' ').replace(/\s+/g, ' ').trim()
@@ -29,17 +30,19 @@ const num = (re: RegExp, s: string) => {
   return m ? Number(m[1]) : undefined
 }
 
-const NOT_DRUG = new Set(['bed', 'given', 'gave', 'done', 'dose', 'the', 'is', 'was', 'has', 'been', 'mg', 'units', 'unit'])
+// words of 1–2 letters (i, a, to, of, no, mg) are dropped separately; none is a drug name
+const NOT_DRUG = new Set(['bed', 'number', 'given', 'gave', 'done', 'dose', 'the', 'was', 'has', 'have', 'been', 'just', 'already', 'units', 'unit'])
+const BED = /\bbed\s*(?:no\.?|number)?\s*(\d{1,2})\b/
 
 export function parseCommand(input: string): Command {
   const s = normalise(input)
-  const bed = num(/\bbed\s*(?:no\.?|number)?\s*(\d{1,2})\b/, s)
+  const bed = num(BED, s)
   if (bed == null) return { kind: 'unknown', reason: 'noBed' }
 
   if (/\b(show|open|go to)\b/.test(s)) return { kind: 'show', bed }
 
   if (/\b(given|gave|done)\b/.test(s)) {
-    const words = s.replace(/\bbed\s*\d{1,2}\b/, ' ').split(' ').filter((w) => w && !NOT_DRUG.has(w) && !/^\d/.test(w))
+    const words = s.replace(BED, ' ').split(' ').filter((w) => w.length > 2 && !NOT_DRUG.has(w) && !/^\d/.test(w))
     if (words.length) return { kind: 'dose', bed, drug: words[0] }
   }
 

@@ -28,9 +28,9 @@ export function ListSkeleton({ rows = 4 }: { rows?: number }) {
 }
 
 /** Why it is empty and the one action to fill it */
-export function EmptyState({ text, action, art = 'docs' }: { text: string; action?: ReactNode; art?: 'docs' | 'pills' | 'chat' | 'people' | 'bell' | 'search' }) {
+export function EmptyState({ text, action, art = 'docs', bare }: { text: string; action?: ReactNode; art?: 'docs' | 'pills' | 'chat' | 'people' | 'bell' | 'search'; bare?: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-4 rounded-card border border-border-subtle bg-surface px-4 py-8 text-center">
+    <div className={cx('flex flex-col items-center gap-4 bg-surface px-4 py-8 text-center', !bare && 'rounded-card border border-border-subtle')}>
       <EmptyArt kind={art} />
       <p className="max-w-xs text-body text-ink-700">{text}</p>
       {action}

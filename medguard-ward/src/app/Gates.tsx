@@ -61,14 +61,13 @@ export function LockOverlay() {
   const nav = useNavigate()
   if (!s.session.locked) return null
   return createPortal(
-    <div className="fixed inset-0 z-[90] overflow-y-auto bg-page">
-      <Unlock
-        onDone={(changed) => {
-          mutate((d) => void (d.session.locked = false))
-          if (changed) nav('/home')
-        }}
-      />
-    </div>,
+    <Unlock
+      overlay
+      onDone={(changed) => {
+        mutate((d) => void (d.session.locked = false))
+        if (changed) nav('/home')
+      }}
+    />,
     document.body,
   )
 }

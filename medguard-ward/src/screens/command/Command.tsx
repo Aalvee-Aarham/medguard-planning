@@ -1,22 +1,23 @@
 // H. Command assistant: W45 Command, W46 Confirm card. Nothing is saved without Confirm.
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AlertTriangle, Mic, Send, Sparkles } from 'lucide-react'
+import { Activity, AlertTriangle, CheckCircle2, HeartPulse, Mic, Send, Syringe, UserRound, type LucideIcon } from 'lucide-react'
 import { useT } from '../../i18n'
 import { useApp } from '../../state/store'
 import type { AppState } from '../../state/init'
 import { assignedNurse, giveDose } from '../../state/actions'
-import { bedNoOf, orderOf, patientById } from '../../state/select'
+import { bedNoOf, myPatients, orderOf, patientById } from '../../state/select'
 import { abnormalKeys, allergyConflict, doseGroup, medLine, vitalDef, type VitalKey } from '../../lib/clinical'
 import { parseCommand, type Command as Cmd } from '../../lib/parse'
-import { fmtTime, hhmm } from '../../lib/format'
+import { fmtTime } from '../../lib/format'
 import { uid } from '../../mock/seed'
 import type { Dose, Patient, Vital } from '../../mock/types'
-import { Button, Checkbox, Note, PageHeader, Screen, cx } from '../../components/ui'
+import { Button, Checkbox, Note, Panel, Screen, cx } from '../../components/ui'
 import { Sheet } from '../../components/overlays'
 import { PatientHeader } from '../../components/patient'
 import { PermissionDenied } from '../../components/states'
 import { useSpeech } from '../../components/media'
+import { Listening } from '../../components/record'
 import { useOpenSheet } from '../../components/DoseRow'
 
 /** W46 / W40: "I understood: …" with Confirm / Edit / Cancel */
@@ -83,7 +84,12 @@ export function saveVitals(d: AppState, p: Patient, values: Partial<Vital>, by: 
   }
 }
 
-const EXAMPLES = ['Bed 7 BP 120 by 80', 'Bed 7 insulin given', 'Show bed 2', 'বেড ৭ পালস ৮৮']
+const EXAMPLES: { text: string; label: string; icon: LucideIcon }[] = [
+  { text: 'Bed 7 BP 120 by 80', label: 'Record vitals', icon: Activity },
+  { text: 'Bed 7 insulin given', label: 'Give a dose', icon: Syringe },
+  { text: 'Show bed 2', label: 'Open a patient', icon: UserRound },
+  { text: 'বেড ৭ পালস ৮৮', label: 'Record pulse in Bangla', icon: HeartPulse },
+]
 
 type Pending =
   | { kind: 'vitals'; p: Patient; values: Partial<Record<VitalKey, number>> }
@@ -94,13 +100,22 @@ export function Command() {
   const t = useT()
   const nav = useNavigate()
   const openSheet = useOpenSheet()
-  const { s, me, write, toast, connected, now } = useApp()
+  const { s, me, write, mutate, toast, connected, now } = useApp()
   const [text, setText] = useState('')
   const [err, setErr] = useState('')
   const [pending, setPending] = useState<Pending | null>(null)
   const [notify, setNotify] = useState(true)
   const [source, setSource] = useState<'typed' | 'voice'>('typed')
-  const [log, setLog] = useState<string[]>([])
+  // today's saved commands for this person, kept with the session so they survive leaving the screen
+  const log = (s.session.commands ?? []).filter((c) => c.by === me?.id && new Date(c.at).toDateString() === new Date(now).toDateString()).slice(0, 8)
+  const myBeds = myPatients(s, me)
+  const checkRef = useRef<HTMLHeadingElement>(null)
+  // The check panel opens below the input: take focus there so keyboard and screen-reader users land on it
+  useEffect(() => {
+    if (!pending) return
+    checkRef.current?.focus()
+    checkRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [pending])
   const sp = useSpeech((x) => {
     setText(x)
     setSource('voice')
@@ -121,14 +136,15 @@ export function Command() {
       return setPending({ kind: 'vitals', p, values: c.values })
     }
     const due = s.doses
-      .filter((d) => d.patientId === p.id && d.status === 'due' && orderOf(s, d)?.drug.toLowerCase().includes(c.drug))
+      // word start, not substring: a stray word must not match inside another drug's name
+      .filter((d) => d.patientId === p.id && d.status === 'due' && orderOf(s, d)?.drug.toLowerCase().split(/[\s/()-]+/).some((w) => w.startsWith(c.drug)))
       .sort((a, b) => a.due.localeCompare(b.due))[0]
     if (!due) return setErr(t('No due dose of {drug} for Bed {n}.', { drug: c.drug, n: c.bed }))
     setPending({ kind: 'dose', p, dose: due })
   }
 
   const done = (msg: string) => {
-    setLog((l) => [`${hhmm(new Date())} · ${text}`, ...l].slice(0, 5))
+    mutate((d) => void (d.session.commands = [{ at: new Date().toISOString(), by: me!.id, text }, ...(d.session.commands ?? [])].slice(0, 40)))
     setPending(null)
     setText('')
     toast(connected ? msg : t('Saved on this device. Will sync.'))
@@ -174,77 +190,160 @@ export function Command() {
   })()
 
   return (
-    <Screen>
-      <PageHeader title={t('Command')} sub={t('Type or hold to talk, in Bangla or English.')} back={false} />
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (text.trim()) run(text, 'typed')
-        }}
-        className="flex gap-2"
-      >
-        <label className="flex-1">
-          <span className="sr-only">{t('Command')}</span>
-          <input value={text} onChange={(e) => (setText(e.target.value), setErr(''))} placeholder="Bed 7 BP 120 by 80" className="h-14 w-full rounded-control border border-border-input bg-surface px-4 text-h3 focus:border-2 focus:border-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-100" />
-        </label>
-        <Button big type="submit" icon={Send} aria-label={t('Send command')} disabled={!text.trim()} />
-      </form>
-      {err && (
-        <p role="alert" className="mt-2 text-body text-danger-text">
-          {err}
-        </p>
-      )}
-      <div className="mt-8 flex flex-col items-center gap-3">
-        {sp.denied ? (
-          <PermissionDenied what="microphone" />
-        ) : sp.supported ? (
-          <>
-            <button
-              type="button"
-              onPointerDown={(e) => (e.preventDefault(), sp.start())}
-              onPointerUp={sp.stop}
-              onPointerLeave={() => sp.listening && sp.stop()}
-              onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && !sp.listening && sp.start()}
-              onKeyUp={(e) => (e.key === ' ' || e.key === 'Enter') && sp.stop()}
-              aria-pressed={sp.listening}
-              aria-label={t('Hold to talk')}
-              className={cx('relative grid size-28 touch-none place-items-center rounded-full text-white shadow-float transition-colors select-none', sp.listening ? 'bg-danger-text' : 'bg-primary-600 hover:bg-primary-700')}
-            >
-              {sp.listening && <span className="alarm-pulse absolute inset-0 rounded-full border-4 border-danger-border" aria-hidden />}
-              <Mic className="size-12" strokeWidth={1.75} aria-hidden />
-            </button>
-            <p className="text-body font-semibold text-ink-700" aria-live="polite">
-              {sp.listening ? t('Listening… release to stop') : t('Hold to talk')}
-            </p>
-          </>
-        ) : (
-          <Note tone="info">{t('Voice is not available in this browser. Type the command instead.')}</Note>
-        )}
+    <Screen wide>
+      <div className="flex flex-col gap-6">
+        <div>
+          <h1 className="text-h1 font-semibold">{t('Command')}</h1>
+          <p className="mt-1 text-body text-ink-700">
+            {t('Type or hold to talk, in Bangla or English.')} {t('Nothing is saved until you confirm.')}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-start gap-6">
+          <div className="flex min-w-0 grow-[2] basis-[min(100%,520px)] flex-col gap-6">
+            <section aria-label={t('New command')} className="flex flex-col items-center gap-6 rounded-card border border-border-subtle bg-surface px-4 pt-8 pb-6 lg:px-6">
+              {sp.denied ? (
+                <PermissionDenied what="microphone" />
+              ) : sp.supported ? (
+                <div className="flex flex-col items-center gap-3">
+                  <button
+                    type="button"
+                    onPointerDown={(e) => (e.preventDefault(), sp.start())}
+                    onPointerUp={sp.stop}
+                    onPointerLeave={() => sp.listening && sp.stop()}
+                    onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && !sp.listening && sp.start()}
+                    onKeyUp={(e) => (e.key === ' ' || e.key === 'Enter') && sp.stop()}
+                    aria-pressed={sp.listening}
+                    aria-label={t('Hold to talk')}
+                    className={cx('relative grid size-32 touch-none place-items-center rounded-full text-white ring-[12px] transition-colors select-none', sp.listening ? 'bg-danger-text ring-danger-bg' : 'bg-primary-600 ring-primary-50 hover:bg-primary-700')}
+                  >
+                    <Mic className="size-14" strokeWidth={1.75} aria-hidden />
+                  </button>
+                  {sp.listening && <div className="mt-5"><Listening /></div>}
+                  <div className="text-center" aria-live="polite">
+                    <p className="text-body font-semibold">{sp.listening ? t('Listening… release to stop') : t('Hold to talk')}</p>
+                    {!sp.listening && <p className="text-small text-ink-700">{t('Release to send')}</p>}
+                  </div>
+                </div>
+              ) : (
+                <Note tone="info">{t('Voice is not available in this browser. Type the command instead.')}</Note>
+              )}
+              <div className="flex w-full items-center gap-3 text-small font-semibold text-ink-700" aria-hidden>
+                <span className="h-px flex-1 bg-border-subtle" />
+                {t('Or type')}
+                <span className="h-px flex-1 bg-border-subtle" />
+              </div>
+              <form
+                className="w-full"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  if (text.trim()) run(text, 'typed')
+                }}
+              >
+                <label className="flex min-h-14 items-center gap-2 rounded-control border border-border-input bg-surface py-1 pr-1 pl-4 focus-within:border-2 focus-within:border-primary-600 focus-within:ring-4 focus-within:ring-primary-100">
+                  <span className="sr-only">{t('Command')}</span>
+                  <input value={text} onChange={(e) => (setText(e.target.value), setErr(''))} placeholder="Bed 7 BP 120 by 80" className="min-h-12 min-w-0 flex-1 bg-transparent text-h3 focus:outline-none" />
+                  <Button type="submit" icon={Send} aria-label={t('Send command')} disabled={!text.trim()} />
+                </label>
+              </form>
+              {source === 'voice' && text && (
+                <p className="w-full text-center text-h2 font-semibold">
+                  <span className="block text-small font-semibold text-ink-700">{t('Heard')}</span>“{text}”
+                </p>
+              )}
+              {myBeds.length > 0 && (
+                <div role="group" aria-label={t('My beds')} className="flex w-full flex-wrap justify-center gap-2">
+                  {myBeds.map((p) => {
+                    const cmd = `Show bed ${bedNoOf(s, p)}`
+                    return (
+                      <button key={p.id} type="button" onClick={() => (setText(cmd), run(cmd, 'typed'))} className="btn min-h-10 rounded-full border border-border-input bg-surface px-3 text-small font-semibold hover:bg-primary-50">
+                        {t('Show bed {n}', { n: bedNoOf(s, p) })}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+              {err && (
+                <p role="alert" className="w-full text-body text-danger-text">
+                  {err}
+                </p>
+              )}
+            </section>
+
+            {pending && card && (
+              <section aria-labelledby="check-title" className="overflow-hidden rounded-card border border-primary-100 bg-surface">
+                <div className="flex min-h-16 items-center gap-2 border-b border-primary-100 bg-primary-50 px-4 lg:px-6">
+                  <CheckCircle2 className="size-5 shrink-0 text-primary-600" strokeWidth={1.75} aria-hidden />
+                  <h2 id="check-title" ref={checkRef} tabIndex={-1} className="text-h3 font-semibold" style={{ outline: 'none' }}>
+                    {t('Check before saving')}
+                  </h2>
+                </div>
+                {/* Patient, bed and allergies, exactly as on every patient screen */}
+                <PatientHeader p={pending.p} sticky={false} />
+                <div className="px-4 py-4 lg:px-6">
+                  <ul className="flex flex-col gap-2">
+                    {card.lines.map((l, i) => (
+                      <li key={i} className="text-h3 font-semibold tabular">
+                        {l}
+                      </li>
+                    ))}
+                  </ul>
+                  {card.warn && (
+                    <Note tone="danger" icon={AlertTriangle} className="mt-3">
+                      {card.warn}
+                    </Note>
+                  )}
+                  {card.extra}
+                  <p className="mt-3 text-small text-ink-700">{t('Nothing is saved until you confirm.')}</p>
+                </div>
+                <div className="flex flex-wrap justify-end gap-2 border-t border-border-subtle bg-page px-4 py-3 lg:px-6">
+                  <Button variant="secondary" onClick={() => setPending(null)}>
+                    {t('Cancel')}
+                  </Button>
+                  {!card.noConfirm && card.edit && (
+                    <Button variant="secondary" onClick={card.edit}>
+                      {t('Edit')}
+                    </Button>
+                  )}
+                  <Button onClick={card.noConfirm ? card.edit! : confirm}>{card.noConfirm ? t('Open Give dose') : (card.confirmLabel ?? t('Confirm'))}</Button>
+                </div>
+              </section>
+            )}
+          </div>
+
+          <div className="flex min-w-0 grow basis-[min(100%,300px)] flex-col gap-6">
+            <Panel title={t('Try saying')}>
+              <ul className="divide-y divide-border-subtle">
+                {EXAMPLES.map((x) => (
+                  <li key={x.text}>
+                    <button type="button" onClick={() => (setText(x.text), run(x.text, 'typed'))} className="flex min-h-18 w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-primary-50 lg:px-6">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-50 text-primary-600">
+                        <x.icon className="size-5" strokeWidth={1.75} aria-hidden />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-semibold">“{x.text}”</span>
+                        <span className="block text-small text-ink-700">{t(x.label)}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+            {log.length > 0 && (
+              <Panel title={t('Saved today')}>
+                <ul className="divide-y divide-border-subtle">
+                  {log.map((c, i) => (
+                    <li key={i} className="flex items-center gap-3 px-4 py-3 lg:px-6">
+                      <CheckCircle2 className="size-5 shrink-0 text-success-text" aria-label={t('Saved')} />
+                      <span className="min-w-0 flex-1 font-semibold">“{c.text}”</span>
+                      <span className="text-small text-ink-700 tabular">{fmtTime(c.at)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+            )}
+          </div>
+        </div>
       </div>
-      <h2 className="mt-8 mb-2 text-small font-semibold text-ink-700">{t('Try')}</h2>
-      <div className="flex flex-wrap gap-2">
-        {EXAMPLES.map((x) => (
-          <button key={x} type="button" onClick={() => (setText(x), run(x, 'typed'))} className="inline-flex min-h-12 items-center gap-1 rounded-full border border-primary-100 bg-primary-50 px-4 font-semibold text-primary-700 hover:bg-primary-100">
-            <Sparkles className="size-4" aria-hidden />
-            {x}
-          </button>
-        ))}
-      </div>
-      {log.length > 0 && (
-        <>
-          <h2 className="mt-8 mb-2 text-small font-semibold text-ink-700">{t('Saved this session')}</h2>
-          <ul className="flex flex-col gap-1 text-small text-ink-700 tabular">
-            {log.map((l, i) => (
-              <li key={i}>{l}</li>
-            ))}
-          </ul>
-        </>
-      )}
-      {pending && card && (
-        <ConfirmCard open patient={pending.p} lines={card.lines} warn={card.warn} onConfirm={card.noConfirm ? card.edit! : confirm} confirmLabel={card.noConfirm ? t('Open Give dose') : card.confirmLabel} onEdit={card.noConfirm ? undefined : card.edit} onCancel={() => setPending(null)}>
-          {card.extra}
-        </ConfirmCard>
-      )}
     </Screen>
   )
 }

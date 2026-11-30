@@ -7,8 +7,7 @@ import { doseGroup, medLine } from '../lib/clinical'
 import { dur, fmtTime } from '../lib/format'
 import type { Dose } from '../mock/types'
 import { StatusChip } from './status'
-import { PatientPhoto } from './patient'
-import { cx } from './ui'
+import { BedTag, Button, cx, TYPE } from './ui'
 
 /** Opens a route as a sheet over the current screen (W37 Give dose is `/doses/:doseId`) */
 export function useOpenSheet() {
@@ -17,9 +16,11 @@ export function useOpenSheet() {
   return (path: string) => nav(path, { state: { bg: (loc.state as { bg?: unknown } | null)?.bg ?? loc } })
 }
 
+const STRIPE = { overdue: 'border-l-overdue-text', now: 'border-l-due-text', next: 'border-l-transparent', later: 'border-l-transparent' } as const
+
 /**
  * Dose row (W10): time · "Insulin 10 units SC" · bed + name · status chip · Give.
- * Never animated (README safety rule).
+ * Phone: time moves under the drug so the drug name gets the full width. Never animated (README safety rule).
  */
 export function DoseRow({ dose, showPatient = true }: { dose: Dose; showPatient?: boolean }) {
   const t = useT()
@@ -30,38 +31,43 @@ export function DoseRow({ dose, showPatient = true }: { dose: Dose; showPatient?
   if (!p || !o) return null
   const g = doseGroup(dose, now)
   const late = now - new Date(dose.due).getTime()
+  const chip = <StatusChip status={g === 'overdue' ? 'overdue' : g === 'now' ? 'due' : 'next'} label={g === 'overdue' ? t('Overdue {d}', { d: dur(late) }) : undefined} />
   return (
-    <li className={cx('flex items-center gap-3 rounded-card border p-3', g === 'overdue' ? 'border-danger-border bg-danger-bg' : 'border-border-subtle bg-surface')}>
-      {showPatient && <PatientPhoto p={p} size={44} />}
-      <div className="min-w-0 flex-1">
-        <p className="flex flex-wrap items-center gap-x-2 text-small font-semibold text-ink-700 tabular">
-          {fmtTime(dose.due)}
+    <li className={cx('flex min-h-18 flex-wrap items-center gap-x-4 gap-y-2 border-l-4 py-3 pr-4 pl-3 lg:pr-6 lg:pl-5', STRIPE[g])}>
+      <p className={cx('hidden w-20 shrink-0 sm:block', TYPE.time)}>{fmtTime(dose.due)}</p>
+      {/* at large text, Give wraps below instead of pushing the row off screen */}
+      <div className="min-w-0 flex-[1_1_180px]">
+        {/* zero-width space lets "Levodopa/Carbidopa" break at the slash, not mid-word */}
+        <p className={cx(TYPE.item, 'tabular')}>{medLine(o).replaceAll('/', '/​')}</p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className={cx('sm:hidden', TYPE.time)}>{fmtTime(dose.due)}</span>
           {showPatient && (
-            <span className="text-ink-900">
-              {t('Bed {n}', { n: bedNoOf(s, p) })} · {p.name}
-            </span>
+            <>
+              <BedTag no={bedNoOf(s, p)} />
+              <span className={TYPE.context}>{p.name}</span>
+            </>
           )}
         </p>
-        <p className="text-body font-semibold text-ink-900 tabular">{medLine(o)}</p>
-        <div className="mt-1 flex flex-wrap items-center gap-2">
-          <StatusChip status={g === 'overdue' ? 'overdue' : g === 'now' ? 'due' : 'next'} label={g === 'overdue' ? t('Overdue {d}', { d: dur(late) }) : undefined} />
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="sm:hidden">{chip}</span>
           {dose.cameraVisitAt && g !== 'next' && (
-            <span className="inline-flex items-center gap-1 text-caption text-ink-700">
+            <span className={cx('inline-flex items-center gap-1', TYPE.meta)}>
               <Eye className="size-3.5" aria-hidden />
               {t('Visit seen by camera {time}', { time: fmtTime(dose.cameraVisitAt) })}
             </span>
           )}
         </div>
       </div>
+      <span className="hidden shrink-0 sm:block">{chip}</span>
       {can('giveDose') && (
-        <button
-          type="button"
+        <Button
+          variant={g === 'overdue' ? 'primary' : 'secondary'}
           onClick={() => open(`/doses/${dose.id}`)}
           aria-label={t('Give {drug} to {name}', { drug: o.drug, name: p.name })}
-          className="btn min-h-12 shrink-0 rounded-control bg-primary-600 px-4 text-body font-semibold text-white hover:bg-primary-700"
+          className="ml-auto min-w-24 shrink-0"
         >
           {t('Give')}
-        </button>
+        </Button>
       )}
     </li>
   )

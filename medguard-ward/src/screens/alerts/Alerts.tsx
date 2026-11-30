@@ -1,18 +1,19 @@
 // G. Alerts: W41 Inbox, W43 Fall outcome, W44 Alert detail. (W42 Fall alarm is the global overlay.)
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Bell, BedDouble, CheckCircle2, ClipboardCheck, FileText, Handshake, HeartPulse, Pill, RefreshCw, Siren, type LucideIcon } from 'lucide-react'
+import { Bell, BedDouble, CheckCircle2, ClipboardCheck, Eye, FileText, Footprints, Handshake, HeartPulse, Pill, RefreshCw, Siren, type LucideIcon } from 'lucide-react'
 import { useT } from '../../i18n'
 import { useApp } from '../../state/store'
-import { bedById, myAlerts, nameOf, orderOf, patientById } from '../../state/select'
+import { CountUp } from '../../components/art'
+import { bedById, myAlerts, nameOf, orderOf, patientById, myPatients, pendingDoses } from '../../state/select'
 import { recordFallOutcome } from '../../state/actions'
 import { fmtDateTime, fmtTime } from '../../lib/format'
-import { medLine } from '../../lib/clinical'
+import { medLine, groupDoses } from '../../lib/clinical'
 import { useFakeLoad } from '../../mock/api'
 import type { Alert, AlertKind } from '../../mock/types'
-import { Button, Card, Note, PageHeader, Radio, Screen, Tabs, Textarea, cx } from '../../components/ui'
+import { Button, Card, Note, PageHeader, Radio, Screen, Tabs, Textarea, cx, SideFacts } from '../../components/ui'
 import { SourceLabel, StatusChip } from '../../components/status'
-import { PatientHeader } from '../../components/patient'
+import { PatientHeader, PatientFacts } from '../../components/patient'
 import { EmptyState, Loadable } from '../../components/states'
 import { useOpenSheet } from '../../components/DoseRow'
 
@@ -23,15 +24,28 @@ const isOpen = (a: Alert) => !a.closedAt && !a.ackAt
 // ---- W41 Alerts inbox: tier filter, open / acknowledged ----
 export function AlertsInbox() {
   const t = useT()
-  const { s, me } = useApp()
+  const { s, me, now } = useApp()
   const go = useNavigate()
   const [tab, setTab] = useState<'open' | 'done'>('open')
   const [tier, setTier] = useState<'all' | Alert['tier']>('all')
   const { state, retry } = useFakeLoad('alerts')
   const all = myAlerts(s, me)
+  const openCount = (tier: Alert['tier']) => all.filter((a) => isOpen(a) && a.tier === tier).length
   const list = all.filter((a) => (tab === 'open' ? isOpen(a) : !isOpen(a)) && (tier === 'all' || a.tier === tier)).sort((a, b) => (tab === 'open' ? ['critical', 'high', 'normal'].indexOf(a.tier) - ['critical', 'high', 'normal'].indexOf(b.tier) : 0) || b.at.localeCompare(a.at))
   return (
-    <Screen>
+    <Screen
+      aside={
+        <SideFacts
+          title={t('Open now')}
+          rows={[
+            [t('Critical'), <CountUp value={openCount('critical')} />],
+            [t('High'), <CountUp value={openCount('high')} />],
+            [t('Normal'), <CountUp value={openCount('normal')} />],
+            [t('Overdue doses on my patients'), <CountUp value={groupDoses(pendingDoses(s, myPatients(s, me)), now).overdue.length} />],
+          ]}
+        />
+      }
+    >
       <PageHeader title={t('Alerts')} back={false} />
       <Tabs label={t('Alert status')} value={tab} onChange={setTab} tabs={[{ value: 'open', label: `${t('Open alerts')} (${all.filter(isOpen).length})` }, { value: 'done', label: t('Acknowledged') }]} />
       <div role="group" aria-label={t('Tier')} className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
@@ -96,10 +110,13 @@ export function AlertDetail() {
   const p = patientById(s, a.patientId)
   const dose = s.doses.find((d) => d.id === a.doseId)
   const o = orderOf(s, dose)
+  // opening a result later must not rewrite who acknowledged it first
   const ack = () => {
+    if (a.ackAt) return
     write('Alert acknowledged', (d) => void Object.assign(d.alerts.find((x) => x.id === a.id)!, { ackBy: me!.id, ackAt: new Date().toISOString() }), { target: a.id })
     toast(t('Acknowledged'))
   }
+  const conflict = s.conflicts.find((c) => c.doseId === a.doseId && !c.resolved)
   const action: Record<AlertKind, [string, () => void] | null> = {
     fall: !a.closedAt ? [t('Record outcome'), () => navTo(`/alerts/${a.id}/outcome`)] : null,
     overdue: dose?.status === 'due' ? [t('Give now'), () => open(`/doses/${dose.id}`)] : null,
@@ -110,14 +127,14 @@ export function AlertDetail() {
     urgency: [t('Open queue'), () => (ack(), navTo('/manager/queue'))],
     handover: [t('Open handover'), () => navTo('/shift/handover')],
     shift: [t('Open my shifts'), () => (ack(), navTo('/shifts'))],
-    conflict: [t('Resolve conflict'), () => navTo(`/sync/conflicts/${s.conflicts.find((c) => c.doseId === a.doseId && !c.resolved)?.id ?? ''}`)],
+    conflict: conflict ? [t('Resolve conflict'), () => navTo(`/sync/conflicts/${conflict.id}`)] : null,
     stop: p ? [t('Open medications'), () => (ack(), navTo(`/patients/${p.id}/meds`))] : null,
   }
   const act = action[a.kind]
   return (
     <div>
       {p && <PatientHeader p={p} />}
-      <Screen>
+      <Screen aside={p && <PatientFacts p={p} meds />} asideClass="top-52">
         <PageHeader title={t(a.title, a.vars)} sub={fmtDateTime(a.at)} action={<StatusChip status={a.tier} />} />
         {a.body && <p className="text-body">{t(a.body, a.vars)}</p>}
         {dose && o && (
@@ -128,20 +145,7 @@ export function AlertDetail() {
             </p>
           </Card>
         )}
-        {a.kind === 'fall' && (
-          <Card className="mt-3">
-            <h2 className="text-h3 font-semibold">{t('Response')}</h2>
-            <ol className="mt-2 flex flex-col gap-2 text-body tabular">
-              <li>{fmtTime(a.at)} · {t('Detected by camera, sent to {name}', { name: a.to.filter((x) => x.startsWith('s-')).map((x) => nameOf(s, x)).join(', ') || t('assigned nurse') })}</li>
-              {a.escalatedAt && <li className="text-danger-text">{fmtTime(a.escalatedAt)} · {t('Escalated to all nurses, ward manager and duty doctor')}</li>}
-              {a.goingAt && <li>{fmtTime(a.goingAt)} · {t('{name} is going', { name: nameOf(s, a.goingBy) })}</li>}
-              {a.closedAt && <li className="text-success-text">{fmtTime(a.closedAt)} · {t({ none: 'No injury', injury: 'Injury: doctor notified', false: 'False alarm' }[a.outcome ?? 'none'])}</li>}
-            </ol>
-            {a.outcomeNote && <p className="mt-2 text-small">“{a.outcomeNote}”</p>}
-            {a.bedId && <p className="mt-2 text-small text-ink-700">{t('Bed {n}', { n: bedById(s, a.bedId)?.number ?? '' })}</p>}
-          </Card>
-        )}
-        <div className="mt-6 flex flex-col gap-2">
+        <div className="mt-4 flex flex-col gap-2">
           {act && (
             <Button big={a.kind === 'fall' || a.kind === 'overdue'} full onClick={act[1]}>
               {act[0]}
@@ -158,6 +162,37 @@ export function AlertDetail() {
             </Button>
           )}
         </div>
+        <Card className="mt-6">
+          <h2 className="text-h3 font-semibold">{t('What has happened')}</h2>
+          <ol className="mt-3">
+            {(
+              [
+                { at: a.at, icon: Bell, tone: 'bg-danger-bg text-danger-text', title: t('Raised'), note: a.kind === 'fall' ? t('Detected by camera, sent to {name}', { name: a.to.filter((x) => x.startsWith('s-')).map((x) => nameOf(s, x)).join(', ') || t('assigned nurse') }) : '' },
+                a.escalatedAt && { at: a.escalatedAt, icon: Siren, tone: 'bg-danger-bg text-danger-text', title: t('Escalated'), note: t('Escalated to all nurses, ward manager and duty doctor') },
+                a.kind === 'fall'
+                  ? { at: a.goingAt, icon: Footprints, tone: 'bg-primary-50 text-primary-700', title: a.goingAt ? t('{name} is going', { name: nameOf(s, a.goingBy) }) : t('Someone going'), note: '' }
+                  : { at: a.ackAt, icon: Eye, tone: 'bg-primary-50 text-primary-700', title: t('Acknowledged'), note: a.ackBy ? nameOf(s, a.ackBy) : '' },
+                { at: a.closedAt, icon: CheckCircle2, tone: 'bg-success-bg text-success-text', title: t('Done'), note: a.kind === 'fall' && a.closedAt ? t({ none: 'No injury', injury: 'Injury: doctor notified', false: 'False alarm' }[a.outcome ?? 'none']) : '' },
+              ].filter(Boolean) as { at?: string; icon: LucideIcon; tone: string; title: string; note: string }[]
+            ).map((e, i, list) => (
+              <li key={e.title} className="relative flex gap-3 pb-4 last:pb-0">
+                {i < list.length - 1 && <span aria-hidden className="absolute top-9 bottom-0 left-4 w-0.5 bg-border-subtle" />}
+                <span className={cx('grid size-9 shrink-0 place-items-center rounded-full', e.at ? e.tone : 'border border-dashed border-border-input text-ink-500')}>
+                  <e.icon className="size-4" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <p className={cx('font-semibold', !e.at && 'text-ink-500')}>{e.title}</p>
+                  <p className="text-small text-ink-700 tabular">
+                    {e.at ? fmtTime(e.at) : t('Not yet')}
+                    {e.note && ` · ${e.note}`}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          {a.outcomeNote && <p className="mt-3 text-small">“{a.outcomeNote}”</p>}
+          {a.bedId && <p className="mt-2 text-small text-ink-700">{t('Bed {n}', { n: bedById(s, a.bedId)?.number ?? '' })}</p>}
+        </Card>
       </Screen>
     </div>
   )
@@ -195,7 +230,7 @@ export function FallOutcome() {
   return (
     <div>
       {p && <PatientHeader p={p} />}
-      <Screen>
+      <Screen aside={p && <PatientFacts p={p} />} asideClass="top-52">
         <PageHeader title={t('Fall outcome')} sub={`${t(a.title, a.vars)} · ${fmtTime(a.at)}`} />
         <Radio
           name="outcome"

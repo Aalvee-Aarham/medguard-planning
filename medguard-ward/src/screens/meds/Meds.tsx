@@ -1,19 +1,21 @@
 // E. Medicines: W33 Approval queue, W34 Approve medicines, W35 Medicine order, W37 Give dose, W38 Overdue dose
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { AlertTriangle, CheckCircle2, ClipboardCheck, Eye, EyeOff, Pencil, Send, XCircle } from 'lucide-react'
+import { AlertTriangle, Ban, CheckCircle2, ClipboardCheck, Eye, EyeOff, Frown, PackageX, Pencil, Pill, Send, UserRound, UtensilsCrossed, XCircle, ZoomIn, ZoomOut } from 'lucide-react'
 import { useT } from '../../i18n'
 import { useApp } from '../../state/store'
+import { CountUp } from '../../components/art'
 import { approvalRequests, bedNoOf, nameOf, orderOf, patientById } from '../../state/select'
 import { addOrder, approveOrder, assignedNurse, giveDose, rejectOrder } from '../../state/actions'
 import { allergyConflict, doseGroup, duplicateOf, FORMULARY, FREQ_LABEL, FREQ_TIMES, medLine, NOT_GIVEN_REASONS, ROUTES, UNITS } from '../../lib/clinical'
-import { dur, fmtDateTime, fmtHHMM, fmtTime } from '../../lib/format'
+import { dur, fmtDateTime, fmtHHMM, fmtTime, hm12 } from '../../lib/format'
 import { useFakeLoad } from '../../mock/api'
 import type { Allergy, Freq, MedOrder } from '../../mock/types'
 import type { DraftLine } from '../../state/init'
-import { Button, Card, Checkbox, Input, List, ListRow, Note, PageHeader, Radio, Screen, Select, Textarea, cx } from '../../components/ui'
+import { Button, Card, Checkbox, Input, List, ListRow, Note, PageHeader, Radio, Screen, Select, Textarea, cx, SideFacts } from '../../components/ui'
 import { SourceLabel, StatusChip, TONE } from '../../components/status'
-import { PatientHeader } from '../../components/patient'
+import { PatientFacts, PatientHeader } from '../../components/patient'
+import { FilterChips, Meter, ROUTE_LOOK } from '../../components/record'
 import { ConfirmDialog, Sheet } from '../../components/overlays'
 import { Paper } from '../../components/media'
 import { EmptyState, Loadable, NoAccess } from '../../components/states'
@@ -23,11 +25,25 @@ import { usePatient } from '../patients/Profile'
 // ---- W33 Approval queue: oldest first ----
 export function ApprovalQueue() {
   const t = useT()
-  const { s } = useApp()
+  const { s, now } = useApp()
   const { state, retry } = useFakeLoad('approvals')
   const reqs = approvalRequests(s)
   return (
-    <Screen>
+    <Screen
+      rise
+      aside={
+        reqs.length > 0 && (
+          <SideFacts
+            title={t('Waiting now')}
+            rows={[
+              [t('Requests'), <CountUp value={reqs.length} />],
+              [t('Medicines'), <CountUp value={reqs.reduce((n, r) => n + r.lines.length, 0)} />],
+              [t('Oldest waiting'), dur(now - new Date(reqs[0].createdAt).getTime())],
+            ]}
+          />
+        )
+      }
+    >
       <PageHeader title={t('Approval queue')} sub={t('AI-read and nurse-entered medicines reach the dose list only after you approve them.')} back={false} />
       <Loadable state={state} retry={retry}>
         {reqs.length ? (
@@ -55,7 +71,7 @@ export function ApprovalQueue() {
   )
 }
 
-type LineLike = Pick<DraftLine, 'id' | 'drug' | 'brand' | 'dose' | 'unit' | 'route' | 'freq' | 'confidence' | 'decision' | 'reason'> & { instructions?: string }
+type LineLike = Pick<DraftLine, 'line' | 'id' | 'drug' | 'brand' | 'dose' | 'unit' | 'route' | 'freq' | 'confidence' | 'decision' | 'reason'> & { instructions?: string }
 
 /**
  * Per-line approval used by W34 and admission W29: each extracted line beside the prescription image,
@@ -67,30 +83,52 @@ export function ApproveLines({ lines, allergies, active, original, onApprove, on
   const [editing, setEditing] = useState<string | null>(null)
   const [rejecting, setRejecting] = useState<LineLike | null>(null)
   const [showOrig, setShowOrig] = useState(true)
+  const [hi, setHi] = useState<number>()
+  const [zoom, setZoom] = useState(1)
   return (
     <div className={cx('grid gap-4', original && showOrig && 'lg:grid-cols-[minmax(280px,2fr)_3fr]')}>
       {original && (
-        <div className="lg:sticky lg:top-20 lg:self-start">
-          <Button variant="tertiary" icon={showOrig ? EyeOff : Eye} onClick={() => setShowOrig((v) => !v)}>
-            {showOrig ? t('Hide original') : t('View original')}
-          </Button>
-          {showOrig && <Paper lines={original.lines} label={original.label} className="mt-2" />}
+        <div className="min-w-0 lg:sticky lg:top-52 lg:self-start">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Button variant="tertiary" icon={showOrig ? EyeOff : Eye} onClick={() => setShowOrig((v) => !v)}>
+              {showOrig ? t('Hide original') : t('View original')}
+            </Button>
+            {showOrig && (
+              <div className="flex items-center gap-1">
+                <Button variant="secondary" icon={ZoomOut} aria-label={t('Zoom out')} disabled={zoom <= 1} onClick={() => setZoom((z) => z - 0.25)} />
+                <span className="w-14 text-center text-small tabular" aria-live="polite">
+                  {zoom * 100}%
+                </span>
+                <Button variant="secondary" icon={ZoomIn} aria-label={t('Zoom in')} disabled={zoom >= 2} onClick={() => setZoom((z) => z + 0.25)} />
+              </div>
+            )}
+          </div>
+          {showOrig && (
+            <div className="mt-2 max-h-[70vh] overflow-auto">
+              <div style={{ zoom }}>
+                <Paper lines={original.lines} label={original.label} hi={hi} pickable={lines.flatMap((l) => (l.line != null ? [l.line] : []))} onPick={setHi} />
+              </div>
+            </div>
+          )}
         </div>
       )}
       <ul className="flex flex-col gap-3">
+        <li>
+          <Meter label={t('Lines reviewed')} value={lines.filter((l) => l.decision).length} max={lines.length} tone="bg-success-text" />
+        </li>
         {lines.map((l) => {
           const clash = allergyConflict(l.drug, allergies)
           const dup = duplicateOf(l.drug, active)
           const needsAck = !!clash || !!dup
           const low = (k: 'drug' | 'dose' | 'freq') => (l.confidence[k] ?? 1) < 0.75
           const field = (k: 'drug' | 'dose' | 'freq', v: string) => (
-            <span className={cx('rounded px-1', low(k) && !l.decision && 'border border-dashed border-warning-border bg-check-bg text-check-text')} title={low(k) ? t('Low confidence') : undefined}>
+            <span className={cx('rounded px-1', k !== 'drug' && 'inline-block whitespace-nowrap', low(k) &&!l.decision && 'border border-dashed border-warning-border bg-check-bg text-check-text')} title={low(k) ? t('Low confidence') : undefined}>
               {v}
               {low(k) && !l.decision && <AlertTriangle className="ml-0.5 inline size-4" aria-label={t('Low confidence')} />}
             </span>
           )
           return (
-            <li key={l.id} className={cx('rounded-card border bg-surface p-4', l.decision === 'approved' ? 'border-success-border' : l.decision === 'rejected' ? 'border-border-subtle opacity-80' : clash ? 'border-2 border-danger-border' : 'border-border-subtle')}>
+            <li key={l.id} onClick={() => setHi(l.line)} onFocus={() => setHi(l.line)} className={cx('rounded-card border bg-surface p-4', l.line != null && l.line === hi && 'ring-2 ring-primary-600 ring-offset-2', l.decision === 'approved' ? 'border-success-border' : l.decision === 'rejected' ? 'border-border-subtle opacity-80' : clash ? 'border-2 border-danger-border' : 'border-border-subtle')}>
               {clash && !l.decision && (
                 <div role="alert" className={cx('mb-3 flex gap-2 rounded-control border p-3 font-semibold', TONE.danger)}>
                   <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden />
@@ -118,7 +156,8 @@ export function ApproveLines({ lines, allergies, active, original, onApprove, on
               </div>
               {l.decision === 'rejected' && l.reason && <SourceLabel className="mt-1">{t('Reason')}: {l.reason}</SourceLabel>}
 
-              {editing === l.id && <LineEditor line={l} onDone={(patch) => (onEdit(l.id, patch), setEditing(null))} onCancel={() => setEditing(null)} />}
+              {/* an edited line can raise a different warning: the old tick must not carry over */}
+              {editing === l.id && <LineEditor line={l} onDone={(patch) => (onEdit(l.id, patch), setAck((a) => ({ ...a, [l.id]: false })), setEditing(null))} onCancel={() => setEditing(null)} />}
 
               {!l.decision && editing !== l.id && (
                 <>
@@ -157,7 +196,7 @@ export function ApproveLines({ lines, allergies, active, original, onApprove, on
   )
 }
 
-function LineEditor({ line, onDone, onCancel }: { line: LineLike; onDone: (p: Partial<LineLike>) => void; onCancel: () => void }) {
+export function LineEditor({ line, onDone, onCancel }: { line: LineLike; onDone: (p: Partial<LineLike>) => void; onCancel: () => void }) {
   const t = useT()
   const [v, setV] = useState({ drug: line.drug, dose: line.dose, unit: line.unit, route: line.route, freq: line.freq })
   return (
@@ -177,7 +216,7 @@ function LineEditor({ line, onDone, onCancel }: { line: LineLike; onDone: (p: Pa
         <Button variant="secondary" full onClick={onCancel}>
           {t('Cancel')}
         </Button>
-        <Button full disabled={!v.drug.trim() || !v.dose.trim()} onClick={() => onDone({ ...v, confidence: { drug: 1, dose: 1, freq: 1 } })}>
+        <Button full disabled={!v.drug.trim() || !v.dose.trim()} onClick={() => onDone({ ...v, ...(v.drug !== line.drug && { brand: undefined }), confidence: { drug: 1, dose: 1, freq: 1 } })}>
           {t('Save changes')}
         </Button>
       </div>
@@ -253,7 +292,8 @@ export function MedicineOrder() {
   const [f, setF] = useState({ drug: '', brand: '', dose: '', unit: 'mg', route: 'PO', freq: 'once' as Freq, times: FREQ_TIMES.once.join(', '), days: '5', prn: false, instructions: '' })
   const [ack, setAck] = useState(false)
   const [tried, setTried] = useState(false)
-  const set = (patch: Partial<typeof f>) => setF((x) => ({ ...x, ...patch }))
+  // a new drug can raise a different warning: the old tick must not carry over
+  const set = (patch: Partial<typeof f>) => (setF((x) => ({ ...x, ...patch })), patch.drug !== undefined && setAck(false))
   const formulary = FORMULARY.find((x) => x.drug.toLowerCase() === f.drug.trim().toLowerCase())
   const clash = f.drug.trim() ? allergyConflict(f.drug, p.allergies) : undefined
   const dup = f.drug.trim() ? duplicateOf(f.drug, s.orders.filter((o) => o.patientId === p.id)) : undefined
@@ -273,7 +313,7 @@ export function MedicineOrder() {
     nav(`/patients/${p.id}/meds`)
   }
   return (
-    <Screen>
+    <Screen aside={<PatientFacts p={p} meds />} asideClass="top-52">
       <PageHeader title={draft ? t('Draft medicine order') : t('Medicine order')} sub={draft ? t('Interns draft orders. A doctor or senior nurse approves before any dose is scheduled.') : undefined} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
@@ -295,6 +335,17 @@ export function MedicineOrder() {
               </option>
             ))}
           </datalist>
+          {!formulary && f.drug.trim().length > 1 && (
+            <div role="group" aria-label={t('Formulary matches')} className="mt-2 flex flex-wrap gap-2">
+              {FORMULARY.filter((x) => `${x.drug} ${x.brand}`.toLowerCase().includes(f.drug.trim().toLowerCase()))
+                .slice(0, 6)
+                .map((x) => (
+                  <button key={x.drug} type="button" onClick={() => set({ drug: x.drug, unit: x.unit, route: x.route, brand: x.brand })} className="btn min-h-10 rounded-full border border-border-input bg-surface px-3 text-small font-semibold hover:bg-primary-50">
+                    {x.drug} <span className="font-normal text-ink-700">({x.brand})</span>
+                  </button>
+                ))}
+            </div>
+          )}
         </div>
         <Input label={t('Dose')} inputMode="decimal" value={f.dose} onChange={(e) => set({ dose: e.target.value })} unit={f.unit} error={tried ? errs.dose : ''} />
         <Select label={t('Unit')} value={f.unit} onChange={(e) => set({ unit: e.target.value })}>
@@ -303,9 +354,12 @@ export function MedicineOrder() {
         <Select label={t('Route')} value={f.route} onChange={(e) => set({ route: e.target.value })}>
           {ROUTES.map((u) => <option key={u}>{u}</option>)}
         </Select>
-        <Select label={t('Frequency')} value={f.prn ? 'prn' : f.freq} disabled={f.prn} onChange={(e) => set({ freq: e.target.value as Freq, times: FREQ_TIMES[e.target.value as Freq].join(', ') })}>
-          {(Object.keys(FREQ_LABEL) as Freq[]).filter((x) => x !== 'prn').map((x) => <option key={x} value={x}>{t(FREQ_LABEL[x])}</option>)}
-        </Select>
+        <fieldset className="sm:col-span-2" disabled={f.prn}>
+          <legend className="mb-1 text-small font-semibold text-ink-700">{t('Frequency')}</legend>
+          <div className={cx(f.prn && 'opacity-50')}>
+            <FilterChips label={t('Frequency')} value={f.freq} onChange={(x: Freq) => set({ freq: x, times: FREQ_TIMES[x].join(', ') })} options={(Object.keys(FREQ_LABEL) as Freq[]).filter((x) => x !== 'prn').map((x) => ({ value: x, label: t(FREQ_LABEL[x]) }))} />
+          </div>
+        </fieldset>
         {!f.prn && <Input label={t('Times')} value={f.times} onChange={(e) => set({ times: e.target.value })} error={tried ? errs.times : ''} hint={times.length && !badTime ? times.map(fmtHHMM).join(', ') : undefined} />}
         <Input label={t('Duration')} inputMode="numeric" value={f.days} onChange={(e) => set({ days: e.target.value.replace(/\D/g, '') })} unit={t('days')} />
         <div className="sm:col-span-2">
@@ -313,6 +367,30 @@ export function MedicineOrder() {
         </div>
         <Textarea className="sm:col-span-2" label={t('Instructions')} value={f.instructions} onChange={(e) => set({ instructions: e.target.value })} hint={t('Optional. For example: after food, hold if BP below 100.')} />
       </div>
+      {/* the order read back as one sentence, with its times on a 24-hour line */}
+      <section aria-label={t('Order preview')} aria-live="polite" className="mt-4 rounded-card border border-primary-100 bg-primary-50 p-4">
+        <p className="text-small font-semibold text-ink-700">{t('Order preview')}</p>
+        <p className="text-h3 font-semibold tabular">
+          {f.drug.trim() || '—'} {f.dose.trim() || '—'} {f.unit} {f.route} · {f.prn ? t(FREQ_LABEL.prn) : t(FREQ_LABEL[f.freq])}
+          {times.length > 0 && !badTime && ` · ${times.map(fmtHHMM).join(', ')}`}
+          {!f.prn && f.days && ` · ${t('{n} days', { n: f.days })}`}
+        </p>
+        {!f.prn && !badTime && times.length > 0 && (
+          <div aria-hidden className="mt-2">
+            <div className="relative h-5">
+              <span className="absolute inset-x-0 top-1/2 h-0.5 bg-primary-100" />
+              {times.map((x) => (
+                <span key={x} className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-600 ring-2 ring-white" style={{ left: `${((Number(x.slice(0, 2)) + Number(x.slice(3)) / 60) / 24) * 100}%` }} />
+              ))}
+            </div>
+            <div className="flex justify-between text-caption text-ink-500">
+              {[0, 6, 12, 18, 24].map((h) => (
+                <span key={h}>{hm12(h % 24, 0).replace(':00', '')}</span>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
       {(clash || dup) && (
         <div className="mt-4 flex flex-col gap-2">
           {clash && <Note tone="danger" icon={AlertTriangle}>{t('Allergy conflict: {drug} and the patient’s {allergy} allergy ({reaction}).', { drug: f.drug, allergy: clash.name, reaction: clash.reaction ?? t('reaction not recorded') })}</Note>}
@@ -354,6 +432,8 @@ export function GiveDose() {
     )
   const clash = allergyConflict(o.drug, p.allergies)
   const g = doseGroup(dose, now)
+  const last = s.doses.filter((d) => d.orderId === dose.orderId && d.id !== dose.id && (d.status === 'given' || d.status === 'late') && d.at).sort((a, b) => b.at!.localeCompare(a.at!))[0]
+  const [routeWord, RouteIcon] = ROUTE_LOOK[o.route] ?? [o.route, Pill]
   const save = (status: 'given' | 'late' | 'notGiven', why?: string) => {
     write(status === 'notGiven' ? `Dose not given: ${o.drug}` : `Dose given: ${o.drug}`, (d) => void giveDose(d, dose.id, status, me!.id, Date.now(), why), { target: dose.id, kind: 'dose' })
     toast(connected ? (status === 'notGiven' ? t('Saved: not given') : t('Dose saved')) : t('Saved on this device. Will sync.'))
@@ -398,13 +478,24 @@ export function GiveDose() {
       ) : (
         <div className="flex flex-col gap-3 pt-3">
           <div>
-            <p className="text-h2 font-semibold">
-              {o.drug} {o.brand && <span className="font-normal text-ink-700">({o.brand})</span>}
-            </p>
-            <p className="text-h3 font-semibold tabular">
-              {o.dose} {o.unit} · {o.route} · {t('due {time}', { time: fmtTime(dose.due) })}
-            </p>
+            <div className="flex items-start gap-3">
+              <span className="grid size-14 shrink-0 place-items-center rounded-full bg-primary-50 text-primary-700">
+                <RouteIcon className="size-7" strokeWidth={1.75} aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <p className="text-h2 font-semibold">
+                  {o.drug} {o.brand && <span className="font-normal text-ink-700">({o.brand})</span>}
+                </p>
+                <p className="text-display font-bold tabular">
+                  {o.dose} {o.unit}
+                </p>
+                <p className="text-body font-semibold tabular">
+                  {o.route} · {t(routeWord)} · {t('due {time}', { time: fmtTime(dose.due) })}
+                </p>
+              </div>
+            </div>
             {o.instructions && <p className="mt-1 text-body">{o.instructions}</p>}
+            <p className="mt-2 text-small text-ink-700 tabular">{last ? t('Last given {time} by {name}', { time: fmtDateTime(last.at!), name: nameOf(s, last.by) }) : t('No earlier dose recorded on this ward.')}</p>
             <div className="mt-2">
               <StatusChip status={dose.status !== 'due' ? dose.status : g === 'overdue' ? 'overdue' : g === 'now' ? 'due' : 'next'} label={g === 'overdue' && dose.status === 'due' ? t('Overdue {d}', { d: dur(now - new Date(dose.due).getTime()) }) : undefined} />
             </div>
@@ -474,6 +565,20 @@ export function OverdueDose() {
             {t('Due {time}', { time: fmtTime(dose.due) })} ·{' '}
             {dose.status === 'due' ? <strong className="text-danger-text">{t('{d} late', { d: dur(now - new Date(dose.due).getTime()) })}</strong> : <StatusChip status={dose.status} />}
           </p>
+          {dose.status === 'due' && (
+            // from the due time to now; the bar is full at two hours late
+            <div className="mt-3">
+              <div aria-hidden className="h-3 overflow-hidden rounded-full bg-surface">
+                <div className="h-full rounded-full bg-danger-text" style={{ width: `${Math.max(4, Math.min(100, ((now - new Date(dose.due).getTime()) / 7200000) * 100))}%` }} />
+              </div>
+              <p aria-hidden className="mt-1 flex justify-between text-caption font-semibold text-ink-700 tabular">
+                <span>{fmtTime(dose.due)}</span>
+                <span>
+                  {t('Now')} {fmtTime(new Date(now))}
+                </span>
+              </p>
+            </div>
+          )}
           <p className="mt-1 text-small text-ink-700">{t('Assigned nurse')}: {nurse?.short ?? '—'}</p>
         </Card>
         {dose.status === 'due' ? (
@@ -482,7 +587,21 @@ export function OverdueDose() {
               {t('Give now')}
             </Button>
             <Card className="mt-4">
-              <Radio name="why" legend={t('Or record why it was not given')} value={reason} onChange={setReason} options={NOT_GIVEN_REASONS.map((r) => ({ value: r, label: t(r) }))} />
+              <fieldset>
+                <legend className="mb-2 text-small font-semibold text-ink-700">{t('Or record why it was not given')}</legend>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {NOT_GIVEN_REASONS.map((r, i) => {
+                    const Icon = [Ban, UtensilsCrossed, PackageX, Frown, UserRound][i] ?? Ban
+                    return (
+                      <label key={r} className={cx('flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-card border p-2 text-center text-small font-semibold focus-within:ring-4 focus-within:ring-primary-100', reason === r ? 'border-2 border-primary-600 bg-primary-50 text-primary-700' : 'border-border-input bg-surface')}>
+                        <input type="radio" name="why" value={r} checked={reason === r} onChange={() => setReason(r)} className="sr-only" />
+                        <Icon className="size-6" strokeWidth={1.75} aria-hidden />
+                        {t(r)}
+                      </label>
+                    )
+                  })}
+                </div>
+              </fieldset>
               <Button
                 variant="secondary"
                 full

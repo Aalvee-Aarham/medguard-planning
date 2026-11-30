@@ -1,35 +1,24 @@
 // K. Ward manager on phone: W55 Overview, W56 Bed board, W57 Queue, W58 Approve shift plan (+ swap requests)
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUp, BedDouble, CalendarDays, CheckCircle2, ClipboardCheck, ListOrdered, Plus, Siren, Users, XCircle } from 'lucide-react'
+import { ArrowUp, BedDouble, CalendarDays, CheckCircle2, ClipboardCheck, ListOrdered, Plus, Siren, Users, XCircle, AlertTriangle, ArrowRight, Pencil } from 'lucide-react'
 import { useT } from '../../i18n'
 import { useApp } from '../../state/store'
 import { approvalRequests, assignedNurseName, nameOf, patientById, ward } from '../../state/select'
 import { SHIFT_LABEL, shiftKindAt } from '../../lib/clinical'
-import { dur, fmtDate, weekday, ymd } from '../../lib/format'
+import { dur, fmtDate, weekday, ymd, initials } from '../../lib/format'
 import { useFakeLoad } from '../../mock/api'
 import { uid } from '../../mock/seed'
 import type { QueueEntry, ShiftKind, Swap } from '../../mock/types'
-import { Button, Card, Input, Note, PageHeader, Screen, SectionTitle, Select, cx } from '../../components/ui'
+import { Button, Card, Input, Note, PageHeader, Screen, SectionTitle, Select, StatTile, cx } from '../../components/ui'
 import { StatusChip } from '../../components/status'
 import { ConfirmDialog, Sheet } from '../../components/overlays'
 import { EmptyState, Loadable, Skeleton } from '../../components/states'
 import { CountUp } from '../../components/art'
-import { Reveal, useTilt } from '../../components/fx'
+import { Reveal } from '../../components/fx'
 
 const PRIO = ['emergency', 'urgent', 'routine'] as const
 export const rankQueue = (q: QueueEntry[]) => [...q].sort((a, b) => PRIO.indexOf(a.priority) - PRIO.indexOf(b.priority) || a.addedAt.localeCompare(b.addedAt))
-
-function Stat({ label, value, tone, to }: { label: string; value: number; tone: string; to: string }) {
-  return (
-    <Link to={to} data-reveal className="card-link rounded-card border border-border-subtle bg-surface p-4">
-      <p className={cx('text-display font-bold tabular', tone)}>
-        <CountUp value={value} />
-      </p>
-      <p className="text-small font-semibold text-ink-700">{label}</p>
-    </Link>
-  )
-}
 
 // ---- W55 Ward overview ----
 export function WardOverview() {
@@ -39,7 +28,10 @@ export function WardOverview() {
   const beds = s.beds.filter((b) => b.wardId === s.session.wardId)
   const free = beds.filter((b) => b.status === 'ready').length
   const cleaning = beds.filter((b) => b.status === 'cleaning').length
-  const open = s.alerts.filter((a) => !a.closedAt && !a.ackAt && (a.to.includes('manager') || a.escalatedAt || a.tier !== 'normal')).length
+  const openList = s.alerts.filter((a) => !a.closedAt && !a.ackAt && (a.to.includes('manager') || a.escalatedAt || a.tier !== 'normal'))
+  const open = openList.length
+  const serious = openList.filter((a) => a.tier !== 'normal').length
+  const waitingUrgent = s.queue.filter((q) => q.priority !== 'routine').length
   const kind = shiftKindAt(new Date(now))
   const day = new Date(now)
   if (day.getHours() < 8) day.setDate(day.getDate() - 1)
@@ -52,17 +44,18 @@ export function WardOverview() {
     <Screen wide>
       <PageHeader title={t('Ward overview')} sub={`${ward(s).name} · ${t('Hello, {name}', { name: me?.short ?? '' })}`} back={false} />
       <Loadable state={state} retry={retry} skeleton={<div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-24" />)}</div>}>
-        <Reveal className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat label={t('Free beds')} value={free} tone="text-success-text" to="/manager/beds" />
-          <Stat label={t('Open alerts')} value={open} tone={open ? 'text-warning-text' : 'text-ink-900'} to="/alerts" />
-          <Stat label={t('Staff on duty')} value={onDuty.length} tone="text-primary-700" to="/manager/shift-plan" />
-          <Stat label={t('Waiting in queue')} value={s.queue.length} tone="text-ink-900" to="/manager/queue" />
+        <Reveal className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,calc(150px*var(--ts))),1fr))] gap-3">
+          {/* Most urgent first */}
+          <StatTile label={t('Open alerts')} value={open} icon={Siren} tone={serious ? 'danger' : open ? 'warning' : undefined} hint={t('{n} high or critical', { n: serious })} to="/alerts" />
+          <StatTile reveal label={t('Free beds')} value={<CountUp value={free} />} icon={BedDouble} tone={free ? 'success' : undefined} hint={t('Total beds: {n}', { n: beds.length })} to="/manager/beds" />
+          <StatTile reveal label={t('Waiting in queue')} value={<CountUp value={s.queue.length} />} icon={ListOrdered} hint={t('{n} urgent or emergency', { n: waitingUrgent })} to="/manager/queue" />
+          <StatTile reveal label={t('Staff on duty')} value={<CountUp value={onDuty.length} />} icon={Users} hint={t(SHIFT_LABEL[kind])} to="/manager/shift-plan" />
         </Reveal>
         <div className="mt-6 grid gap-3 md:grid-cols-2">
           {[
             { to: '/manager/beds', icon: BedDouble, title: 'Bed board', sub: t('{n} being cleaned', { n: cleaning }), badge: cleaning },
             { to: '/manager/shift-plan', icon: CalendarDays, title: 'Shift plan', sub: unpublished ? t('Next week not published · {n} swap requests', { n: swaps }) : t('{n} swap requests', { n: swaps }), badge: swaps + (unpublished ? 1 : 0) },
-            { to: '/manager/queue', icon: ListOrdered, title: 'Queue', sub: t('{n} urgency requests to review', { n: urgent }), badge: urgent },
+            { to: '/manager/queue', icon: ListOrdered, title: 'Queue', sub: t('{n} urgency requests to review', { n: urgent }), badge: urgent, alert: true },
             ...(can('approve') ? [{ to: '/approvals', icon: ClipboardCheck, title: 'Approvals', sub: t('{n} medicine lists waiting', { n: reqs }), badge: reqs }] : []),
           ].map((c) => (
             <Card key={c.to} to={c.to} className="flex items-center gap-3">
@@ -73,7 +66,7 @@ export function WardOverview() {
                 <span className="block text-h3 font-semibold">{t(c.title)}</span>
                 <span className="block text-small text-ink-700">{c.sub}</span>
               </span>
-              {c.badge > 0 && <span className="grid h-7 min-w-7 place-items-center rounded-full bg-danger-text px-2 text-small font-bold text-white tabular">{c.badge}</span>}
+              {c.badge > 0 && <span className={cx('grid h-7 min-w-7 place-items-center rounded-full px-2 text-small font-bold text-white tabular', 'alert' in c ? 'bg-danger-text' : 'bg-primary-600')}>{c.badge}</span>}
             </Card>
           ))}
         </div>
@@ -99,18 +92,16 @@ export function WardOverview() {
 function BedTile({ bedId, idx, focus, onKey }: { bedId: string; idx: number; focus: number; onKey: (e: KeyboardEvent, i: number) => void }) {
   const t = useT()
   const { s, now } = useApp()
-  const ref = useTilt<HTMLDivElement>(4)
   const b = s.beds.find((x) => x.id === bedId)!
   const p = patientById(s, b.patientId)
   return (
     <div
-      ref={ref}
       role="gridcell"
       tabIndex={idx === focus ? 0 : -1}
       data-idx={idx}
       onKeyDown={(e) => onKey(e, idx)}
       aria-label={`${t('Bed {n}', { n: b.number })}: ${t({ occupied: 'Occupied', ready: 'Ready', cleaning: 'Cleaning', out: 'Out of service' }[b.status])}${p ? `, ${p.name}` : ''}`}
-      className={cx('tilt flex min-h-32 flex-col gap-2 rounded-card border bg-surface p-3 focus-visible:outline-2', b.status === 'ready' ? 'border-success-border' : b.status === 'cleaning' ? 'border-warning-border' : 'border-border-subtle')}
+      className={cx('flex min-h-32 flex-col gap-2 rounded-card border bg-surface p-3 focus-visible:outline-2', b.status === 'ready' ? 'border-success-border' : b.status === 'cleaning' ? 'border-warning-border' : 'border-border-subtle')}
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-h2 font-bold tabular">{b.number}</span>
@@ -147,7 +138,7 @@ export function BedBoard() {
     grid.current?.querySelector<HTMLElement>(`[data-idx="${n}"]`)?.focus()
   }
   return (
-    <Screen wide>
+    <Screen wide rise>
       <PageHeader title={t('Bed board')} sub={manager ? t('Use arrow keys to move between beds.') : t('Read only. The ward manager marks beds ready.')} back={false} />
       <div ref={grid} role="grid" aria-label={t('Beds')} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {beds.map((b, i) => (
@@ -183,21 +174,32 @@ export function Queue() {
   const [prio, setPrio] = useState<{ q: QueueEntry; to: QueueEntry['priority'] } | null>(null)
   const list = rankQueue(s.queue)
   const setPriority = can('queuePriority')
+  const [editing, setEditing] = useState<string>()
+  const longest = Math.max(1, ...list.map((q) => now - new Date(q.addedAt).getTime()))
+  const free = s.beds.filter((b) => b.wardId === s.session.wardId && b.status === 'ready').sort((a, b) => a.number - b.number)[0]
+  const edge = { emergency: 'border-l-danger-text', urgent: 'border-l-warning-text', routine: 'border-l-primary-600' }
   return (
-    <Screen>
+    <Screen rise>
       <PageHeader
         title={t('Queue')}
         sub={t('{ward} · ranked by priority, then time waiting', { ward: ward(s).name })}
         back={false}
         action={can('queueAdd') && <Button icon={Plus} onClick={() => setAdd(true)}>{t('Add')}</Button>}
       />
+      {free && list.length > 0 && (
+        <Card to={can('admit') ? '/admit' : '/manager/beds'} className="mb-3 flex items-center gap-3 border-success-border bg-success-bg">
+          <BedDouble className="size-6 shrink-0 text-success-text" aria-hidden />
+          <p className="flex-1 font-semibold text-success-text">{t('Next free bed: Bed {n}', { n: free.number })}</p>
+          <ArrowRight className="size-5 shrink-0 text-success-text" aria-hidden />
+        </Card>
+      )}
       <Loadable state={state} retry={retry}>
         {!list.length ? (
           <EmptyState art="people" text={t('No one is waiting for a bed.')} />
         ) : (
           <ol className="flex flex-col gap-3">
             {list.map((q, i) => (
-              <li key={q.id} className="rounded-card border border-border-subtle bg-surface p-4">
+              <li key={q.id} className={cx('rounded-card border border-l-4 border-border-subtle bg-surface p-4', edge[q.priority])}>
                 <div className="flex items-start gap-3">
                   <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-50 text-h3 font-bold text-primary-700 tabular">{i + 1}</span>
                   <div className="min-w-0 flex-1">
@@ -210,6 +212,10 @@ export function Queue() {
                     </p>
                   </div>
                   <StatusChip status={q.priority} />
+                </div>
+                {/* time waiting, against the longest wait in the queue */}
+                <div aria-hidden className="mt-3 h-2 overflow-hidden rounded-full bg-border-subtle">
+                  <div className="h-full rounded-full bg-primary-600" style={{ width: `${((now - new Date(q.addedAt).getTime()) / longest) * 100}%` }} />
                 </div>
                 {q.urgency && (
                   <div className={cx('mt-3 rounded-control border p-3', q.urgency.status === 'pending' ? 'border-warning-border bg-warning-bg' : 'border-border-subtle bg-page')}>
@@ -233,13 +239,20 @@ export function Queue() {
                   </div>
                 )}
                 {setPriority && (
-                  <Select className="mt-3" label={t('Priority')} value={q.priority} onChange={(e) => setPrio({ q, to: e.target.value as QueueEntry['priority'] })}>
-                    {PRIO.map((p) => (
-                      <option key={p} value={p}>
-                        {t({ emergency: 'Emergency', urgent: 'Urgent', routine: 'Routine' }[p])}
-                      </option>
-                    ))}
-                  </Select>
+                  <>
+                    <Button variant="tertiary" icon={Pencil} className="mt-2" aria-expanded={editing === q.id} onClick={() => setEditing(editing === q.id ? undefined : q.id)}>
+                      {t('Edit priority')}
+                    </Button>
+                    {editing === q.id && (
+                      <Select className="mt-2" label={t('Priority')} value={q.priority} onChange={(e) => setPrio({ q, to: e.target.value as QueueEntry['priority'] })}>
+                        {PRIO.map((p) => (
+                          <option key={p} value={p}>
+                            {t({ emergency: 'Emergency', urgent: 'Urgent', routine: 'Routine' }[p])}
+                          </option>
+                        ))}
+                      </Select>
+                    )}
+                  </>
                 )}
               </li>
             ))}
@@ -297,8 +310,11 @@ export function Queue() {
         reasonRequired
         onConfirm={(r) => {
           if (!decline) return
-          write('Urgency request declined', (d) => void Object.assign(d.queue.find((x) => x.id === decline.id)!.urgency!, { status: 'declined', decisionReason: r }), { target: decline.id })
-          for (const a of s.alerts.filter((a) => a.kind === 'urgency' && !a.closedAt)) write('Alert closed', (d) => void (d.alerts.find((x) => x.id === a.id)!.closedAt = new Date().toISOString()))
+          write('Urgency request declined', (d) => {
+            Object.assign(d.queue.find((x) => x.id === decline.id)!.urgency!, { status: 'declined', decisionReason: r })
+            // only this patient's urgency alert, as when raising priority
+            for (const a of d.alerts) if (a.kind === 'urgency' && !a.closedAt && a.vars?.name === decline.name) a.closedAt = new Date().toISOString()
+          }, { target: decline.id })
           toast(t('Declined. The patient is told.'))
         }}
       />
@@ -331,6 +347,7 @@ export function ShiftPlan() {
   const t = useT()
   const { s, me, write, toast } = useApp()
   const [publish, setPublish] = useState(false)
+  const [gap, setGap] = useState<string>()
   const [decline, setDecline] = useState<Swap | null>(null)
   const draft = s.shifts.filter((x) => !x.published)
   const dates = [...new Set(draft.map((x) => x.date))].sort()
@@ -338,7 +355,7 @@ export function ShiftPlan() {
   const gaps = dates.flatMap((d) => kinds.filter((k) => !draft.some((x) => x.date === d && x.kind === k)).map((k) => `${fmtDate(d + 'T12:00:00')} ${t(SHIFT_LABEL[k])}`))
   const swaps = s.swaps.filter((w) => w.status === 'pending')
   return (
-    <Screen wide>
+    <Screen wide rise>
       <PageHeader title={t('Shift plan')} back={false} />
       <SectionTitle>{t('Swap requests')}</SectionTitle>
       {swaps.length ? (
@@ -384,13 +401,14 @@ export function ShiftPlan() {
       ) : (
         <>
           {gaps.length > 0 && <Note tone="warning" className="mb-3">{t('No nurse on: {list}', { list: gaps.join(', ') })}</Note>}
-          <div className="overflow-x-auto rounded-card border border-border-subtle bg-surface">
-            <table className="w-full min-w-[560px] text-left text-small">
-              <thead className="bg-page text-ink-700">
+          {/* darker cell = more nurses; the number and names say the same */}
+          <div className="overflow-x-auto rounded-card border border-border-subtle bg-surface p-2">
+            <table className="w-full min-w-[560px] table-fixed border-separate border-spacing-1 text-small">
+              <thead className="text-ink-700">
                 <tr>
-                  <th className="px-3 py-2 font-semibold">{t('Day')}</th>
+                  <th className="w-20 px-2 py-1 text-left font-semibold">{t('Day')}</th>
                   {kinds.map((k) => (
-                    <th key={k} className="px-3 py-2 font-semibold">
+                    <th key={k} className="px-2 py-1 font-semibold">
                       {t(SHIFT_LABEL[k])}
                     </th>
                   ))}
@@ -398,15 +416,26 @@ export function ShiftPlan() {
               </thead>
               <tbody>
                 {dates.map((d) => (
-                  <tr key={d} className="border-t border-border-subtle">
-                    <td className="px-3 py-2 font-semibold tabular">
+                  <tr key={d}>
+                    <th scope="row" className="px-2 py-1 text-left font-semibold tabular">
                       {weekday(d + 'T12:00:00')} {Number(d.slice(8))}
-                    </td>
+                    </th>
                     {kinds.map((k) => {
                       const who = draft.filter((x) => x.date === d && x.kind === k).map((x) => nameOf(s, x.staffId).replace(/^(Nurse|Sister) /, ''))
+                      const key = `${d} ${k}`
                       return (
-                        <td key={k} className={cx('px-3 py-2', !who.length && 'bg-warning-bg font-semibold text-warning-text')}>
-                          {who.join(', ') || t('Gap')}
+                        <td key={k} className="h-16 p-0">
+                          {who.length ? (
+                            <div className={cx('flex size-full flex-col items-center justify-center rounded-control px-1 text-center', who.length > 2 ? 'bg-primary-600 text-white' : who.length === 2 ? 'bg-primary-100 text-primary-700' : 'bg-primary-50 text-primary-700')}>
+                              <span className="font-bold tabular">{who.length}</span>
+                              <span className="max-w-full text-caption">{who.join(', ')}</span>
+                            </div>
+                          ) : (
+                            <button type="button" aria-pressed={gap === key} onClick={() => setGap(gap === key ? undefined : key)} className={cx('btn flex size-full items-center justify-center gap-1 rounded-control border-2 border-dashed border-warning-text bg-warning-bg font-bold text-warning-text', gap === key && 'ring-2 ring-primary-600 ring-offset-1')}>
+                              <AlertTriangle className="size-4" aria-hidden />
+                              {t('Gap')}
+                            </button>
+                          )}
                         </td>
                       )
                     })}
@@ -415,6 +444,26 @@ export function ShiftPlan() {
               </tbody>
             </table>
           </div>
+          {gap && (
+            <div role="status" className="mt-3 rounded-card border border-primary-100 bg-primary-50 p-4">
+              <p className="font-semibold tabular">
+                {t('Not on the rota on {day}', { day: fmtDate(gap.split(' ')[0] + 'T12:00:00') })}
+              </p>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {s.staff
+                  .filter((x) => x.role === 'nurse' && x.wards.includes(s.session.wardId) && !draft.some((d) => d.staffId === x.id && d.date === gap.split(' ')[0]))
+                  .map((x) => (
+                    <li key={x.id} className="flex items-center gap-2 rounded-full border border-border-subtle bg-surface py-1 pr-3 pl-1 text-small font-semibold">
+                      <span aria-hidden className="grid size-8 place-items-center rounded-full bg-primary-100 text-primary-700">
+                        {initials(x.name)}
+                      </span>
+                      {x.short}
+                    </li>
+                  ))}
+              </ul>
+              <p className="mt-2 text-small text-ink-700">{t('Rest rules are not checked here. Confirm with the nurse before changing the plan.')}</p>
+            </div>
+          )}
           <Button full className="mt-4" onClick={() => setPublish(true)}>
             {t('Publish plan')}
           </Button>

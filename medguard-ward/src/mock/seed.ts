@@ -49,14 +49,14 @@ export const EMERGENCY_PATIENT = { id: '1140', name: 'Abul Kashem', age: 60, sex
 export function aiDraft() {
   return {
     fields: [
-      { key: 'doctor', label: 'Prescribing doctor', value: 'Dr. Selim Reza, Popular Medical', confidence: 0.94 },
-      { key: 'date', label: 'Prescription date', value: '20 Nov 2026', confidence: 0.9 },
-      { key: 'dx', label: 'Diagnosis', value: 'Stroke? T2DM', confidence: 0.71 },
+      { line: 0, key: 'doctor', label: 'Prescribing doctor', value: 'Dr. Selim Reza, Popular Medical', confidence: 0.94 },
+      { line: 8, key: 'date', label: 'Prescription date', value: '20 Nov 2026', confidence: 0.9 },
+      { line: 3, key: 'dx', label: 'Diagnosis', value: 'Stroke? T2DM', confidence: 0.71 },
     ],
     lines: [
-      { drug: 'Amoxicillin', brand: 'Moxacil', dose: '500', unit: 'mg', route: 'PO', freq: 'thrice' as Freq, confidence: { drug: 0.92, dose: 0.9, freq: 0.88 } },
-      { drug: 'Metformin', brand: 'Comet', dose: '500', unit: 'mg', route: 'PO', freq: 'twice' as Freq, confidence: { drug: 0.96, dose: 0.95, freq: 0.93 } },
-      { drug: 'Atorvastatin', brand: 'Atova', dose: '10', unit: 'mg', route: 'PO', freq: 'night' as Freq, confidence: { drug: 0.9, dose: 0.58, freq: 0.86 } },
+      { line: 5, drug: 'Amoxicillin', brand: 'Moxacil', dose: '500', unit: 'mg', route: 'PO', freq: 'thrice' as Freq, confidence: { drug: 0.92, dose: 0.9, freq: 0.88 } },
+      { line: 6, drug: 'Metformin', brand: 'Comet', dose: '500', unit: 'mg', route: 'PO', freq: 'twice' as Freq, confidence: { drug: 0.96, dose: 0.95, freq: 0.93 } },
+      { line: 7, drug: 'Atorvastatin', brand: 'Atova', dose: '10', unit: 'mg', route: 'PO', freq: 'night' as Freq, confidence: { drug: 0.9, dose: 0.58, freq: 0.86 } },
     ],
     page: ['Dr. Selim Reza  MBBS, FCPS', 'Popular Medical, Dhanmondi', 'Pt: Sufia Khatun  55 F', 'Dx: Stroke?  T2DM', 'Rx', '1. Cap Moxacil 500 mg  1+1+1', '2. Tab Comet 500 mg  1+0+1', '3. Tab Atova 10 (?) mg  0+0+1', '20/11/26'],
   }
@@ -173,7 +173,7 @@ export function makeSeed(now = Date.now()) {
   }
   // Approval queue: 2 items (PLAN.md section 9)
   orders.push(
-    { id: uid('o'), patientId: pid(7), drug: 'Atorvastatin', brand: 'Atova', dose: '20', unit: 'mg', route: 'PO', freq: 'night', times: ['22:00'], status: 'awaiting', source: 'ai', requestId: 'req-1', docId: 'doc-1042-2', confidence: { drug: 0.93, dose: 0.62, freq: 0.88 }, createdBy: 's-rina', createdAt: iso(-95) },
+    { id: uid('o'), patientId: pid(7), drug: 'Atorvastatin', brand: 'Atova', dose: '20', unit: 'mg', route: 'PO', freq: 'night', times: ['22:00'], status: 'awaiting', source: 'ai', requestId: 'req-1', docId: 'doc-1042-2', line: 3, confidence: { drug: 0.93, dose: 0.62, freq: 0.88 }, createdBy: 's-rina', createdAt: iso(-95) },
     { id: uid('o'), patientId: pid(6), drug: 'Paracetamol', brand: 'Napa', dose: '1', unit: 'g', route: 'PO', freq: 'prn', times: [], instructions: 'For pain or fever above 38 °C. Max 4 g a day.', status: 'awaiting', source: 'nurse', requestId: 'req-2', createdBy: 's-poly', createdAt: iso(-40) },
     { id: uid('o'), patientId: pid(8), drug: 'Diclofenac', brand: 'Clofenac', dose: '50', unit: 'mg', route: 'PO', freq: 'twice', times: ['08:00', '20:00'], status: 'rejected', source: 'intern', requestId: 'req-0', createdBy: 's-tanvir', createdAt: iso(-1500), decidedBy: 's-karim', decidedAt: iso(-1440), reason: 'Aspirin allergy: avoid NSAIDs' },
   )
@@ -192,12 +192,12 @@ export function makeSeed(now = Date.now()) {
 
   // ---- Documents ----
   const docs: Doc[] = [
-    { id: 'doc-1042-1', patientId: '1042', kind: 'prescription', title: 'Admission prescription', pages: 2, createdBy: 's-rina', createdAt: iso(-4500), lines: ['Dr. Karim Hossain  FCPS (Neuro)', 'Shanti Hospital, Neuro Ward B', 'Pt: Rahima Begum  62 F', 'Dx: L MCA stroke, T2DM', 'Rx', '1. Inj Actrapid 10 u SC  1+0+1', '2. Tab Comet 500 mg  1+0+1', '3. Tab Clopid 75 mg  1+0+0'], fields: [{ key: 'drug1', label: 'Line 1', value: 'Insulin (Actrapid) 10 units SC twice daily', confidence: 0.95, confirmedBy: 's-rina', confirmedAt: iso(-4490) }, { key: 'drug2', label: 'Line 2', value: 'Metformin 500 mg PO twice daily', confidence: 0.97, confirmedBy: 's-rina', confirmedAt: iso(-4490) }, { key: 'drug3', label: 'Line 3', value: 'Clopidogrel 75 mg PO once daily', confidence: 0.91, confirmedBy: 's-rina', confirmedAt: iso(-4490) }] },
-    { id: 'doc-1042-2', patientId: '1042', kind: 'prescription', title: 'Ward round prescription', pages: 1, createdBy: 's-rina', createdAt: iso(-95), lines: ['Ward round  Dr. Karim', 'Pt: Rahima Begum  Bed 7', 'Add:', 'Tab Atova 20 (?) mg  0+0+1', 'Continue rest'], fields: [{ key: 'drug1', label: 'Line 1', value: 'Atorvastatin 20 mg PO at night', confidence: 0.62 }] },
-    { id: 'doc-1042-3', patientId: '1042', kind: 'test', title: 'HbA1c', pages: 1, createdBy: 's-rina', createdAt: iso(-3000), lines: ['Shanti Hospital Lab', 'HbA1c: 8.9 %', 'Ref: 4.0 – 5.6 %'], fields: [{ key: 'v', label: 'HbA1c', value: '8.9 % (high)', confidence: 0.97, confirmedBy: 's-shahana', confirmedAt: iso(-2990) }] },
-    { id: 'doc-1042-4', patientId: '1042', kind: 'imaging', title: 'CT head', pages: 1, createdBy: 's-rina', createdAt: iso(-4400), lines: ['CT head (plain)', 'Hypodense area, left MCA territory', 'No bleed'], fields: [{ key: 'v', label: 'Impression', value: 'Left MCA territory infarct, no haemorrhage', confidence: 0.93, confirmedBy: 's-karim', confirmedAt: iso(-4380) }] },
-    { id: 'doc-1102-1', patientId: '1102', kind: 'test', title: 'Lipid profile', pages: 1, createdBy: 's-rina', createdAt: iso(-2000), lines: ['Total cholesterol 232 mg/dL', 'LDL 151 mg/dL'], fields: [{ key: 'v', label: 'LDL', value: '151 mg/dL (high)', confidence: 0.95, confirmedBy: 's-rina', confirmedAt: iso(-1990) }] },
-    { id: 'doc-1076-1', patientId: '1076', kind: 'test', title: 'Serum electrolytes', pages: 1, createdBy: 's-poly', createdAt: iso(-25), lines: ['Na 136 mmol/L', 'K 6.1 mmol/L  (H)', 'Cl 101 mmol/L'], fields: [{ key: 'k', label: 'Potassium', value: '6.1 mmol/L (critical)', confidence: 0.96, confirmedBy: 's-poly', confirmedAt: iso(-20) }] },
+    { id: 'doc-1042-1', patientId: '1042', kind: 'prescription', title: 'Admission prescription', pages: 2, createdBy: 's-rina', createdAt: iso(-4500), lines: ['Dr. Karim Hossain  FCPS (Neuro)', 'Shanti Hospital, Neuro Ward B', 'Pt: Rahima Begum  62 F', 'Dx: L MCA stroke, T2DM', 'Rx', '1. Inj Actrapid 10 u SC  1+0+1', '2. Tab Comet 500 mg  1+0+1', '3. Tab Clopid 75 mg  1+0+0'], fields: [{ line: 5, key: 'drug1', label: 'Line 1', value: 'Insulin (Actrapid) 10 units SC twice daily', confidence: 0.95, confirmedBy: 's-rina', confirmedAt: iso(-4490) }, { line: 6, key: 'drug2', label: 'Line 2', value: 'Metformin 500 mg PO twice daily', confidence: 0.97, confirmedBy: 's-rina', confirmedAt: iso(-4490) }, { line: 7, key: 'drug3', label: 'Line 3', value: 'Clopidogrel 75 mg PO once daily', confidence: 0.91, confirmedBy: 's-rina', confirmedAt: iso(-4490) }] },
+    { id: 'doc-1042-2', patientId: '1042', kind: 'prescription', title: 'Ward round prescription', pages: 1, createdBy: 's-rina', createdAt: iso(-95), lines: ['Ward round  Dr. Karim', 'Pt: Rahima Begum  Bed 7', 'Add:', 'Tab Atova 20 (?) mg  0+0+1', 'Continue rest'], fields: [{ line: 3, key: 'drug1', label: 'Line 1', value: 'Atorvastatin 20 mg PO at night', confidence: 0.62 }] },
+    { id: 'doc-1042-3', patientId: '1042', kind: 'test', title: 'HbA1c', pages: 1, createdBy: 's-rina', createdAt: iso(-3000), lines: ['Shanti Hospital Lab', 'HbA1c: 8.9 %', 'Ref: 4.0 – 5.6 %'], fields: [{ line: 1, key: 'v', label: 'HbA1c', value: '8.9 % (high)', confidence: 0.97, confirmedBy: 's-shahana', confirmedAt: iso(-2990) }] },
+    { id: 'doc-1042-4', patientId: '1042', kind: 'imaging', title: 'CT head', pages: 1, createdBy: 's-rina', createdAt: iso(-4400), lines: ['CT head (plain)', 'Hypodense area, left MCA territory', 'No bleed'], fields: [{ line: 1, key: 'v', label: 'Impression', value: 'Left MCA territory infarct, no haemorrhage', confidence: 0.93, confirmedBy: 's-karim', confirmedAt: iso(-4380) }] },
+    { id: 'doc-1102-1', patientId: '1102', kind: 'test', title: 'Lipid profile', pages: 1, createdBy: 's-rina', createdAt: iso(-2000), lines: ['Total cholesterol 232 mg/dL', 'LDL 151 mg/dL'], fields: [{ line: 1, key: 'v', label: 'LDL', value: '151 mg/dL (high)', confidence: 0.95, confirmedBy: 's-rina', confirmedAt: iso(-1990) }] },
+    { id: 'doc-1076-1', patientId: '1076', kind: 'test', title: 'Serum electrolytes', pages: 1, createdBy: 's-poly', createdAt: iso(-25), lines: ['Na 136 mmol/L', 'K 6.1 mmol/L  (H)', 'Cl 101 mmol/L'], fields: [{ line: 1, key: 'k', label: 'Potassium', value: '6.1 mmol/L (critical)', confidence: 0.96, confirmedBy: 's-poly', confirmedAt: iso(-20) }] },
   ]
 
   const notes: Note[] = [

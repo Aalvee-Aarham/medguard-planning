@@ -10,16 +10,23 @@ import type { Vital } from '../mock/types'
 import { cx } from './ui'
 
 /** The photographed original: handwriting on lined paper. Text lives in data, not in an image (rule 12). */
-export function Paper({ lines, label, className }: { lines: string[]; label?: string; className?: string }) {
+export function Paper({ lines, label, className, hi, pickable, onPick }: { lines: string[]; label?: string; className?: string; hi?: number; pickable?: number[]; onPick?: (line: number) => void }) {
   const t = useT()
   return (
     <figure className={cx('paper relative overflow-hidden rounded-card border border-border-subtle p-4 shadow-bar', className)} aria-label={label ?? t('Original photo')}>
       <div className="-rotate-1 space-y-1" style={{ fontFamily: '"Segoe Print","Bradley Hand","Comic Sans MS",cursive', color: '#23376b' }}>
-        {lines.map((l, i) => (
-          <p key={i} className={cx('text-body leading-7', i === 0 && 'font-bold')}>
-            {l}
-          </p>
-        ))}
+        {lines.map((l, i) => {
+          const cls = cx('block w-full rounded px-1 text-left text-body leading-7', i === 0 && 'font-bold', i === hi && 'bg-due-bg ring-2 ring-due-border')
+          return onPick && pickable?.includes(i) ? (
+            <button key={i} type="button" aria-pressed={i === hi} onClick={() => onPick(i)} className={cx(cls, 'underline decoration-due-border decoration-dotted underline-offset-4')} style={{ fontFamily: 'inherit' }}>
+              {l}
+            </button>
+          ) : (
+            <p key={i} className={cls}>
+              {l}
+            </p>
+          )
+        })}
       </div>
       {label && <figcaption className="mt-3 text-caption text-ink-700">{label}</figcaption>}
     </figure>
@@ -30,7 +37,7 @@ export function Paper({ lines, label, className }: { lines: string[]; label?: st
  * Mock camera feed: a static ward drawing with a box per bed showing the bed ID only.
  * Faces are blurred with a CSS backdrop blur over each head (rule 4: camera view shows ID only).
  */
-export function CameraView({ camera, from, to, focus, snapshot, tone = 'dark' }: { camera: string; from: number; to: number; focus?: number; snapshot?: boolean; tone?: 'dark' | 'alarm' }) {
+export function CameraView({ camera, from, to, focus, snapshot, tone = 'dark', mine }: { camera: string; from: number; to: number; focus?: number; snapshot?: boolean; tone?: 'dark' | 'alarm'; mine?: number[] }) {
   const t = useT()
   const { now } = useApp()
   const beds = Array.from({ length: to - from + 1 }, (_, i) => from + i)
@@ -58,11 +65,11 @@ export function CameraView({ camera, from, to, focus, snapshot, tone = 'dark' }:
           {/* face blur region over each head */}
           <span className="face-blur absolute rounded-full" style={{ left: `${i * w + w / 2 - 5}%`, top: '48%', width: '10%', height: '16%' }} aria-hidden />
           <span
-            className={cx('absolute rounded-control border-2', focus === b ? 'border-warning-border' : 'border-white/70')}
+            className={cx('absolute rounded-control border-2', focus === b ? 'border-warning-border' : mine?.includes(b) ? 'border-primary-100' : 'border-white/70')}
             style={{ left: `${i * w + 1.5}%`, top: '45%', width: `${w - 3}%`, height: '43%' }}
             aria-hidden
           >
-            <span className={cx('absolute -top-3 left-1 rounded px-1.5 text-caption font-bold tabular', focus === b ? 'bg-warning-border text-ink-900' : 'bg-white text-ink-900')}>
+            <span className={cx('absolute -top-3 left-1 rounded px-1.5 text-caption font-bold tabular', focus === b ? 'bg-warning-border text-ink-900' : mine?.includes(b) ? 'bg-primary-600 text-white' : 'bg-white text-ink-900')}>
               {t('Bed {n}', { n: b })}
             </span>
           </span>
@@ -87,15 +94,15 @@ export function VitalsChart({ vitals, keys, height = 180 }: { vitals: Vital[]; k
   const pad = (hi - lo) * 0.15 || 1
   const colors = ['var(--color-primary-600)', 'var(--color-primary-700)']
   return (
-    <div style={{ height }} role="img" aria-label={`${defs.map((d) => t(d.label)).join(', ')}: ${data.map((d) => keys.map((k) => d[k]).join('/')).join(', ')}`}>
+    <div className="draw" style={{ height }} role="img" aria-label={`${defs.map((d) => t(d.label)).join(', ')}: ${data.map((d) => keys.map((k) => d[k]).join('/')).join(', ')}`}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 20, right: 24, bottom: 0, left: -12 }}>
+        <LineChart data={data} margin={{ top: 20, right: 40, bottom: 0, left: 0 }}>
           <CartesianGrid stroke="var(--color-border-subtle)" vertical={false} />
           {defs.map((d) => (
             <ReferenceArea key={d.key} y1={d.lo} y2={d.hi} fill="var(--color-primary-50)" fillOpacity={1} stroke="none" ifOverflow="extendDomain" />
           ))}
           <XAxis dataKey="x" tick={{ fontSize: 14, fill: 'var(--color-ink-700)' }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
-          <YAxis domain={[Math.floor(lo - pad), Math.ceil(hi + pad)]} tick={{ fontSize: 14, fill: 'var(--color-ink-700)' }} tickLine={false} axisLine={false} width={48} />
+          <YAxis domain={[Math.floor(lo - pad), Math.ceil(hi + pad)]} allowDecimals={false}tick={{ fontSize: 14, fill: 'var(--color-ink-700)' }} tickLine={false} axisLine={false} width={48} />
           <Tooltip formatter={(v, n) => [`${v} ${defs[0].unit}`, t(vitalDef(n as VitalKey).label)]} />
           {defs.map((d, i) => (
             <Line

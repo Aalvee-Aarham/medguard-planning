@@ -4,9 +4,9 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation, type Location } fr
 import { Shell } from './Shell'
 import { Gate, RequireAuth, SystemGate } from './Gates'
 import { DevPanel } from '../dev/DevPanel'
-import { ChooseWard, Connect, ForgotPin, Language, Login, Otp, SetPin, Splash, UnlockPage } from '../screens/auth/Auth'
+import { AuthLayout, ChooseWard, Connect, ForgotPin, Language, Login, Otp, SetPin, Splash, UnlockPage } from '../screens/auth/Auth'
 import { Home } from '../screens/home/Home'
-import { PatientsIndex, PatientsShell } from '../screens/patients/List'
+import { PatientsShell } from '../screens/patients/List'
 import { BedCamera, DocumentViewer, HealthRecord, Meds, Notes, PatientLayout, Reports, Similar, Summary, Timeline, Vitals, WardCameras } from '../screens/patients/Profile'
 import { AddReport, AdmitBed, AdmitConsent, AdmitDocuments, AdmitDone, AdmitIdentify, AdmitMedicines, AdmitReview, EmergencyAccess } from '../screens/admit/Admit'
 import { ApprovalQueue, ApproveMeds, GiveDose, MedicineOrder, OverdueDose } from '../screens/meds/Meds'
@@ -17,7 +17,7 @@ import { BedTransfer, DischargeConfirm, DischargeMeds, DischargeSummary } from '
 import { Handover, MyShifts, StartShift, SwapRequest } from '../screens/shifts/Shifts'
 import { BedBoard, Queue, ShiftPlan, WardOverview } from '../screens/manager/Manager'
 import { ResolveConflict, SyncStatus } from '../screens/sync/Sync'
-import { About, ContactSupport, Help, MyProfile, NotifSettings, PhotoSettings, Security, SettingsHome, SettingsLanguage, TextSize } from '../screens/me/Me'
+import { About, ContactSupport, Help, MyProfile, NotifSettings, PhotoSettings, Security, SettingsIndex, SettingsLanguage, SettingsShell, TextSize } from '../screens/me/Me'
 
 function AppRoutes() {
   const loc = useLocation()
@@ -25,16 +25,18 @@ function AppRoutes() {
   return (
     <>
       <Routes location={bg ?? loc}>
-        {/* A. Sign-in and session */}
-        <Route path="/" element={<Splash />} />
-        <Route path="/language" element={<Language />} />
-        <Route path="/connect" element={<Connect />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/login/otp" element={<Otp />} />
-        <Route path="/login/pin" element={<SetPin />} />
-        <Route path="/unlock" element={<UnlockPage />} />
-        <Route path="/ward" element={<ChooseWard />} />
-        <Route path="/forgot-pin" element={<ForgotPin />} />
+        {/* A. Sign-in and session: one layout, so the blue panel stays mounted and can narrow */}
+        <Route element={<AuthLayout />}>
+          <Route path="/" element={<Splash />} />
+          <Route path="/language" element={<Language />} />
+          <Route path="/connect" element={<Connect />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/login/otp" element={<Otp />} />
+          <Route path="/login/pin" element={<SetPin />} />
+          <Route path="/unlock" element={<UnlockPage />} />
+          <Route path="/ward" element={<ChooseWard />} />
+          <Route path="/forgot-pin" element={<ForgotPin />} />
+        </Route>
 
         <Route element={<RequireAuth><Shell /></RequireAuth>}>
           {/* B. Home by role */}
@@ -45,7 +47,6 @@ function AppRoutes() {
 
           {/* C. Patients (list left, profile right on PC) */}
           <Route path="/patients" element={<PatientsShell />}>
-            <Route index element={<PatientsIndex />} />
             <Route path=":id" element={<PatientLayout />}>
               <Route index element={<Summary />} />
               <Route path="meds" element={<Meds />} />
@@ -108,15 +109,17 @@ function AppRoutes() {
 
           {/* M. Me + reused settings */}
           <Route path="/me" element={<MyProfile />} />
-          <Route path="/settings" element={<SettingsHome />} />
-          <Route path="/settings/photo" element={<PhotoSettings />} />
-          <Route path="/settings/security" element={<Security />} />
-          <Route path="/settings/language" element={<SettingsLanguage />} />
-          <Route path="/settings/text-size" element={<TextSize />} />
-          <Route path="/settings/notifications" element={<NotifSettings />} />
-          <Route path="/help" element={<Help />} />
-          <Route path="/help/contact" element={<ContactSupport />} />
-          <Route path="/about" element={<About />} />
+          <Route element={<SettingsShell />}>
+            <Route path="/settings" element={<SettingsIndex />} />
+            <Route path="/settings/photo" element={<PhotoSettings />} />
+            <Route path="/settings/security" element={<Security />} />
+            <Route path="/settings/language" element={<SettingsLanguage />} />
+            <Route path="/settings/text-size" element={<TextSize />} />
+            <Route path="/settings/notifications" element={<NotifSettings />} />
+            <Route path="/help" element={<Help />} />
+            <Route path="/help/contact" element={<ContactSupport />} />
+            <Route path="/about" element={<About />} />
+          </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

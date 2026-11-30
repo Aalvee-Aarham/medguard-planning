@@ -4,6 +4,8 @@ import type { AiFieldT, Allergy, Audit, Conflict, Freq, Lang, PendingAction } fr
 export const VERSION = 1
 
 export interface DraftLine {
+  /** line of the photographed original this medicine was read from */
+  line?: number
   id: string
   drug: string
   brand?: string
@@ -13,6 +15,8 @@ export interface DraftLine {
   freq: Freq
   confidence: Partial<Record<'drug' | 'dose' | 'freq', number>>
   confirmed?: boolean
+  confirmedBy?: string
+  confirmedAt?: string
   decision?: 'approved' | 'rejected'
   reason?: string
 }
@@ -56,7 +60,7 @@ export interface AppState extends ReturnType<typeof makeSeed> {
   savedAt: string
   device: { connected: boolean; code?: string; kind: 'personal' | 'shared' }
   settings: { lang: Lang; langChosen: boolean; textSize: number; biometric: boolean; autoLockMin?: number; sound: boolean; notif: Record<string, boolean> }
-  session: { userId?: string; locked: boolean; wardId: string; pins: Record<string, string>; recent: string[]; pendingPhone?: string; shiftStarted: Record<string, boolean>; photos: Record<string, string>; similarOk?: boolean }
+  session: { userId?: string; locked: boolean; wardId: string; pins: Record<string, string>; /** wrong PINs in a row, per person; at PIN_TRIES their PIN is cleared */ pinMisses?: Record<string, number>; recent: string[]; pendingPhone?: string; shiftStarted: Record<string, string>; photos: Record<string, string>; similarOk?: boolean; commands?: { at: string; by: string; text: string }[] }
   pending: PendingAction[]
   conflicts: Conflict[]
   audit: Audit[]
