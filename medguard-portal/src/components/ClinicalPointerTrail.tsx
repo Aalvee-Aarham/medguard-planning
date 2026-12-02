@@ -1,19 +1,5 @@
 import { useEffect, useRef } from 'react';
 
-interface MedicalParticle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  born: number;
-  life: number;
-  size: number;
-  rotation: number;
-  vRot: number;
-  kind: 'cross' | 'dot';
-  rgb: string;
-}
-
 interface PulseRipple {
   x: number;
   y: number;
@@ -24,8 +10,6 @@ interface PulseRipple {
 }
 
 const MIN_STEP_PX = 4;
-const PARTICLE_SPAWN_DIST_PX = 46;
-const MAX_PARTICLES = 36;
 
 const BLUE_RGB = '29, 95, 191';
 const EMERALD_RGB = '6, 118, 71';
@@ -38,12 +22,11 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
 
 /**
  * Global subtle medical-themed mouse-move overlay for MedGuard AI:
- *  - Tracks a spring-eased clinical diagnostic reticle + soft spotlight aura
- *  - Emits restrained floating medical crosses (+) and vitals dots on movement
+ *  - Tracks a spring-eased clinical diagnostic caliper reticle + soft spotlight aura
  *  - Emits sonar vitals pulse ripples on click
  *
  * Automatically skips touch input and respects `prefers-reduced-motion: reduce`,
- * with zero idle CPU usage once particles and ripples fade out.
+ * with zero idle CPU usage once ripples and easing settle.
  */
 export function ClinicalPointerTrail() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -71,7 +54,6 @@ export function ClinicalPointerTrail() {
     };
     resize();
 
-    const particles: MedicalParticle[] = [];
     const ripples: PulseRipple[] = [];
 
     let hasPointer = false;
@@ -83,33 +65,10 @@ export function ClinicalPointerTrail() {
     let ry = ty;
     let lastSampleX = tx;
     let lastSampleY = ty;
-    let sinceParticleDist = 0;
     let reticleScale = 1;
     let reticleOpacity = 0;
     let speedSmooth = 0;
     let raf = 0;
-
-    const spawnCrossParticle = (x: number, y: number, kind: 'cross' | 'dot', burst = false) => {
-      if (particles.length >= MAX_PARTICLES) {
-        particles.shift();
-      }
-      const angle = burst ? Math.random() * Math.PI * 2 : -Math.PI * 0.5 + (Math.random() - 0.5) * 1.1;
-      const speed = burst ? 26 + Math.random() * 28 : 14 + Math.random() * 18;
-      const palette = [BLUE_RGB, EMERALD_RGB, TEAL_RGB];
-      particles.push({
-        x,
-        y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - (burst ? 4 : 8),
-        born: performance.now(),
-        life: burst ? 620 : 720,
-        size: kind === 'cross' ? 3.5 + Math.random() * 2.2 : 1.8 + Math.random() * 1.2,
-        rotation: (Math.random() - 0.5) * 0.4,
-        vRot: (Math.random() - 0.5) * 1.4,
-        kind,
-        rgb: palette[Math.floor(Math.random() * palette.length)],
-      });
-    };
 
     const scheduleFrame = () => {
       if (!raf && !reducedMotion) {
@@ -138,20 +97,7 @@ export function ClinicalPointerTrail() {
 
       const step = Math.hypot(nx - lastSampleX, ny - lastSampleY);
       if (step >= MIN_STEP_PX) {
-        sinceParticleDist += step;
         speedSmooth = Math.min(1, speedSmooth * 0.65 + Math.min(1, step / 28) * 0.35);
-
-        if (sinceParticleDist >= PARTICLE_SPAWN_DIST_PX) {
-          sinceParticleDist = 0;
-          const kind = Math.random() < 0.62 ? 'cross' : 'dot';
-          spawnCrossParticle(
-            nx + (Math.random() - 0.5) * 10,
-            ny + (Math.random() - 0.5) * 10,
-            kind,
-            false,
-          );
-        }
-
         lastSampleX = nx;
         lastSampleY = ny;
       }
@@ -162,22 +108,16 @@ export function ClinicalPointerTrail() {
     const onPointerDown = (e: PointerEvent) => {
       if (reducedMotion || e.pointerType === 'touch') return;
       const now = performance.now();
-      const x = e.clientX;
-      const y = e.clientY;
       const interactive = isInteractiveTarget(e.target);
 
       ripples.push({
-        x,
-        y,
+        x: e.clientX,
+        y: e.clientY,
         born: now,
         life: 560,
         maxRadius: interactive ? 44 : 36,
         rgb: interactive ? EMERALD_RGB : BLUE_RGB,
       });
-
-      for (let i = 0; i < 4; i++) {
-        spawnCrossParticle(x, y, i % 2 === 0 ? 'cross' : 'dot', true);
-      }
 
       scheduleFrame();
     };
@@ -293,42 +233,6 @@ export function ClinicalPointerTrail() {
         ctx.stroke();
       }
 
-      // 3. Floating medical crosses (+) and SpO2 telemetry dots
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const pt = particles[i];
-        const t = (now - pt.born) / pt.life;
-        if (t >= 1) {
-          particles.splice(i, 1);
-          continue;
-        }
-        const elapsed = (now - pt.born) / 1000;
-        const px = pt.x + pt.vx * elapsed;
-        const py = pt.y + pt.vy * elapsed;
-        const alpha = Math.sin(Math.min(1, t * 4) * (Math.PI / 2)) * (1 - t) * 0.62;
-        const rot = pt.rotation + pt.vRot * elapsed;
-
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(rot);
-        if (pt.kind === 'cross') {
-          ctx.beginPath();
-          ctx.moveTo(-pt.size, 0);
-          ctx.lineTo(pt.size, 0);
-          ctx.moveTo(0, -pt.size);
-          ctx.lineTo(0, pt.size);
-          ctx.strokeStyle = `rgba(${pt.rgb}, ${alpha})`;
-          ctx.lineWidth = 1.5;
-          ctx.lineCap = 'round';
-          ctx.stroke();
-        } else {
-          ctx.beginPath();
-          ctx.arc(0, 0, pt.size, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${pt.rgb}, ${alpha})`;
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-
       ctx.restore();
 
       const unsettled =
@@ -339,7 +243,7 @@ export function ClinicalPointerTrail() {
           Math.abs(targetScale - reticleScale) > 0.01 ||
           speedSmooth > 0.01);
 
-      if (ripples.length > 0 || particles.length > 0 || unsettled) {
+      if (ripples.length > 0 || unsettled) {
         scheduleFrame();
       }
     };
@@ -351,7 +255,6 @@ export function ClinicalPointerTrail() {
           window.cancelAnimationFrame(raf);
           raf = 0;
         }
-        particles.length = 0;
         ripples.length = 0;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
