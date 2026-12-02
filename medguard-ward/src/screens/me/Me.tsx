@@ -2,6 +2,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, NavLink, Outlet } from 'react-router-dom'
 import { Bell, Building2, CalendarDays, Camera, CloudCog, FileText, HelpCircle, Image as ImageIcon, Info, Languages, LifeBuoy, Lock, LogOut, Monitor, Paperclip, Search, Shield, Smartphone, Type, CloudOff } from 'lucide-react'
+import { signOutCentral } from '@medguard/shared'
 import { useT } from '../../i18n'
 import { useApp } from '../../state/store'
 import { PinBoxes } from '../auth/Auth'
@@ -37,6 +38,7 @@ function LogoutDialog({ open, onClose }: { open: boolean; onClose: () => void })
       confirmLabel={t('Log out')}
       destructive={n > 0}
       onConfirm={() => {
+        signOutCentral()
         write('Logged out', () => {})
         mutate((d) => Object.assign(d.session, { userId: undefined, locked: false }))
         nav('/login', { replace: true })
@@ -123,6 +125,11 @@ export function MyProfile() {
               <ListRow icon={CloudCog} to="/sync" title={t('Sync status')} sub={s.pending.length ? t('{n} actions waiting', { n: s.pending.length }) : t('All synced')} />
               <ListRow icon={Shield} to="/settings" title={t('Settings')} />
             </List>
+            <div className="mt-4">
+              <Button full variant="secondary" onClick={() => { window.location.href = '/' }}>
+                {t('All MedGuard apps')}
+              </Button>
+            </div>
           </div>
         </Screen>
       </Reveal>
@@ -523,7 +530,7 @@ export function About() {
     <Screen rise>
       <PageHeader title={t('About and legal')} />
       <Card className="flex items-center gap-3">
-        <img src="/icon.svg" alt="" className="size-12" />
+        <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="size-12" />
         <div>
           <p className="text-h3 font-semibold">MedGuard Ward</p>
           <p className="text-small text-ink-700 tabular">{t('Version {v}', { v: '0.1.0 (mock data)' })}</p>

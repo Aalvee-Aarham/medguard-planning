@@ -177,6 +177,18 @@ function MoreMenu() {
                 </NavLink>
               </li>
             ))}
+            <li className="border-t border-border-subtle pt-1 mt-1">
+              <a href="/" className="more-item group flex min-h-14 items-center gap-3 rounded-2xl p-2">
+                <span className="skeuo-icon grid size-11 shrink-0 place-items-center rounded-xl">
+                  <Home className="size-5" strokeWidth={1.75} aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-ink-900">{t('All MedGuard apps')}</span>
+                  <span className="block truncate text-caption text-ink-700">{t('Return to platform doorway')}</span>
+                </span>
+                <ChevronRight className="size-4 text-ink-500 transition-transform group-hover:translate-x-0.5" aria-hidden />
+              </a>
+            </li>
           </ul>
         </div>
       )}

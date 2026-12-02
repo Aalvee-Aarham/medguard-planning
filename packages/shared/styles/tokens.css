@@ -1,0 +1,73 @@
+/* MedGuard AI — Single Source of Truth Design Tokens (shared across Portal + all 4 apps) */
+@theme {
+  --color-*: initial;
+  --color-primary-700: #174c99;
+  --color-primary-600: #1d5fbf;
+  --color-primary-100: #d6e6fb;
+  --color-primary-50: #eaf2fd;
+  --color-page: #f5f8fc;
+  --color-surface: #ffffff;
+  --color-ink-900: #0f1b2d;
+  --color-ink-700: #475467;
+  --color-ink-500: #5b6b80;
+  --color-border-input: #7b8ba1;
+  --color-border-subtle: #e3e9f1;
+  --color-danger-text: #b42318;
+  --color-danger-bg: #fef3f2;
+  --color-danger-border: #fda29b;
+  --color-warning-text: #b54708;
+  --color-warning-bg: #fffaeb;
+  --color-warning-border: #fec84b;
+  --color-check-text: #93370d;
+  --color-check-bg: #fef0c7;
+  --color-success-text: #067647;
+  --color-success-bg: #ecfdf3;
+  --color-success-border: #75e0a7;
+  --color-neutral-text: #344054;
+  --color-neutral-bg: #f2f4f7;
+  --color-overdue-text: #c4320a;
+  --color-overdue-bg: #fef6ee;
+  --color-overdue-border: #f9dbaf;
+  --color-due-text: #a15c07;
+  --color-due-bg: #fefbe8;
+  --color-due-border: #fde272;
+  --color-approval-text: #0e7090;
+  --color-approval-bg: #ecfdff;
+  --color-approval-border: #a5f0fc;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+
+  --font-sans: 'Noto Sans', 'Noto Sans Bengali', system-ui, sans-serif;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-sheet: 16px;
+  --radius-dialog: 16px;
+
+  --shadow-bar: 0 1px 3px rgba(15, 27, 45, 0.08);
+  --shadow-float: 0 8px 24px rgba(15, 27, 45, 0.12);
+
+  --spacing: 4px;
+
+  --text-caption: calc(12px * var(--ts, 1));
+  --text-caption--line-height: calc(16px * var(--ts, 1));
+  --text-small: calc(14px * var(--ts, 1));
+  --text-small--line-height: calc(20px * var(--ts, 1));
+  --text-body: calc(16px * var(--ts, 1));
+  --text-body--line-height: calc(24px * var(--ts, 1));
+  --text-h3: calc(18px * var(--ts, 1));
+  --text-h3--line-height: calc(26px * var(--ts, 1));
+  --text-h2: calc(20px * var(--ts, 1));
+  --text-h2--line-height: calc(28px * var(--ts, 1));
+  --text-h1: calc(24px * var(--ts, 1));
+  --text-h1--line-height: calc(32px * var(--ts, 1));
+  --text-display: calc(28px * var(--ts, 1));
+  --text-display--line-height: calc(36px * var(--ts, 1));
+
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+:root {
+  --ts: 1;
+  color-scheme: light;
+}

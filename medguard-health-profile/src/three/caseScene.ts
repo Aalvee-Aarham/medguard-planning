@@ -326,7 +326,7 @@ export function initCaseScene(
   let disposed = false
   new GLTFLoader()
     .setMeshoptDecoder(MeshoptDecoder)
-    .loadAsync('/models/anatomy/bones.glb', (e) => e.total && opts.onProgress?.(Math.round((e.loaded / e.total) * 100)))
+    .loadAsync(`${import.meta.env.BASE_URL}models/anatomy/bones.glb`, (e) => e.total && opts.onProgress?.(Math.round((e.loaded / e.total) * 100)))
     .then((gltf) => {
       if (disposed) return
       const root: Object3D = gltf.scene

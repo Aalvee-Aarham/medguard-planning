@@ -144,14 +144,14 @@ export const INITIAL_BEDS: Bed[] = [
 ];
 
 export const INITIAL_STAFF: Staff[] = [
-  { id: 'ST-1', hospitalId: 'H-1', name: 'Rina Akter', phone: '01712000101', role: 'nurse', isSenior: false, wards: ['W-1'], status: 'active' },
-  { id: 'ST-2', hospitalId: 'H-1', name: 'Mitu Das', phone: '01712000102', role: 'nurse', isSenior: false, wards: ['W-1'], status: 'active' },
-  { id: 'ST-3', hospitalId: 'H-1', name: 'Shahana Parvin', phone: '01712000103', role: 'nurse', isSenior: true, wards: ['W-1', 'W-2'], status: 'active' },
-  { id: 'ST-4', hospitalId: 'H-1', name: 'Dr. Karim Hossain', phone: '01712000104', email: 'karim@shantihospital.org', role: 'doctor', doctorTier: 'consultant', wards: ['W-1'], status: 'active' },
-  { id: 'ST-5', hospitalId: 'H-1', name: 'Dr. Nusrat Jahan', phone: '01712000105', email: 'nusrat@shantihospital.org', role: 'doctor', doctorTier: 'mo', wards: ['W-2'], status: 'active' },
-  { id: 'ST-6', hospitalId: 'H-1', name: 'Dr. Tanvir Ahmed', phone: '01712000106', role: 'doctor', doctorTier: 'intern', wards: ['W-2'], status: 'active' },
-  { id: 'ST-7', hospitalId: 'H-1', name: 'Habib Rahman', phone: '01711000001', role: 'ward_manager', wards: ['W-1', 'W-2'], status: 'active' },
-  { id: 'ST-8', hospitalId: 'H-1', name: 'Salma Khatun', phone: '01711000002', role: 'admission_desk', wards: ['W-2'], status: 'active' },
+  { id: 'ST-1', hospitalId: 'H-1', name: 'Rina Akter', phone: '01711000001', role: 'nurse', isSenior: false, wards: ['W-1'], status: 'active' },
+  { id: 'ST-2', hospitalId: 'H-1', name: 'Mitu Das', phone: '01711000003', role: 'nurse', isSenior: false, wards: ['W-1'], status: 'active' },
+  { id: 'ST-3', hospitalId: 'H-1', name: 'Shahana Parvin', phone: '01711000005', role: 'nurse', isSenior: true, wards: ['W-1', 'W-2'], status: 'active' },
+  { id: 'ST-4', hospitalId: 'H-1', name: 'Dr. Karim Hossain', phone: '01711000006', email: 'karim@shantihospital.org', role: 'doctor', doctorTier: 'consultant', wards: ['W-1'], status: 'active' },
+  { id: 'ST-5', hospitalId: 'H-1', name: 'Dr. Nusrat Jahan', phone: '01711000007', email: 'nusrat@shantihospital.org', role: 'doctor', doctorTier: 'mo', wards: ['W-2'], status: 'active' },
+  { id: 'ST-6', hospitalId: 'H-1', name: 'Dr. Tanvir Ahmed', phone: '01711000008', role: 'doctor', doctorTier: 'intern', wards: ['W-2'], status: 'active' },
+  { id: 'ST-7', hospitalId: 'H-1', name: 'Habib Rahman', phone: '01711000009', role: 'ward_manager', wards: ['W-1', 'W-2'], status: 'active' },
+  { id: 'ST-8', hospitalId: 'H-1', name: 'Salma Khatun', phone: '01711000012', role: 'admission_desk', wards: ['W-2'], status: 'active' },
 ];
 
 export const INITIAL_SHIFT_RULES: ShiftRule[] = [

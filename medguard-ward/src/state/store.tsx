@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { canAccessApp, consumeDemoLaunch, getAppLaunchParams, getCentralSession, readPlatformDB, readPlatformPrefs, subscribePlatformDB, subscribePlatformPrefs, writePlatformPrefs } from '@medguard/shared'
+import { applyPlatformToWardState, syncFallsToPlatform } from '../lib/platformBridge'
 import { uid } from '../mock/seed'
 import type { Staff } from '../mock/types'
 import { initial, VERSION, type AppState } from './init'
@@ -8,27 +10,66 @@ import { escalateFalls, replayQueue } from './actions'
 
 const KEY = 'medguard-ward-v1'
 
+function snapTextSize(n: number): AppState['settings']['textSize'] {
+  if (n >= 1.75) return 2
+  if (n >= 1.38) return 1.5
+  if (n >= 1.12) return 1.25
+  return 1
+}
+
 function load(): AppState {
+  let saved = initial()
   try {
     const raw = localStorage.getItem(KEY)
     if (raw) {
-      let saved = { ...initial(), ...JSON.parse(raw) } as AppState
-      if (saved.v !== VERSION) return initial()
-      const age = Date.now() - new Date(saved.savedAt).getTime()
-      // shortcut: mock data older than 6 h is re-seeded (doses are relative to seed time); device, settings and sign-in are kept
-      if (age > 6 * 3600000) {
-        const fresh = initial()
-        saved = { ...fresh, device: saved.device, settings: saved.settings, session: { ...fresh.session, userId: saved.session.userId, wardId: saved.session.wardId, pins: { ...fresh.session.pins, ...saved.session.pins } } }
+      const parsed = { ...initial(), ...JSON.parse(raw) } as AppState
+      if (parsed.v === VERSION) {
+        const age = Date.now() - new Date(parsed.savedAt).getTime()
+        // shortcut: mock data older than 6 h is re-seeded (doses are relative to seed time); device, settings and sign-in are kept
+        if (age > 6 * 3600000) {
+          const fresh = initial()
+          saved = { ...fresh, device: parsed.device, settings: parsed.settings, session: { ...fresh.session, userId: parsed.session.userId, wardId: parsed.session.wardId, pins: { ...fresh.session.pins, ...parsed.session.pins } } }
+        } else {
+          saved = parsed
+        }
+        // a closed tab never ran the auto-lock timer: reopened later than that, it opens locked
+        if (saved.session.userId && age > (saved.settings.autoLockMin ?? (saved.device.kind === 'shared' ? 2 : 5)) * 60000) saved.session.locked = true
       }
-      // a closed tab never ran the auto-lock timer: reopened later than that, it opens locked
-      // shortcut: savedAt moves on data changes, not taps, so reading 2+ min then refreshing also locks; store last activity if that annoys
-      if (saved.session.userId && age > (saved.settings.autoLockMin ?? (saved.device.kind === 'shared' ? 2 : 5)) * 60000) saved.session.locked = true
-      return saved
     }
   } catch {
     /* corrupt storage: start fresh */
   }
-  return initial()
+  const prefs = readPlatformPrefs()
+  saved.settings.lang = prefs.lang
+  saved.settings.textSize = snapTextSize(prefs.textSize)
+  const central = getCentralSession()
+  const demo = consumeDemoLaunch('ward') ?? (central && canAccessApp(central.user.role, 'ward') ? getAppLaunchParams(central.user, 'ward') : null)
+  if (demo) {
+    saved.device.connected = true
+    saved.device.code = saved.device.code || 'SHANTI-01'
+    saved.settings.langChosen = true
+    saved.session.userId = demo.userId
+    saved.session.locked = false
+    saved.session.pins[demo.userId] = saved.session.pins[demo.userId] ?? '123456'
+    if (central && central.user.id === demo.userId && !saved.staff.some((x) => x.id === demo.userId)) {
+      const cu = central.user
+      const wardRole: 'nurse' | 'doctor' | 'manager' | 'desk' =
+        cu.role === 'doctor' ? 'doctor' : cu.role === 'nurse' ? 'nurse' : cu.role === 'desk' ? 'desk' : 'manager'
+      saved.staff.push({
+        id: cu.id,
+        name: cu.name,
+        short: cu.short,
+        role: wardRole,
+        isSenior: cu.isSenior ?? (cu.role === 'medguard_team' || cu.role === 'hospital_admin'),
+        tier: wardRole === 'doctor' ? (cu.tier ?? 'consultant') : undefined,
+        wards: cu.wards?.length ? cu.wards : ['nb'],
+        beds: wardRole === 'nurse' ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : undefined,
+        phone: cu.phone ?? '',
+      })
+    }
+  }
+  applyPlatformToWardState(saved, readPlatformDB())
+  return saved
 }
 
 interface Ctx {
@@ -112,13 +153,42 @@ export function AppProvider({ children }: { children: ReactNode }) {
     wasConnected.current = connected
   }, [connected, mutate])
 
+  const me = s.staff.find((x) => x.id === s.session.userId)
+
   useEffect(() => {
     document.documentElement.lang = s.settings.lang
     document.documentElement.style.setProperty('--ts', String(s.settings.textSize))
     setFormatLang(s.settings.lang)
-  }, [s.settings.lang, s.settings.textSize])
+    writePlatformPrefs({ lang: s.settings.lang, textSize: s.settings.textSize, lastApp: 'ward', lastPersonaName: me?.short })
+  }, [s.settings.lang, s.settings.textSize, me?.short])
 
-  const me = s.staff.find((x) => x.id === s.session.userId)
+  useEffect(() => {
+    const unsubDb = subscribePlatformDB((db) => {
+      setS((prev) => {
+        const draft = structuredClone(prev)
+        return applyPlatformToWardState(draft, db) ? draft : prev
+      })
+    })
+    const unsubPrefs = subscribePlatformPrefs((prefs) => {
+      setS((prev) => {
+        const nextTs = snapTextSize(prefs.textSize)
+        if (prev.settings.lang === prefs.lang && prev.settings.textSize === nextTs) return prev
+        return { ...prev, settings: { ...prev.settings, lang: prefs.lang, textSize: nextTs } }
+      })
+    })
+    return () => {
+      unsubDb()
+      unsubPrefs()
+    }
+  }, [])
+
+  const fallSyncSig = s.alerts
+    .filter((a) => a.kind === 'fall')
+    .map((a) => `${a.id}:${a.escalatedAt ?? ''}:${a.goingBy ?? ''}:${a.closedAt ?? ''}:${a.outcome ?? ''}`)
+    .join('|')
+  useEffect(() => {
+    if (fallSyncSig) syncFallsToPlatform(sRef.current)
+  }, [fallSyncSig])
 
   const write = useCallback(
     (label: string, fn: (d: AppState) => void, opts?: { target?: string; kind?: 'dose' }) => {

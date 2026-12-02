@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, LogOut, Sparkles, Video, Moon, Pill, Sun, Sunrise } from 'lucide-react'
 import { useT, translate } from '../../i18n'
 import { useApp } from '../../state/store'
+import { publishDischargeToPlatform } from '../../lib/platformBridge'
 import { BedFloor, ROUTE_LOOK } from '../../components/record'
 import { PatientFacts } from '../../components/patient'
 import type { AppState, DischargeDraft } from '../../state/init'
@@ -290,6 +291,16 @@ export function DischargeConfirm() {
             closeApprovalAlertIfDone(st, Date.now()) // their awaiting lines were just stopped
             st.alerts.unshift({ id: uid('a'), tier: 'normal', kind: 'bed', title: 'Bed {bed} is being cleaned', body: next ? 'Next in queue: {name}.' : 'No one waiting in the queue.', vars: { bed: bed.number, name: next?.name ?? '' }, bedId: bed.id, at, to: ['manager'] })
           }, { target: p.id })
+          publishDischargeToPlatform({
+            patient: p,
+            bedNumber: bed.number,
+            wardId: bed.wardId,
+            summary: d.summary,
+            orders: take.map((order) => ({ order, days: d.meds[order.id]?.days ?? 14 })),
+            sendToProfile: d.sendToProfile,
+            signedBy: nameOf(s, d.signedBy!),
+            reason,
+          })
           toast(t('{name} discharged. Bed {n} is being cleaned.', { name: p.name, n: bed.number }))
           nav('/patients', { replace: true })
         }}

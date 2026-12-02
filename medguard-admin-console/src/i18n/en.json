@@ -542,5 +542,6 @@
 
   "m12.title": "Team audit log",
   "m12.subtitle": "Every onboarding, bed-zone mapping, billing, BMDC, and support action by MedGuard staff.",
-  "m12.empty": "No MedGuard team audit entries yet."
+  "m12.empty": "No MedGuard team audit entries yet.",
+  "nav.portal": "All MedGuard apps"
 }

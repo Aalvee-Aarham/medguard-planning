@@ -55,7 +55,8 @@ function RootRedirect() {
   return <Navigate to={user.area === 'hospital' ? '/hospital' : '/medguard'} replace />;
 }
 
-export const router = createBrowserRouter([
+export const router = createBrowserRouter(
+  [
   {
     element: <RootFrame />,
     children: [
@@ -114,4 +115,4 @@ export const router = createBrowserRouter([
       { path: '*', element: <RootRedirect /> },
     ],
   },
-]);
+], { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' });

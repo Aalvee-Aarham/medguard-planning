@@ -5,13 +5,15 @@ import { useNavigate } from 'react-router-dom'
 import { Camera, CheckCircle2, ChevronLeft, ChevronRight, EyeOff, FilePlus2, Fingerprint, HeartPulse, ImagePlus, Loader2, PenLine, Printer, QrCode, Server, ShieldAlert, Sparkles, Trash2, UserPlus, Video, Volume2, BedDouble } from 'lucide-react'
 import { translate, useT } from '../../i18n'
 import { useApp } from '../../state/store'
+import { readPlatformDB } from '@medguard/shared'
+import { publishAdmissionToPlatform, publishEmergencyAccessToPlatform, publishQrAccessToPlatform } from '../../lib/platformBridge'
 import type { AdmitDraft, AppState } from '../../state/init'
 import { cameraFor, bedById, nameOf, patientById } from '../../state/select'
 import { addOrder, approveOrder, notifyApprovers, rejectOrder } from '../../state/actions'
 import { FREQ_LABEL, FREQ_TIMES } from '../../lib/clinical'
 import { fmtDateTime, fmtHHMM, fmtTime } from '../../lib/format'
 import { aiDraft, EMERGENCY_PATIENT, QR_PATIENT, uid } from '../../mock/seed'
-import type { Allergy, Doc } from '../../mock/types'
+import type { Allergy, Doc, Patient } from '../../mock/types'
 import { Button, Card, Checkbox, Input, Note, PageHeader, Radio, Screen, Select, Textarea, cx, SideFacts } from '../../components/ui'
 import { AiField, StatusChip } from '../../components/status'
 import { AllergyStrip, PatientHeader, PatientPhoto } from '../../components/patient'
@@ -153,7 +155,7 @@ export function AdmitBed() {
 export function AdmitIdentify() {
   const t = useT()
   const nav = useNavigate()
-  const { s, can } = useApp()
+  const { s, me, can } = useApp()
   const [d, set] = useDraft()
   const ok = useGuard('bed')
   const q = s.queue.find((x) => x.id === d.queueId)
@@ -216,7 +218,20 @@ export function AdmitIdentify() {
             </Card>
           </div>
           {mode === 'scan' ? (
-            <QrViewfinder label={t('Point at the QR in the patient’s Health Profile app')} onScan={() => set((x) => Object.assign(x, { mode: 'qr', patient: { ...QR_PATIENT, name: q?.name ?? QR_PATIENT.name, age: q?.age ?? QR_PATIENT.age, sex: q?.sex ?? QR_PATIENT.sex } }))} />
+            <QrViewfinder
+              label={t('Point at the QR in the patient’s Health Profile app')}
+              onScan={() => {
+                const liveQr = readPlatformDB().qrTokens.find((tk) => new Date(tk.expiresAt).getTime() > Date.now())
+                if (liveQr && !q) {
+                  set((x) => Object.assign(x, { mode: 'qr', patient: { id: liveQr.profileId === 'p-rahima' ? '1042' : liveQr.profileId, name: liveQr.name, age: liveQr.age, sex: liveQr.sex, allergies: liveQr.allergies, diagnosis: liveQr.diagnosis } }))
+                  publishQrAccessToPlatform(me?.short ?? 'Ward staff', liveQr.profileId, liveQr.name)
+                } else {
+                  const pt = { ...QR_PATIENT, name: q?.name ?? QR_PATIENT.name, age: q?.age ?? QR_PATIENT.age, sex: q?.sex ?? QR_PATIENT.sex }
+                  set((x) => Object.assign(x, { mode: 'qr', patient: pt }))
+                  publishQrAccessToPlatform(me?.short ?? 'Ward staff', liveQr?.profileId ?? 'p-rahima', pt.name)
+                }
+              }}
+            />
           ) : (
             <Card className="flex flex-col gap-3">
               <p className="text-small text-ink-700">{t('No phone or no profile: the hospital creates one. It is handed to the patient’s phone later.')}</p>
@@ -317,6 +332,13 @@ export function EmergencyAccess() {
           onClick={() => {
             set((x) => Object.assign(x, { mode: 'emergency', emergencyReason: reason.trim(), patient: { ...EMERGENCY_PATIENT } }))
             write('Emergency access opened', () => {}, { target: EMERGENCY_PATIENT.id })
+            publishEmergencyAccessToPlatform({
+              staffId: me?.id ?? 's-karim',
+              staffName: me?.name ?? 'Dr. Karim Hossain',
+              patientId: EMERGENCY_PATIENT.id,
+              patientName: EMERGENCY_PATIENT.name,
+              reason: reason.trim(),
+            })
             nav('/admit/documents')
           }}
         >
@@ -782,10 +804,21 @@ export function AdmitConsent() {
           className="mt-6"
           disabled={!ready}
           onClick={() => {
+            let admittedPt: Patient | undefined
+            let bedNo = 0
+            let wardId = 'nb'
             write('Patient admitted', (st) => {
               st.admit.consent = { by, guardian: guardian || undefined, method, camera, data, at: new Date().toISOString() }
               commitAdmission(st, me!.id, Date.now())
+              const pid = st.admit.done?.patientId
+              admittedPt = st.patients.find((x) => x.id === pid)
+              const b = st.beds.find((x) => x.id === st.admit.bedId)
+              bedNo = b?.number ?? 0
+              wardId = b?.wardId ?? 'nb'
             }, { target: d.bedId })
+            if (admittedPt && bedNo) {
+              publishAdmissionToPlatform({ bedNumber: bedNo, wardId, patient: admittedPt, staffName: me?.name ?? 'Ward staff' })
+            }
             nav('/admit/done', { replace: true })
           }}
         >

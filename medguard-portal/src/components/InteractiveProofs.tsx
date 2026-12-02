@@ -1,0 +1,380 @@
+import { useEffect, useState } from 'react';
+import {
+  CheckCircle2,
+  CloudOff,
+  FileText,
+  Mic,
+  Plus,
+  RefreshCw,
+  ShieldAlert,
+  Sparkles,
+  Wifi,
+} from 'lucide-react';
+
+interface VoicePhrase {
+  id: string;
+  say: string;
+  bed: number;
+  summaryKey: string;
+  tokens: string[];
+}
+
+const PHRASES: VoicePhrase[] = [
+  {
+    id: 'v1',
+    say: 'বেড ৭ বিপি ১২০ বাই ৮০',
+    bed: 7,
+    summaryKey: 'Bed 7 · BP 120/80 mmHg · Pulse 88',
+    tokens: ['Bed 7', 'BP 120/80 mmHg', 'Pulse 88'],
+  },
+  {
+    id: 'v2',
+    say: 'বেড ৭ ইনসুলিন দেওয়া হয়েছে',
+    bed: 7,
+    summaryKey: 'Bed 7 · Insulin 10 units SC · Given',
+    tokens: ['Bed 7', 'Insulin 10u SC', 'Status: Given'],
+  },
+  {
+    id: 'v3',
+    say: 'Show bed 2',
+    bed: 2,
+    summaryKey: 'Open Patient Card · Bed 2 (Abdul Malek)',
+    tokens: ['Open Chart', 'Bed 2', 'Abdul Malek'],
+  },
+];
+
+const INITIAL_QUEUE = [
+  'Bed 7 · Insulin 10u SC (Rina)',
+  'Bed 2 · BP 128/84 mmHg (Rina)',
+];
+
+export function InteractiveProofs({ t }: { t: (k: string, v?: Record<string, string | number>) => string }) {
+  // Lab 1: Voice preview state
+  const [selectedPhrase, setSelectedPhrase] = useState<VoicePhrase | null>(PHRASES[0]);
+  const [listening, setListening] = useState(false);
+  const [confirmedBed, setConfirmedBed] = useState<number | null>(null);
+
+  // Lab 2: Rx toggle + brief scan sweep
+  const [rxMode, setRxMode] = useState<'raw' | 'checked'>('checked');
+  const [scanning, setScanning] = useState(false);
+
+  // Lab 3: Interactive Offline Outbox Queue
+  const [netState, setNetState] = useState<'online' | 'offline' | 'synced'>('online');
+  const [outbox, setOutbox] = useState<string[]>(INITIAL_QUEUE);
+
+  useEffect(() => {
+    if (!listening) return;
+    const id = window.setTimeout(() => setListening(false), 520);
+    return () => window.clearTimeout(id);
+  }, [listening]);
+
+  useEffect(() => {
+    if (!scanning) return;
+    const id = window.setTimeout(() => setScanning(false), 900);
+    return () => window.clearTimeout(id);
+  }, [scanning]);
+
+  const pickPhrase = (p: VoicePhrase) => {
+    setConfirmedBed(null);
+    setSelectedPhrase(p);
+    setListening(true);
+  };
+
+  const handleRxSwitch = (mode: 'raw' | 'checked') => {
+    setRxMode(mode);
+    if (mode === 'checked') setScanning(true);
+  };
+
+  const handleToggleOffline = () => {
+    if (netState === 'offline') {
+      setNetState('synced');
+    } else {
+      if (outbox.length === 0) setOutbox(INITIAL_QUEUE);
+      setNetState('offline');
+    }
+  };
+
+  const handleAddOfflineDose = () => {
+    setNetState('offline');
+    setOutbox((prev) => [`Bed ${((prev.length % 4) + 4)} · Vitals recorded offline`, ...prev].slice(0, 4));
+  };
+
+  return (
+    <section id="interactive-labs" className="scroll-reveal-section relative py-12 md:py-16">
+      <div className="mx-auto max-w-[1280px] px-4 md:px-8">
+        <h2 className="text-h1 font-semibold text-ink-900 md:text-display">
+          {t('Try MedGuard’s core tools — no sign-in needed')}
+        </h2>
+
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+          {/* Card 1: Bangla Voice -> Structured Tokens -> Confirm Card */}
+          <div className="portal-card flex flex-col justify-between gap-4 p-6">
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="relative grid size-12 shrink-0 place-items-center rounded-control bg-primary-600 text-white">
+                  {listening && <span aria-hidden className="pulse-halo absolute inset-0 rounded-control bg-primary-600" />}
+                  <Mic className="relative size-6" aria-hidden />
+                </span>
+                <div>
+                  <h3 className="text-h3 font-semibold text-ink-900">{t('Say it in Bangla or English')}</h3>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {PHRASES.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => pickPhrase(p)}
+                    aria-pressed={selectedPhrase?.id === p.id}
+                    className={`portal-btn-press min-h-12 rounded-control border px-3.5 py-2 text-small font-semibold transition-colors ${
+                      selectedPhrase?.id === p.id
+                        ? 'border-primary-600 bg-primary-100 text-primary-700'
+                        : 'border-border-subtle bg-page text-ink-900 hover:bg-primary-50'
+                    }`}
+                  >
+                    “{p.say}”
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-card border border-border-subtle bg-page p-4">
+              {listening ? (
+                <div className="flex min-h-32 flex-col items-center justify-center gap-3">
+                  <div className="flex h-8 items-center gap-1.5" aria-hidden>
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                      <span
+                        key={i}
+                        className="voice-bar h-7 w-1.5 rounded-full bg-primary-600"
+                        style={{ animationDelay: `${i * 70}ms` }}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-small font-semibold text-primary-700">{t('Reading voice…')}</p>
+                </div>
+              ) : confirmedBed !== null ? (
+                <div className="stage-enter flex min-h-32 items-center gap-3 rounded-control border border-success-border bg-success-bg p-4 text-success-text">
+                  <CheckCircle2 className="size-6 shrink-0" aria-hidden />
+                  <p className="font-semibold">{t('Saved to Bed {bed} (preview only)', { bed: confirmedBed })}</p>
+                </div>
+              ) : selectedPhrase ? (
+                <div key={selectedPhrase.id} className="stage-enter">
+                  <p className="text-caption font-semibold text-ink-700">{t('I understood:')}</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {selectedPhrase.tokens.map((tok, i) => (
+                      <span
+                        key={tok}
+                        style={{ transitionDelay: `${i * 45}ms` }}
+                        className="token-pop rounded-full border border-primary-100 bg-surface px-3 py-1 text-caption font-semibold text-primary-700"
+                      >
+                        {tok}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="mt-2.5 text-h3 font-semibold text-ink-900 tabular-nums">{t(selectedPhrase.summaryKey)}</p>
+                  <p className="mt-1 text-caption text-ink-500">{t('Waiting for nurse confirmation')}</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmedBed(selectedPhrase.bed)}
+                      className="portal-btn-press min-h-12 flex-1 rounded-control bg-primary-600 px-4 text-small font-semibold text-white hover:bg-primary-700"
+                    >
+                      {t('Confirm & save')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPhrase(null)}
+                      className="portal-btn-press min-h-12 rounded-control border border-border-subtle bg-surface px-4 text-small font-semibold text-ink-700 hover:bg-primary-50"
+                    >
+                      {t('Cancel')}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <p className="py-8 text-center text-small text-ink-700">
+                  {t('Tap a voice phrase above to preview the confirm card.')}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Card 2: Handwritten Prescription Slip -> Animated OCR Check */}
+          <div className="portal-card flex flex-col justify-between gap-4 p-6">
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="grid size-12 shrink-0 place-items-center rounded-control bg-primary-50 text-primary-700">
+                  <FileText className="size-6" aria-hidden />
+                </span>
+                <div>
+                  <h3 className="text-h3 font-semibold text-ink-900">{t('Handwritten prescription → safe dose list')}</h3>
+                </div>
+              </div>
+
+              <div role="tablist" className="mt-4 inline-flex rounded-control border border-border-subtle bg-page p-1">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={rxMode === 'raw'}
+                  onClick={() => handleRxSwitch('raw')}
+                  className={`min-h-11 rounded-[6px] px-3 text-small font-semibold transition-colors ${
+                    rxMode === 'raw' ? 'bg-primary-600 text-white' : 'text-ink-700 hover:bg-primary-50'
+                  }`}
+                >
+                  {t('Original handwritten photo')}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={rxMode === 'checked'}
+                  onClick={() => handleRxSwitch('checked')}
+                  className={`min-h-11 rounded-[6px] px-3 text-small font-semibold transition-colors ${
+                    rxMode === 'checked' ? 'bg-primary-600 text-white' : 'text-ink-700 hover:bg-primary-50'
+                  }`}
+                >
+                  {t('AI checked + doctor review')}
+                </button>
+              </div>
+            </div>
+
+            <div className="relative overflow-hidden rounded-card">
+              {scanning && (
+                <div
+                  aria-hidden
+                  className="scan-beam pointer-events-none absolute inset-x-0 top-0 z-10 h-2 bg-linear-to-b from-primary-600/85 to-transparent"
+                />
+              )}
+
+              {rxMode === 'raw' ? (
+                <div key="raw" className="stage-enter rx-paper rounded-card border border-border-subtle p-5 text-small text-ink-900">
+                  <div className="flex items-start justify-between border-b border-primary-100 pb-2">
+                    <div>
+                      <p className="font-bold text-primary-700">Dr. Selim Reza · MBBS, FCPS</p>
+                      <p className="text-caption text-ink-700">Pt: Rahima Begum · 62 F · Stroke / T2DM</p>
+                    </div>
+                    <span className="font-serif text-xl font-bold text-danger-text">Rx</span>
+                  </div>
+                  <div className="rx-handwriting mt-3 space-y-2 text-[15px] leading-7">
+                    <p>1. Cap Moxacil 500 mg &nbsp;&nbsp; 1+1+1</p>
+                    <p>2. Tab Comet 500 mg &nbsp;&nbsp;&nbsp;&nbsp; 1+0+1</p>
+                    <p>
+                      3. Tab Atova{' '}
+                      <span className="inline-block rounded-full border-2 border-danger-text/65 px-1.5 font-semibold text-danger-text">
+                        10 (?)
+                      </span>{' '}
+                      mg &nbsp; 0+0+1
+                    </p>
+                  </div>
+                  <svg viewBox="0 0 180 28" className="mt-3 h-6 w-32 text-ink-500" aria-hidden>
+                    <path d="M4,20 C22,6 34,26 52,14 C68,4 82,22 104,12 C122,4 142,20 172,11" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+                  </svg>
+                </div>
+              ) : (
+                <div key="checked" className="stage-enter flex flex-col gap-2.5">
+                  <div className="token-pop rounded-control border border-danger-border bg-danger-bg p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold text-ink-900">Amoxicillin (Moxacil) 500 mg PO</span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-danger-text px-2 py-0.5 text-caption font-semibold text-white">
+                        <ShieldAlert className="size-3.5" aria-hidden />
+                        {t('Allergy conflict blocked')}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-small text-danger-text">
+                      {t('Patient is allergic to Penicillin. Moxacil (Amoxicillin) flagged in red — Doctor must reject or replace.')}
+                    </p>
+                  </div>
+
+                  <div className="token-pop flex flex-wrap items-center justify-between gap-2 rounded-control border border-success-border bg-success-bg px-3 py-2.5">
+                    <span className="font-semibold text-ink-900">Metformin (Comet) 500 mg PO</span>
+                    <span className="inline-flex items-center gap-1 text-caption font-semibold text-success-text">
+                      <CheckCircle2 className="size-3.5" aria-hidden />
+                      {t('Verified match · 500 mg twice daily')}
+                    </span>
+                  </div>
+
+                  <div className="token-pop flex flex-wrap items-center justify-between gap-2 rounded-control border border-dashed border-warning-border bg-check-bg px-3 py-2.5">
+                    <span className="font-semibold text-ink-900">Atorvastatin (Atova) 10 mg PO</span>
+                    <span className="inline-flex items-center gap-1 text-caption font-semibold text-check-text">
+                      <Sparkles className="size-3.5" aria-hidden />
+                      {t('Low confidence · check dose (10? mg)')}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Strip 3: Interactive Offline Outbox & Conflict-Free Sync */}
+        <div className="portal-card mt-6 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <span
+                className={`grid size-12 shrink-0 place-items-center rounded-control transition-colors ${
+                  netState === 'offline'
+                    ? 'bg-warning-bg text-warning-text'
+                    : netState === 'synced'
+                      ? 'bg-success-bg text-success-text'
+                      : 'bg-primary-50 text-primary-700'
+                }`}
+              >
+                {netState === 'offline' ? (
+                  <CloudOff className="size-6" aria-hidden />
+                ) : netState === 'synced' ? (
+                  <RefreshCw className="size-6" aria-hidden />
+                ) : (
+                  <Wifi className="size-6" aria-hidden />
+                )}
+              </span>
+              <div>
+                <p className="text-h3 font-semibold text-ink-900">
+                  {netState === 'offline'
+                    ? t('Offline · {n} actions queued safely on device', { n: outbox.length })
+                    : netState === 'synced'
+                      ? t('Reconnected · All {n} queued actions synced', { n: outbox.length })
+                      : t('Hospital Wi-Fi online · All synced')}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleAddOfflineDose}
+                className="portal-btn-press inline-flex min-h-12 items-center gap-1.5 rounded-control border border-border-subtle bg-page px-4 text-small font-semibold text-ink-900 hover:border-primary-600"
+              >
+                <Plus className="size-4 text-primary-600" aria-hidden />
+                {t('Tap dose offline')}
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleOffline}
+                className="portal-btn-press min-h-12 rounded-control border border-primary-600 bg-surface px-4 text-small font-semibold text-primary-700 hover:bg-primary-50"
+              >
+                {netState === 'offline' ? t('Reconnect & sync') : t('Simulate Wi-Fi drop')}
+              </button>
+            </div>
+          </div>
+
+          {netState !== 'online' && (
+            <div className="stage-enter mt-4 flex flex-wrap gap-2 border-t border-border-subtle pt-3">
+              {outbox.map((item) => (
+                <span
+                  key={item}
+                  className={`token-pop inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-caption font-semibold ${
+                    netState === 'synced'
+                      ? 'border-success-border bg-success-bg text-success-text'
+                      : 'border-warning-border bg-warning-bg text-warning-text'
+                  }`}
+                >
+                  {netState === 'synced' ? <CheckCircle2 className="size-3.5" aria-hidden /> : <CloudOff className="size-3.5" aria-hidden />}
+                  <span>{item}</span>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

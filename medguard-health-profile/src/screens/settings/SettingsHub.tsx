@@ -4,6 +4,7 @@ import {
   ArrowLeft, Bell, Check, ChevronRight, CircleHelp, Download, Fingerprint, Globe, Info, KeyRound, Lock, LogOut, Mail, MessageSquare, Pencil, Phone, Shield, ShieldCheck, Smartphone, Sparkles, Trash2, Type, UserRound, X,
   type LucideIcon,
 } from 'lucide-react'
+import { signOutCentral } from '@medguard/shared'
 import { useApp } from '../../state/store'
 import { useT } from '../../i18n'
 import { cx, Note } from '../../components/ui'
@@ -302,6 +303,7 @@ function LogOutDialog({ open, onClose }: { open: boolean; onClose: () => void })
       confirmLabel={t('Log out')}
       destructive={n > 0}
       onConfirm={() => {
+        signOutCentral()
         mutate((d) => {
           d.session = { signedIn: false, locked: false }
           d.queue = []

@@ -278,7 +278,7 @@ function Sidebar({ items }: { items: NavItem[] }) {
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-border-subtle bg-surface md:flex">
       <div className="flex h-14 shrink-0 items-center gap-2.5 px-6">
-        <img src="/icon.svg" alt="" className="size-8" />
+        <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="size-8" />
         <span className="text-h3 font-bold tracking-tight text-ink-900">MedGuard</span>
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-3 py-6">
@@ -322,6 +322,9 @@ function Sidebar({ items }: { items: NavItem[] }) {
           </NavLink>
         </div>
       )}
+      <a href="/" className="flex min-h-10 items-center justify-center gap-2 border-t border-border-subtle px-4 text-small font-semibold text-primary-700 hover:bg-primary-50">
+        {t('All MedGuard apps')}
+      </a>
     </aside>
   )
 }

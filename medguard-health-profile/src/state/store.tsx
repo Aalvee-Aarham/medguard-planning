@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { canAccessApp, consumeDemoLaunch, getAppLaunchParams, getCentralSession, readPlatformDB, readPlatformPrefs, subscribePlatformDB, subscribePlatformPrefs, writePlatformPrefs } from '@medguard/shared'
+import { applyPlatformToHealthProfileState } from '../lib/platformBridge'
 import { makeSeed, SELF } from '../mock/seed'
 import type { Profile, Role, Settings, UploadBatch } from '../mock/types'
 
@@ -57,19 +59,38 @@ function initial(): AppState {
   }
 }
 
+function snapTextSize(n: number): Settings['textSize'] {
+  if (n >= 1.75) return 2
+  if (n >= 1.38) return 1.5
+  if (n >= 1.12) return 1.25
+  return 1
+}
+
 function load(): AppState {
+  let state: AppState = initial()
   try {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       const saved = { ...initial(), ...JSON.parse(raw) } as AppState
       // migration: seed test series added after a user's data was saved (e.g. blood pressure trend)
       for (const t of makeSeed().tests) if (!saved.tests.some((x) => x.id === t.id)) saved.tests.push(t)
-      return saved
+      state = saved
     }
   } catch {
     /* corrupt storage: start fresh */
   }
-  return initial()
+  const prefs = readPlatformPrefs()
+  state.settings.lang = prefs.lang
+  state.settings.textSize = snapTextSize(prefs.textSize)
+  const central = getCentralSession()
+  const demo = consumeDemoLaunch('profile') ?? (central && canAccessApp(central.user.role, 'profile') ? getAppLaunchParams(central.user, 'profile') : null)
+  if (demo) {
+    state.settings.onboarded = true
+    state.session = { signedIn: true, locked: false }
+    if (demo.profileId && state.profiles.some((p) => p.id === demo.profileId)) state.activeProfileId = demo.profileId
+  }
+  applyPlatformToHealthProfileState(state, readPlatformDB())
+  return state
 }
 
 interface Ctx {
@@ -138,11 +159,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
     wasOnline.current = online
   }, [online])
 
-  // Language + text size on <html>
+  const profile = s.profiles.find((p) => p.id === s.activeProfileId) ?? s.profiles[0]
+
+  // Language + text size on <html> + shared platform prefs
   useEffect(() => {
     document.documentElement.lang = s.settings.lang
     document.documentElement.style.setProperty('--ts', String(s.settings.textSize))
-  }, [s.settings.lang, s.settings.textSize])
+    writePlatformPrefs({ lang: s.settings.lang, textSize: s.settings.textSize, lastApp: 'profile', lastPersonaName: profile?.name })
+  }, [s.settings.lang, s.settings.textSize, profile?.name])
+
+  // Subscribe to cross-app sync (Ward / Dashboard / Admin / Portal)
+  useEffect(() => {
+    const unsubDb = subscribePlatformDB((db) => {
+      setS((prev) => {
+        const draft = structuredClone(prev)
+        return applyPlatformToHealthProfileState(draft, db) ? draft : prev
+      })
+    })
+    const unsubPrefs = subscribePlatformPrefs((prefs) => {
+      setS((prev) => {
+        const nextTs = snapTextSize(prefs.textSize)
+        if (prev.settings.lang === prefs.lang && prev.settings.textSize === nextTs) return prev
+        return { ...prev, settings: { ...prev.settings, lang: prefs.lang, textSize: nextTs } }
+      })
+    })
+    return () => {
+      unsubDb()
+      unsubPrefs()
+    }
+  }, [])
 
   const mutate = useCallback((fn: (d: AppState) => void) => {
     setS((prev) => {
@@ -163,7 +208,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     toastTimer.current = window.setTimeout(() => setToastMsg(null), 4000)
   }, [])
 
-  const profile = s.profiles.find((p) => p.id === s.activeProfileId) ?? s.profiles[0]
   const role: Role = s.dev.roleOverride ?? profile.role
 
   const can = useCallback((a: Action) => PERMS[role].includes(a), [role])

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AlertTriangle, BellRing, Building2, CalendarClock, Camera, Clock, FileText, Hourglass, MessageCircle, Pill, QrCode, Search, Send, ShieldCheck, Sparkles, X } from 'lucide-react'
 import { useApp } from '../../state/store'
+import { publishUrgencyToPlatform } from '../../lib/platformBridge'
 import { useT } from '../../i18n'
 import { Button, Card, Note, Screen, SectionTitle, Textarea } from '../../components/ui'
 import { StatusChip, sourceText } from '../../components/status'
@@ -417,10 +418,12 @@ function HospitalCard() {
             full
             disabled={!reason.trim()}
             onClick={() => {
+              const trimmed = reason.trim()
               mutate((d) => {
                 const p = d.profiles.find((x) => x.id === profile.id)!
-                p.hospital!.urgency = { reason: reason.trim(), sentAt: new Date().toISOString() }
+                p.hospital!.urgency = { reason: trimmed, sentAt: new Date().toISOString() }
               })
+              publishUrgencyToPlatform(profile, trimmed)
               setOpen(false)
               toast(t('Request sent'))
             }}

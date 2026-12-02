@@ -29,7 +29,7 @@ export const STAFF: Staff[] = [
   { id: 's-nusrat', name: 'Dr. Nusrat Jahan', short: 'Dr. Nusrat', role: 'doctor', tier: 'mo', dutyDoctor: true, wards: ['nb'], phone: '01711000007' },
   { id: 's-tanvir', name: 'Dr. Tanvir Ahmed', short: 'Dr. Tanvir', role: 'doctor', tier: 'intern', supervisor: 's-karim', wards: ['nb'], phone: '01711000008' },
   { id: 's-habib', name: 'Habib Rahman', short: 'Habib Rahman', role: 'manager', wards: ['nb'], phone: '01711000009' },
-  { id: 's-salma', name: 'Salma Khatun', short: 'Salma Khatun', role: 'desk', wards: ['nb'], phone: '01711000010' },
+  { id: 's-salma', name: 'Salma Khatun', short: 'Salma Khatun', role: 'desk', wards: ['nb'], phone: '01711000012' },
 ]
 
 /** The day-shift nurse for this bed (Rina and Poly come first in STAFF). The store picks whoever is on duty now. */

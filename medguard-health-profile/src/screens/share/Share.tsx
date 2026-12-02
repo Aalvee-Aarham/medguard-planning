@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
 import { AlertTriangle, Building2, Copy, Eye, FilePlus, Flag, Link2, Pencil, RefreshCw, ShieldAlert, Stethoscope, Sun, UserRound, X } from 'lucide-react'
 import { useApp, uid } from '../../state/store'
+import { publishQrTokenToPlatform } from '../../lib/platformBridge'
 import { useT } from '../../i18n'
 import { ActionBar, Button, Card, Checkbox, cx, List, ListRow, Note, PageHeader, Radio, Screen, SectionTitle } from '../../components/ui'
 import { StatusChip } from '../../components/status'
@@ -16,13 +17,16 @@ const QR_TTL = 10 * 60 * 1000
 
 /** H47 My QR: white full screen, QR >= 280 px, Screen Wake Lock, name + expiry countdown, Refresh */
 export function MyQr() {
-  const { profile } = useApp()
+  const { s, profile } = useApp()
   const t = useT()
   const nav = useNavigate()
   const [issued, setIssued] = useState(Date.now())
   const [now, setNow] = useState(Date.now())
   const [wake, setWake] = useState<'on' | 'off' | 'unsupported'>('off')
   const token = useMemo(() => `medguard://p/${profile.id}?t=${issued.toString(36)}${Math.random().toString(36).slice(2, 8)}`, [profile.id, issued])
+  useEffect(() => {
+    publishQrTokenToPlatform(profile, s.items, token, issued, issued + QR_TTL)
+  }, [profile, s.items, token, issued])
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(id)

@@ -1,5 +1,7 @@
 // App state: who is logged in, the ward's live data, Dev panel switches, audit log and toasts.
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import { canAccessApp, consumeDemoLaunch, getAppLaunchParams, getCentralSession, readPlatformDB, readPlatformPrefs, signOutCentral, subscribePlatformDB, subscribePlatformPrefs, writePlatformPrefs, type PlatformDB } from '@medguard/shared';
+import { applyPlatformToDashboardSlice, publishDashboardActionToPlatform } from '../mock/platformBridge';
 import bn from '../i18n/bn.json';
 import en from '../i18n/en.json';
 import { CLEANER, DOCTOR, PATIENTS, QUEUE, STAFF, USERS, WARDS, initialAlerts, initialBedEvents, initialBeds, initialCameraEvents, initialCameras } from '../mock/data';
@@ -93,6 +95,7 @@ type Action =
   | { type: 'empty-lists' }
   | { type: 'line-decide'; orderId: string; lineId: string; status: 'approved' | 'rejected'; by: string; at: string; reason?: string; edit?: { dose: string; frequency: string } }
   | { type: 'order-add'; order: MedOrder }
+  | { type: 'apply-platform'; db: PlatformDB }
   | { type: 'reset' };
 
 const PREFS_KEY = 'mg-dashboard-prefs';
@@ -112,18 +115,26 @@ function loadSession(): Pick<State, 'session' | 'role' | 'lockReason'> {
 }
 
 function loadPrefs(): Pick<State, 'lang' | 'wardId'> {
+  const plat = readPlatformPrefs();
   try {
     const saved = JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}');
-    return { lang: saved.lang === 'bn' ? 'bn' : 'en', wardId: WARDS.some((w) => w.id === saved.wardId) ? saved.wardId : WARDS[0].id };
+    return { lang: plat.lang ?? (saved.lang === 'bn' ? 'bn' : 'en'), wardId: WARDS.some((w) => w.id === saved.wardId) ? saved.wardId : WARDS[0].id };
   } catch {
-    return { lang: 'en', wardId: WARDS[0].id };
+    return { lang: plat.lang ?? 'en', wardId: WARDS[0].id };
   }
 }
 
 function freshState(): State {
   const beds = initialBeds();
-  return {
-    ...loadSession(),
+  const sess = loadSession();
+  const central = getCentralSession();
+  const demo = consumeDemoLaunch('dashboard') ?? (central && canAccessApp(central.user.role, 'dashboard') ? getAppLaunchParams(central.user, 'dashboard') : null);
+  const session: Session = demo ? 'in' : sess.session;
+  const role: Role = demo?.role === 'desk' || demo?.role === 'manager-senior' || demo?.role === 'manager' ? demo.role : sess.role;
+  const base: State = {
+    session,
+    lockReason: sess.lockReason,
+    role,
     ...loadPrefs(),
     beds,
     bedEvents: initialBedEvents(beds),
@@ -147,6 +158,8 @@ function freshState(): State {
     forceUpdate: false,
     maintenance: { mode: 'off', start: '', end: '' },
   };
+  const synced = applyPlatformToDashboardSlice(base, readPlatformDB());
+  return synced ? { ...base, ...synced } : base;
 }
 
 /** A live "visit seen by camera" alert also becomes an event on that bed's camera. */
@@ -170,6 +183,7 @@ function reducer(state: State, action: Action): State {
     case 'unlock':
       return { ...state, session: 'in' };
     case 'logout':
+      signOutCentral();
       return { ...state, session: 'out', alertsOpen: false };
     case 'set-role':
       return { ...state, role: action.role };
@@ -435,6 +449,10 @@ function reducer(state: State, action: Action): State {
       return { ...state, queue: [], alerts: [], incidents: [], swaps: [], orders: [], cameraEvents: [], alarmId: null };
     case 'set-flag':
       return { ...state, [action.flag]: action.value };
+    case 'apply-platform': {
+      const next = applyPlatformToDashboardSlice(state, action.db);
+      return next ? { ...state, ...next } : state;
+    }
     case 'reset':
       // Resets mock data and switches; keeps who is logged in and the language.
       return { ...freshState(), session: state.session, role: state.role, lang: state.lang };
@@ -454,13 +472,45 @@ interface Store extends State {
 const StoreContext = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, freshState);
+  const [state, rawDispatch] = useReducer(reducer, undefined, freshState);
 
-  // Remember UI prefs only.
+  const user = USERS[state.role];
+
+  const dispatch: React.Dispatch<Action> = useCallback((action) => {
+    rawDispatch(action);
+    if (
+      action.type === 'mark-ready' ||
+      action.type === 'assign-beds' ||
+      action.type === 'fall-ack' ||
+      action.type === 'fall-false' ||
+      action.type === 'incident-resolve' ||
+      action.type === 'camera-online'
+    ) {
+      publishDashboardActionToPlatform(action, user.name);
+    } else if (action.type === 'request-answer') {
+      publishDashboardActionToPlatform({ ...action, entry: state.queue.find((q) => q.id === action.id) }, user.name);
+    } else if (action.type === 'assign') {
+      publishDashboardActionToPlatform({ ...action, entry: state.queue.find((q) => q.id === action.entryId) }, user.name);
+    }
+  }, [user.name, state.queue]);
+
+  // Remember UI prefs + cross-app prefs sync.
   useEffect(() => {
     localStorage.setItem(PREFS_KEY, JSON.stringify({ lang: state.lang, wardId: state.wardId }));
     document.documentElement.lang = state.lang;
-  }, [state.lang, state.wardId]);
+    writePlatformPrefs({ lang: state.lang, lastApp: 'dashboard', lastPersonaName: user.name });
+  }, [state.lang, state.wardId, user.name]);
+
+  useEffect(() => {
+    const unsubDb = subscribePlatformDB((db) => rawDispatch({ type: 'apply-platform', db }));
+    const unsubPrefs = subscribePlatformPrefs((prefs) => {
+      if (prefs.lang !== state.lang) rawDispatch({ type: 'set-lang', lang: prefs.lang });
+    });
+    return () => {
+      unsubDb();
+      unsubPrefs();
+    };
+  }, [state.lang]);
 
   useEffect(() => {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify({ session: state.session, role: state.role, lockReason: state.lockReason }));
@@ -479,13 +529,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const id = `t-${Date.now()}-${Math.random()}`;
     dispatch({ type: 'toast', toast: { id, text } });
     setTimeout(() => dispatch({ type: 'toast-done', id }), 4000);
-  }, []);
+  }, [dispatch]);
 
-  const user = USERS[state.role];
   const logAudit = useCallback(
     (action: string, reason: string) =>
       dispatch({ type: 'audit', entry: { id: `au-${Date.now()}-${++auditSeq}`, at: new Date().toISOString(), by: user.name, action, reason } }),
-    [user.name],
+    [user.name, dispatch],
   );
 
   // The admission desk works only on the queue, so it gets only queue alerts (bed freed, urgency request).

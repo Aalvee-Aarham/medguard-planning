@@ -64,7 +64,7 @@ function Fallback() {
 /** One route per screen ID (PLAN.md section 6). Sheets and dialogs (H52, H60, H33, S17) open over the current route. */
 export function AppRouter() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
       <Gates>
         <Suspense fallback={<Fallback />}>
           <Routes>

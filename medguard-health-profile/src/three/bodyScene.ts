@@ -44,7 +44,7 @@ const PRIMARY = new Color('#1D5FBF')
 const BODY_H = 1.71 // metres
 const WORLD_H = 3.9 // scene units, feet at y = -2
 const SCALE = WORLD_H / BODY_H
-const MODEL_URL = '/models/anatomy/'
+const MODEL_URL = `${import.meta.env.BASE_URL}models/anatomy/`
 
 /** Positions are in model metres. Areas also claim the muscles around them for the highlight. */
 export function initBodyScene(

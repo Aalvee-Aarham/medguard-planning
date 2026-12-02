@@ -1,4 +1,4 @@
-import { Bell, Building2, ChevronDown, Clock, Lock, LogOut, ShieldPlus } from 'lucide-react';
+import { Bell, Building2, ChevronDown, Clock, Home, Lock, LogOut, ShieldPlus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { LangToggle } from '../components/LangToggle';
 import { WARDS } from '../mock/data';
@@ -82,6 +82,13 @@ function UserMenu() {
             <div className="font-semibold">{user.name}</div>
             <div className="text-sm text-ink-700">{t(`role.${role}`)}</div>
           </div>
+          <a
+            href="/"
+            role="menuitem"
+            className="flex h-12 w-full items-center gap-3 px-4 text-primary-700 hover:bg-primary-50"
+          >
+            <Home size={20} strokeWidth={1.75} aria-hidden /> {t('user.portal')}
+          </a>
           <button
             type="button"
             role="menuitem"

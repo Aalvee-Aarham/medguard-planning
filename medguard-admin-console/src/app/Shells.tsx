@@ -12,6 +12,7 @@ import {
   FileClock,
   FolderTree,
   HeartPulse,
+  Home,
   Hospital,
   LayoutDashboard,
   LifeBuoy,
@@ -197,8 +198,14 @@ function ConsoleShell({
           </ul>
         </nav>
 
-        {import.meta.env.DEV && (
-          <div className="border-t border-border-subtle p-3">
+        <div className="border-t border-border-subtle p-3 space-y-2">
+          <a
+            href="/"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-control border border-border-subtle bg-surface px-3 text-sm font-semibold text-primary-700 hover:bg-primary-50"
+          >
+            <Home size={16} aria-hidden /> {t('nav.portal')}
+          </a>
+          {import.meta.env.DEV && (
             <button
               type="button"
               data-dev-toggle
@@ -207,8 +214,8 @@ function ConsoleShell({
             >
               <Wrench size={16} aria-hidden /> Dev panel
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">

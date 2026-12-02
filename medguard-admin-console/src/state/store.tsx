@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useReducer, type Dispatch, type ReactNode } from 'react';
+import { canAccessApp, consumeDemoLaunch, getAppLaunchParams, getCentralSession, readPlatformDB, readPlatformPrefs, signOutCentral, subscribePlatformDB, subscribePlatformPrefs, writePlatformPrefs, type PlatformDB } from '@medguard/shared';
+import { applyPlatformToAdminSlice, publishAdminChangeToPlatform } from '../mock/platformBridge';
 import bn from '../i18n/bn.json';
 import en from '../i18n/en.json';
-import { HOSPITAL_ADMIN_USER } from '../mock/auth';
+import { HOSPITAL_ADMIN_USER, MEDGUARD_TEAM_USERS } from '../mock/auth';
 import {
   INITIAL_AUDIT,
   INITIAL_BED_ZONES,
@@ -126,16 +128,48 @@ export type Action =
   | { type: 'bmdc-rerun'; id: string }
   | { type: 'bmdc-override'; id: string; reason: string }
   | { type: 'support-action'; id: string; op: 'unlock' | 'lock' | 'reset2fa'; reason: string }
+  | { type: 'apply-platform'; db: PlatformDB }
   | { type: 'empty-lists' }
   | { type: 'reset' };
 
 function makeInitialState(): State {
+  const platPrefs = readPlatformPrefs();
   const savedLang = (typeof localStorage !== 'undefined' && localStorage.getItem('mg-admin-lang')) as Lang | null;
+  const central = getCentralSession();
+  const demo = consumeDemoLaunch('admin') ?? (central && canAccessApp(central.user.role, 'admin') ? getAppLaunchParams(central.user, 'admin') : null);
+  let savedSession: State['session'] = 'out';
+  let savedUser: AuthUser | null = null;
+  try {
+    const rawSess = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('mg-admin-session-v1') : null;
+    if (rawSess) {
+      const parsed = JSON.parse(rawSess) as { session?: State['session']; user?: AuthUser };
+      if (parsed.session === 'in' || parsed.session === 'locked' || parsed.session === 'out') {
+        savedSession = parsed.session;
+      }
+      if (parsed.user?.id) savedUser = parsed.user;
+    }
+  } catch {
+    /* ignore corrupt sessionStorage */
+  }
   const now = Date.now();
-  return {
-    lang: savedLang === 'bn' ? 'bn' : 'en',
-    session: 'out',
-    user: HOSPITAL_ADMIN_USER,
+  const base: State = {
+    lang: platPrefs.lang ?? (savedLang === 'bn' ? 'bn' : 'en'),
+    session: demo ? 'in' : savedSession,
+    user: demo
+      ? demo.area === 'medguard'
+        ? (MEDGUARD_TEAM_USERS.find((u) => u.id === demo.userId) ?? MEDGUARD_TEAM_USERS[0])
+        : central && central.user.id === demo.userId && demo.userId !== HOSPITAL_ADMIN_USER.id
+          ? {
+              id: central.user.id,
+              area: 'hospital',
+              name: central.user.name,
+              email: central.user.email ?? '',
+              phone: central.user.phone ?? '',
+              roleLabel: 'Hospital admin',
+              hospitalId: 'H-1',
+            }
+          : HOSPITAL_ADMIN_USER
+      : (savedUser ?? HOSPITAL_ADMIN_USER),
     lockReason: 'idle',
     quickLock: false,
     serverDown: false,
@@ -167,6 +201,8 @@ function makeInitialState(): State {
     bmdcChecks: structuredClone(INITIAL_BMDC_CHECKS),
     supportAccounts: structuredClone(INITIAL_SUPPORT_ACCOUNTS),
   };
+  const synced = applyPlatformToAdminSlice(base, readPlatformDB());
+  return synced ? { ...base, ...synced } : base;
 }
 
 function withAudit(
@@ -210,6 +246,7 @@ function reducer(state: State, action: Action): State {
         ),
       };
     case 'logout':
+      signOutCentral();
       return { ...state, session: 'out' };
     case 'lock':
       return { ...state, session: 'locked', lockReason: action.reason };
@@ -658,6 +695,11 @@ function reducer(state: State, action: Action): State {
         bmdcChecks: [],
       };
 
+    case 'apply-platform': {
+      const next = applyPlatformToAdminSlice(state, action.db);
+      return next ? { ...state, ...next } : state;
+    }
+
     case 'reset':
       return makeInitialState();
 
@@ -676,16 +718,66 @@ interface Ctx extends State {
 const StoreContext = createContext<Ctx | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, makeInitialState);
+  const [state, rawDispatch] = useReducer(reducer, undefined, makeInitialState);
+
+  const dispatch: Dispatch<Action> = useCallback(
+    (action) => {
+      rawDispatch(action);
+      const who = state.user.name;
+      if (action.type === 'staff-save') publishAdminChangeToPlatform({ type: 'staff-save', staff: action.staff, who });
+      else if (action.type === 'staff-deactivate') {
+        const s = state.staff.find((x) => x.id === action.id);
+        if (s) publishAdminChangeToPlatform({ type: 'staff-deactivate', staff: s, reason: action.reason, who });
+      } else if (action.type === 'staff-reactivate') {
+        const s = state.staff.find((x) => x.id === action.id);
+        if (s) publishAdminChangeToPlatform({ type: 'staff-reactivate', staff: s, who });
+      } else if (action.type === 'bed-oos') {
+        const bed = state.beds.find((b) => b.id === action.id);
+        if (bed) publishAdminChangeToPlatform({ type: 'bed-oos', bed, outOfService: action.outOfService, reason: action.reason, who });
+      } else if (action.type === 'shift-rules-save') {
+        publishAdminChangeToPlatform({ type: 'shift-rules-save', rule: action.rule, who });
+      } else if (action.type === 'vitals-save') {
+        publishAdminChangeToPlatform({ type: 'vitals-save', configs: action.configs, who });
+      } else if (action.type === 'drug-save') {
+        publishAdminChangeToPlatform({ type: 'drug-save', drug: action.drug, who });
+      } else if (action.type === 'camera-online') {
+        const cam = state.cameras.find((c) => c.id === action.id);
+        if (cam) publishAdminChangeToPlatform({ type: 'camera-online', cam, online: action.online, who });
+      } else if (action.type === 'emergency-act') {
+        publishAdminChangeToPlatform({ type: 'emergency-act', eaId: action.id, decision: action.decision, note: action.note, who });
+      }
+    },
+    [state.user.name, state.staff, state.beds, state.cameras],
+  );
 
   useEffect(() => {
     document.documentElement.lang = state.lang;
+    writePlatformPrefs({ lang: state.lang, lastApp: 'admin', lastPersonaName: state.user.name });
+  }, [state.lang, state.user.name]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('mg-admin-session-v1', JSON.stringify({ session: state.session, user: state.user }));
+    } catch {
+      /* ignore */
+    }
+  }, [state.session, state.user]);
+
+  useEffect(() => {
+    const unsubDb = subscribePlatformDB((db) => rawDispatch({ type: 'apply-platform', db }));
+    const unsubPrefs = subscribePlatformPrefs((prefs) => {
+      if (prefs.lang !== state.lang) rawDispatch({ type: 'set-lang', lang: prefs.lang });
+    });
+    return () => {
+      unsubDb();
+      unsubPrefs();
+    };
   }, [state.lang]);
 
   const toast = useCallback((text: string) => {
     const id = `${Date.now()}-${Math.random()}`;
-    dispatch({ type: 'toast-add', toast: { id, text } });
-    window.setTimeout(() => dispatch({ type: 'toast-remove', id }), 4000);
+    rawDispatch({ type: 'toast-add', toast: { id, text } });
+    window.setTimeout(() => rawDispatch({ type: 'toast-remove', id }), 4000);
   }, []);
 
   const activeHospital =

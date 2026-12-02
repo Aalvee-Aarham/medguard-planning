@@ -1,9 +1,16 @@
+import path from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  base: '/ward/',
+  resolve: {
+    alias: {
+      '@medguard/shared': path.resolve(import.meta.dirname, '../packages/shared/src'),
+    },
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -17,7 +24,8 @@ export default defineConfig({
         theme_color: '#1D5FBF',
         background_color: '#F5F8FC',
         display: 'standalone',
-        start_url: '/',
+        start_url: '/ward/',
+        scope: '/ward/',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -26,7 +34,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        navigateFallback: '/index.html',
+        navigateFallback: '/ward/index.html',
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/,

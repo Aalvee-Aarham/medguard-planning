@@ -10,8 +10,8 @@ export const IDLE_LOCK_MS = 5 * 60_000;
 export const QUICK_LOCK_MS = 30_000;
 
 const PHONES: Record<string, Role> = {
-  '01711000001': 'manager', // Habib Rahman
-  '01711000002': 'desk', // Salma Khatun
+  '01711000009': 'manager', // Habib Rahman
+  '01711000012': 'desk', // Salma Khatun
 };
 
 /** Keeps digits only and drops a leading +88 / 88. */

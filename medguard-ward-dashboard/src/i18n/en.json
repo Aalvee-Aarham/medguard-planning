@@ -150,7 +150,7 @@
   "login.back": "Back",
   "login.server": "Hospital server unreachable. Try again when it reconnects.",
   "login.demo": "Demo only",
-  "login.demoPhones": "Phones: 01711000001 (Habib, ward manager) · 01711000002 (Salma, admission desk)",
+  "login.demoPhones": "Phones: 01711000009 (Habib, ward manager) · 01711000012 (Salma, admission desk)",
   "login.demoCodes": "Code {otp} · PIN {pin}",
   "ward.title": "Choose ward",
   "ward.subtitle": "{name}, you manage {n} wards. You can switch any time from the top bar.",
@@ -675,5 +675,6 @@
   "shifts.emptyStep1": "AI drafts the week",
   "shifts.emptyStep2": "You fix any warnings",
   "shifts.emptyStep3": "Publish to the nurses",
-  "shifts.emptyHint": "Ready to draft a fair week"
+  "shifts.emptyHint": "Ready to draft a fair week",
+  "user.portal": "All MedGuard apps"
 }

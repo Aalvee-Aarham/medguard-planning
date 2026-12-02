@@ -1,0 +1,12 @@
+{
+  "name": "medguard-platform",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev-platform.mjs",
+    "build": "node scripts/build-platform.mjs",
+    "preview": "node scripts/serve-platform.mjs",
+    "check": "node scripts/check-platform.mjs"
+  }
+}
