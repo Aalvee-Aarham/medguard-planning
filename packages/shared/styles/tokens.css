@@ -32,6 +32,9 @@
   --color-transparent: transparent;
 
   --font-sans: 'IBM Plex Sans', 'Noto Sans Bengali', system-ui, sans-serif;
+  /* One typeface everywhere: font-serif / font-mono also render IBM Plex Sans. */
+  --font-serif: var(--font-sans);
+  --font-mono: var(--font-sans);
 
   --radius-control: 8px;
   --radius-card: 12px;

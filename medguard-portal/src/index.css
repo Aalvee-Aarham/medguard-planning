@@ -1,12 +1,9 @@
 @import 'tailwindcss';
 @import '../../packages/shared/styles/tokens.css';
 
-/* Landing page type and colour: editorial sans + light serif + mono labels, in MedGuard's blues
-   (deep navy sections, brand-blue buttons and accents, white sections). */
+/* Landing page colour: MedGuard's blues (deep navy sections, brand-blue buttons and accents, white sections).
+   Type is IBM Plex Sans only, from tokens.css (font-serif / font-mono map to it too). */
 @theme {
-  --font-sans: 'IBM Plex Sans', 'Noto Sans Bengali', system-ui, sans-serif;
-  --font-serif: 'IBM Plex Serif', 'Noto Serif Bengali', ui-serif, Georgia, serif;
-  --font-mono: 'IBM Plex Mono', 'Noto Sans Bengali', ui-monospace, monospace;
   --color-night: #0b2447;
   --color-accent-soft: #8cb8ff;
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.1, 1);
@@ -35,12 +32,6 @@ body {
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-}
-
-/* Same reason as tokens.css; Plex Mono's wide space was the worst offender in the chips. */
-html[lang='bn'] {
-  --font-serif: 'Noto Serif Bengali', 'IBM Plex Serif', ui-serif, Georgia, serif;
-  --font-mono: 'Noto Sans Bengali', 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 html[lang='bn'] body {

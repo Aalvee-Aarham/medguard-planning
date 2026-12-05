@@ -113,7 +113,7 @@ function drawCard(c: CaseCardText, seed: number) {
   cv.width = W
   cv.height = H
   const g = cv.getContext('2d')!
-  const font = (w: number, s: number) => `${w} ${s}px "Noto Sans", "Noto Sans Bengali", system-ui, sans-serif`
+  const font = (w: number, s: number) => `${w} ${s}px "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif`
   const rr = (x: number, y: number, w: number, h: number, r: number) => {
     g.beginPath()
     g.roundRect(x, y, w, h, r)

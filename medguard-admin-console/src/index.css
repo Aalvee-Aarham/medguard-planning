@@ -109,7 +109,7 @@ dialog::backdrop {
 
 /* Login scene (A1, M1): shared sky backdrop lives in packages/shared/styles/auth-scene.css. */
 .otp-single {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
   font-size: 1.35rem;
   letter-spacing: 0.45em;
   text-align: center;

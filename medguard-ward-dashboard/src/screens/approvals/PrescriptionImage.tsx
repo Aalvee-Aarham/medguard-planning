@@ -18,12 +18,12 @@ export function PrescriptionImage({ order, patient, active, label }: { order: Me
         <rect x="22" y="16" width="356" height={height - 34} rx="3" fill="#00000014" transform="translate(3 4)" />
         <rect x="22" y="16" width="356" height={height - 34} rx="3" fill="#FFFEF9" />
         {/* Printed letterhead */}
-        <text x="40" y="48" fontSize="17" fontWeight="700" fill="#1D3A6B" fontFamily="Inter, sans-serif">{HOSPITAL}</text>
-        <text x="40" y="66" fontSize="11" fill="#475467" fontFamily="Inter, sans-serif">Neuro Ward B · Dhaka</text>
+        <text x="40" y="48" fontSize="17" fontWeight="700" fill="#1D3A6B">{HOSPITAL}</text>
+        <text x="40" y="66" fontSize="11" fill="#475467">Neuro Ward B · Dhaka</text>
         <line x1="40" y1="78" x2="360" y2="78" stroke="#1D3A6B" strokeWidth="1.5" />
-        <text x="40" y="100" fontSize="11" fill="#7B8BA1" fontFamily="Inter, sans-serif">Name</text>
-        <text x="40" y="124" fontSize="11" fill="#7B8BA1" fontFamily="Inter, sans-serif">Bed</text>
-        <text x="200" y="124" fontSize="11" fill="#7B8BA1" fontFamily="Inter, sans-serif">Date</text>
+        <text x="40" y="100" fontSize="11" fill="#7B8BA1">Name</text>
+        <text x="40" y="124" fontSize="11" fill="#7B8BA1">Bed</text>
+        <text x="200" y="124" fontSize="11" fill="#7B8BA1">Date</text>
         <line x1="80" y1="104" x2="360" y2="104" stroke="#D0D5DD" strokeDasharray="2 3" />
         <line x1="80" y1="128" x2="180" y2="128" stroke="#D0D5DD" strokeDasharray="2 3" />
         <line x1="236" y1="128" x2="360" y2="128" stroke="#D0D5DD" strokeDasharray="2 3" />
@@ -40,7 +40,7 @@ export function PrescriptionImage({ order, patient, active, label }: { order: Me
             <g key={l.id}>
               {active === l.id && <rect x="32" y={y - 26} width="336" height="56" rx="6" fill="#D1E3FF" stroke="#1D5FBF" strokeWidth="2" />}
               <circle cx="50" cy={y - 6} r="10" fill="#1D5FBF" />
-              <text x="50" y={y - 2} fontSize="12" fontWeight="700" fill="#fff" textAnchor="middle" fontFamily="Inter, sans-serif">{i + 1}</text>
+              <text x="50" y={y - 2} fontSize="12" fontWeight="700" fill="#fff" textAnchor="middle">{i + 1}</text>
               <text
                 x="70" y={y} fontSize="18" fill="#1F2A60" fontFamily={HAND}
                 // A messier hand where the AI was unsure.
@@ -57,7 +57,7 @@ export function PrescriptionImage({ order, patient, active, label }: { order: Me
         {/* Signature */}
         <path d={`M240 ${height - 78} c 10 -24, 22 10, 30 -6 s 14 -18, 20 2 s 12 10, 30 -10`} stroke="#1F2A60" strokeWidth="1.8" fill="none" />
         <line x1="230" y1={height - 66} x2="360" y2={height - 66} stroke="#98A2B3" />
-        <text x="232" y={height - 50} fontSize="11" fill="#475467" fontFamily="Inter, sans-serif">{order.prescriber}</text>
+        <text x="232" y={height - 50} fontSize="11" fill="#475467">{order.prescriber}</text>
       </g>
     </svg>
   );
