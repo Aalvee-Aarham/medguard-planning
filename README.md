@@ -317,7 +317,7 @@ Every app builds on its own, and [`build-platform.mjs`](scripts/build-platform.m
 
 The whole codebase mapped by **[graphify](https://docs.graphify.com)**: every component, hook, store and import becomes a node, and related nodes cluster into communities.
 
-<a href="graphify-out/graph.html"><img src="docs/readme/graph-full.png" alt="Knowledge graph of the MedGuard codebase: four large app clusters joined at the centre, with 62 labelled communities" width="100%"></a>
+<a href="graphify-out/GRAPH_REPORT.md"><img src="docs/readme/graph-full.png" alt="Knowledge graph of the MedGuard codebase: four large app clusters joined at the centre, with 62 labelled communities" width="100%"></a>
 
 <div align="center">
 
