@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 210" width="1280" height="210" role="img" aria-label="5 apps on one origin, 202 screens in the plans, 46 thousand lines of TypeScript, 3,400 strings in Bangla, 7 roles with one sign-in, 0 backend servers">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#071631"/><stop offset=".55" stop-color="#0E2A5C"/><stop offset="1" stop-color="#123B7A"/>
+  </linearGradient>
+  <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.2" fill="#8DB4F5" opacity=".18"/>
+  </pattern>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter></defs>
+<style>
+  .card{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .bar{animation:grow .9s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box;transform-origin:center}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<rect width="1280" height="210" rx="22" fill="url(#bg)"/><rect width="1280" height="210" rx="22" fill="url(#dots)"/>
+<g class="card" style="animation-delay:0.10s">
+    <rect x="28" y="34" width="188" height="142" rx="16" fill="#fff" fill-opacity=".05" stroke="#8DB4F5" stroke-opacity=".22"/>
+    <text x="122.0" y="112" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="54" font-weight="700" fill="#fff">5</text>
+    <rect class="bar" style="animation-delay:0.40s" x="94.0" y="126" width="56" height="4" rx="2" fill="#8DB4F5"/>
+    <text x="122.0" y="156" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#9FB3D1">apps, one origin</text>
+  </g><g class="card" style="animation-delay:0.22s">
+    <rect x="232" y="34" width="188" height="142" rx="16" fill="#fff" fill-opacity=".05" stroke="#8DB4F5" stroke-opacity=".22"/>
+    <text x="326.0" y="112" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="54" font-weight="700" fill="#fff">202</text>
+    <rect class="bar" style="animation-delay:0.52s" x="298.0" y="126" width="56" height="4" rx="2" fill="#8DB4F5"/>
+    <text x="326.0" y="156" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#9FB3D1">screens in the plans</text>
+  </g><g class="card" style="animation-delay:0.34s">
+    <rect x="436" y="34" width="188" height="142" rx="16" fill="#fff" fill-opacity=".05" stroke="#8DB4F5" stroke-opacity=".22"/>
+    <text x="530.0" y="112" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="54" font-weight="700" fill="#fff">46k</text>
+    <rect class="bar" style="animation-delay:0.64s" x="502.0" y="126" width="56" height="4" rx="2" fill="#8DB4F5"/>
+    <text x="530.0" y="156" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#9FB3D1">lines of TypeScript</text>
+  </g><g class="card" style="animation-delay:0.46s">
+    <rect x="640" y="34" width="188" height="142" rx="16" fill="#fff" fill-opacity=".05" stroke="#8DB4F5" stroke-opacity=".22"/>
+    <text x="734.0" y="112" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="54" font-weight="700" fill="#fff">3.4k</text>
+    <rect class="bar" style="animation-delay:0.76s" x="706.0" y="126" width="56" height="4" rx="2" fill="#2BB3A3"/>
+    <text x="734.0" y="156" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#9FB3D1">strings in Bangla</text>
+  </g><g class="card" style="animation-delay:0.58s">
+    <rect x="844" y="34" width="188" height="142" rx="16" fill="#fff" fill-opacity=".05" stroke="#8DB4F5" stroke-opacity=".22"/>
+    <text x="938.0" y="112" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="54" font-weight="700" fill="#fff">7</text>
+    <rect class="bar" style="animation-delay:0.88s" x="910.0" y="126" width="56" height="4" rx="2" fill="#F5A524"/>
+    <text x="938.0" y="156" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#9FB3D1">roles, one sign-in</text>
+  </g><g class="card" style="animation-delay:0.70s">
+    <rect x="1048" y="34" width="188" height="142" rx="16" fill="#fff" fill-opacity=".05" stroke="#8DB4F5" stroke-opacity=".22"/>
+    <text x="1142.0" y="112" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="54" font-weight="700" fill="#fff">0</text>
+    <rect class="bar" style="animation-delay:1.00s" x="1114.0" y="126" width="56" height="4" rx="2" fill="#34C38F"/>
+    <text x="1142.0" y="156" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#9FB3D1">backend servers</text>
+  </g>
+</svg>

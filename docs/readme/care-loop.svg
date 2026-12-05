@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 470" width="1280" height="470" role="img" aria-label="The care loop: 1 snap it at home, 2 one scan at admission, 3 safe at the bedside, 4 fall alarm, 5 the control room, 6 home with a plan">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#071631"/><stop offset=".55" stop-color="#0E2A5C"/><stop offset="1" stop-color="#123B7A"/>
+  </linearGradient>
+  <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.2" fill="#8DB4F5" opacity=".18"/>
+  </pattern>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter></defs>
+<style>
+  @keyframes s1{0%,1.4%{opacity:.0}4.9%{opacity:1}14.9%{opacity:0}100%{opacity:0}} @keyframes s2{0%,17.5%{opacity:.0}21.0%{opacity:1}31.0%{opacity:0}100%{opacity:0}} @keyframes s3{0%,33.7%{opacity:.0}37.2%{opacity:1}47.2%{opacity:0}100%{opacity:0}} @keyframes s4{0%,51.3%{opacity:.0}54.8%{opacity:1}64.8%{opacity:0}100%{opacity:0}} @keyframes s5{0%,67.5%{opacity:.0}71.0%{opacity:1}81.0%{opacity:0}100%{opacity:0}} @keyframes s6{0%,83.7%{opacity:.0}87.2%{opacity:1}97.2%{opacity:0}100%{opacity:0}}
+  .flow{stroke-dasharray:6 14;animation:flow 1.2s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-20}}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<rect width="1280" height="470" rx="22" fill="url(#bg)"/><rect width="1280" height="470" rx="22" fill="url(#dots)"/>
+<path d="M240,150 H1040 A80,80 0 0 1 1040,310 H240 A80,80 0 0 1 240,150 Z" fill="none" stroke="#8DB4F5" stroke-opacity=".2" stroke-width="10"/>
+<path class="flow" d="M240,150 H1040 A80,80 0 0 1 1040,310 H240 A80,80 0 0 1 240,150 Z" fill="none" stroke="#8DB4F5" stroke-opacity=".6" stroke-width="2.5"/>
+<circle r="9" fill="#fff" filter="url(#glow)">
+  <animateMotion dur="14.0s" repeatCount="indefinite" path="M240,150 H1040 A80,80 0 0 1 1040,310 H240 A80,80 0 0 1 240,150 Z"/>
+</circle>
+<g transform="translate(640,222) scale(0.62)">
+    <rect x="-40" y="-40" width="80" height="80" rx="20" fill="#1D5FBF"/>
+    <path d="M0,-26 L22,-17 V2 C22,17 11,27 0,32 C-11,27 -22,17 -22,2 V-17 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M0,-8 V16 M-12,4 H12" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  </g>
+<text x="640" y="276" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="18" fill="#8DB4F5">One patient · one record · home → hospital → home</text>
+<g>
+    <circle cx="300" cy="150" r="30" fill="#8DB4F5" opacity="0" style="animation:s1 14.0s linear infinite" filter="url(#glow)"/>
+    <circle cx="300" cy="150" r="22" fill="#0E2A5C" stroke="#8DB4F5" stroke-width="3"/>
+    <text x="300" y="157" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" fill="#fff">1</text>
+    <text x="300" y="76" text-anchor="middle" font-family="'Cascadia Code', SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="12" letter-spacing="1.4" fill="#8DB4F5">HEALTH PROFILE</text>
+    <text x="300" y="100" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#fff">Snap it at home</text>
+    <text x="300" y="122" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#9FB3D1">AI reads the prescription, family confirms</text>
+  </g><g>
+    <circle cx="640" cy="150" r="30" fill="#8DB4F5" opacity="0" style="animation:s2 14.0s linear infinite" filter="url(#glow)"/>
+    <circle cx="640" cy="150" r="22" fill="#0E2A5C" stroke="#8DB4F5" stroke-width="3"/>
+    <text x="640" y="157" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" fill="#fff">2</text>
+    <text x="640" y="76" text-anchor="middle" font-family="'Cascadia Code', SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="12" letter-spacing="1.4" fill="#8DB4F5">DESK + WARD</text>
+    <text x="640" y="100" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#fff">One scan, she's in</text>
+    <text x="640" y="122" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#9FB3D1">QR brings allergies and meds to the bed</text>
+  </g><g>
+    <circle cx="980" cy="150" r="30" fill="#2BB3A3" opacity="0" style="animation:s3 14.0s linear infinite" filter="url(#glow)"/>
+    <circle cx="980" cy="150" r="22" fill="#0E2A5C" stroke="#2BB3A3" stroke-width="3"/>
+    <text x="980" y="157" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" fill="#fff">3</text>
+    <text x="980" y="76" text-anchor="middle" font-family="'Cascadia Code', SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="12" letter-spacing="1.4" fill="#2BB3A3">WARD</text>
+    <text x="980" y="100" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#fff">Safe at the bedside</text>
+    <text x="980" y="122" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#9FB3D1">Overdue · Now · Next, give in two taps</text>
+  </g><g>
+    <circle cx="980" cy="310" r="30" fill="#F0616A" opacity="0" style="animation:s4 14.0s linear infinite" filter="url(#glow)"/>
+    <circle cx="980" cy="310" r="22" fill="#0E2A5C" stroke="#F0616A" stroke-width="3"/>
+    <text x="980" y="317" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" fill="#fff">4</text>
+    <text x="980" y="372" text-anchor="middle" font-family="'Cascadia Code', SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="12" letter-spacing="1.4" fill="#F0616A">WARD + CAMERA</text>
+    <text x="980" y="396" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#fff">Seen when she falls</text>
+    <text x="980" y="418" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#9FB3D1">Full-screen alarm, everyone after 60 s</text>
+  </g><g>
+    <circle cx="640" cy="310" r="30" fill="#F5A524" opacity="0" style="animation:s5 14.0s linear infinite" filter="url(#glow)"/>
+    <circle cx="640" cy="310" r="22" fill="#0E2A5C" stroke="#F5A524" stroke-width="3"/>
+    <text x="640" y="317" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" fill="#fff">5</text>
+    <text x="640" y="372" text-anchor="middle" font-family="'Cascadia Code', SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="12" letter-spacing="1.4" fill="#F5A524">WARD DASHBOARD</text>
+    <text x="640" y="396" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#fff">The control room</text>
+    <text x="640" y="418" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#9FB3D1">Beds, queue, cameras and staff, live</text>
+  </g><g>
+    <circle cx="300" cy="310" r="30" fill="#34C38F" opacity="0" style="animation:s6 14.0s linear infinite" filter="url(#glow)"/>
+    <circle cx="300" cy="310" r="22" fill="#0E2A5C" stroke="#34C38F" stroke-width="3"/>
+    <text x="300" y="317" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" fill="#fff">6</text>
+    <text x="300" y="372" text-anchor="middle" font-family="'Cascadia Code', SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="12" letter-spacing="1.4" fill="#34C38F">HEALTH PROFILE</text>
+    <text x="300" y="396" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#fff">Home, with a plan</text>
+    <text x="300" y="418" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#9FB3D1">Discharge summary lands in her record</text>
+  </g>
+</svg>

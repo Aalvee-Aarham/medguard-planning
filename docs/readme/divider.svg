@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 64" width="1280" height="64" role="img" aria-label="heartbeat divider">
+<style>
+  .ecg{stroke-dasharray:1000;animation:draw 4s linear infinite}
+  @keyframes draw{0%{stroke-dashoffset:1000}70%,100%{stroke-dashoffset:0}}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<path d="M0,40 H540  L570,40 Q580,28 590,40 L602,40 L608,52 L616,-30 L624,66 L630,40 L648,40 Q662,20 676,40 L740,40 H1280" fill="none" stroke="#1D5FBF" stroke-opacity=".18" stroke-width="2"/>
+<path class="ecg" pathLength="1000" d="M0,40 H540  L570,40 Q580,28 590,40 L602,40 L608,52 L616,-30 L624,66 L630,40 L648,40 Q662,20 676,40 L740,40 H1280" fill="none" stroke="#1D5FBF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="MedGuard AI: Connecting bedside safety to human care.">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#071631"/><stop offset=".55" stop-color="#0E2A5C"/><stop offset="1" stop-color="#123B7A"/>
+  </linearGradient>
+  <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.2" fill="#8DB4F5" opacity=".18"/>
+  </pattern>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1D5FBF" stop-opacity=".55"/><stop offset="1" stop-color="#1D5FBF" stop-opacity="0"/></radialGradient>
+</defs>
+<style>
+  .breathe{animation:breathe 6s ease-in-out infinite;transform-origin:1000px 230px}
+  @keyframes breathe{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+  .ecg{stroke-dasharray:1000;animation:draw 3.2s linear infinite}
+  @keyframes draw{0%{stroke-dashoffset:1000;opacity:1}80%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+  .ring{animation:ring 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes ring{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+  .live{animation:blink 1.6s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+  .up{animation:up .9s cubic-bezier(.2,.7,.2,1) both}
+  .d1{animation-delay:.15s} .d2{animation-delay:.35s} .d3{animation-delay:.55s} .d4{animation-delay:.75s}
+  @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<rect width="1280" height="420" rx="22" fill="url(#bg)"/><rect width="1280" height="420" rx="22" fill="url(#dots)"/>
+<ellipse class="breathe" cx="1000" cy="230" rx="300" ry="190" fill="url(#halo)"/>
+
+<g class="up">
+  <rect x="80" y="62" width="330" height="30" rx="6" fill="none" stroke="#8DB4F5" stroke-opacity=".45"/>
+  <text x="96" y="82" font-family="'Cascadia Code', SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#8DB4F5" letter-spacing="1.5">AI WARD ASSISTANT · BANGLADESH</text>
+</g>
+<g class="up d1">
+  <circle class="ring" cx="128" cy="152" r="40" fill="none" stroke="#8DB4F5" stroke-width="2"/>
+  <g transform="translate(128,152) scale(1.0)">
+    <rect x="-40" y="-40" width="80" height="80" rx="20" fill="#1D5FBF"/>
+    <path d="M0,-26 L22,-17 V2 C22,17 11,27 0,32 C-11,27 -22,17 -22,2 V-17 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M0,-8 V16 M-12,4 H12" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text x="190" y="174" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="700" fill="#fff">MedGuard AI</text>
+</g>
+<g class="up d2">
+  <text x="84" y="262" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="44" font-weight="500" fill="#fff">Connecting bedside safety</text>
+  <text x="84" y="316" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="48" fill="#8DB4F5">to human care.</text>
+</g>
+<g class="up d3">
+  <text x="86" y="364" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#9FB3D1">Health Profile · Ward · Ward Dashboard · Admin Console — one calm platform, from home record to hospital bed.</text>
+</g>
+
+<g class="up d4">
+  <rect x="1034" y="62" width="166" height="32" rx="16" fill="#34C38F" fill-opacity=".14" stroke="#34C38F" stroke-opacity=".55"/>
+  <circle class="live" cx="1056" cy="78" r="6" fill="#34C38F"/>
+  <text x="1070" y="84" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#34C38F">4 apps · live demo</text>
+</g>
+
+<path d="M760,238 L790,238 Q800,226 810,238 L822,238 L828,250 L836,168 L844,264 L850,238 L868,238 Q882,218 896,238 L920,238 L950,238 Q960,226 970,238 L982,238 L988,250 L996,168 L1004,264 L1010,238 L1028,238 Q1042,218 1056,238 L1080,238 L1110,238 Q1120,226 1130,238 L1142,238 L1148,250 L1156,168 L1164,264 L1170,238 L1188,238 Q1202,218 1216,238 L1240,238" fill="none" stroke="#8DB4F5" stroke-opacity=".18" stroke-width="3"/>
+<path class="ecg" pathLength="1000" d="M760,238 L790,238 Q800,226 810,238 L822,238 L828,250 L836,168 L844,264 L850,238 L868,238 Q882,218 896,238 L920,238 L950,238 Q960,226 970,238 L982,238 L988,250 L996,168 L1004,264 L1010,238 L1028,238 Q1042,218 1056,238 L1080,238 L1110,238 Q1120,226 1130,238 L1142,238 L1148,250 L1156,168 L1164,264 L1170,238 L1188,238 Q1202,218 1216,238 L1240,238" fill="none" stroke="#8DB4F5" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" filter="url(#glow)"/>
+<circle r="6" fill="#fff" filter="url(#glow)">
+  <animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear" path="M760,238 L790,238 Q800,226 810,238 L822,238 L828,250 L836,168 L844,264 L850,238 L868,238 Q882,218 896,238 L920,238 L950,238 Q960,226 970,238 L982,238 L988,250 L996,168 L1004,264 L1010,238 L1028,238 Q1042,218 1056,238 L1080,238 L1110,238 Q1120,226 1130,238 L1142,238 L1148,250 L1156,168 L1164,264 L1170,238 L1188,238 Q1202,218 1216,238 L1240,238"/>
+</circle>
+<text x="1126" y="300" font-family="'Cascadia Code', SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="16" fill="#9FB3D1">♥ <tspan fill="#fff" font-weight="700">72</tspan> bpm</text>
+<text x="760" y="300" font-family="'Cascadia Code', SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="16" fill="#9FB3D1">SpO₂ <tspan fill="#fff" font-weight="700">98</tspan>%</text>
+<text x="900" y="300" font-family="'Cascadia Code', SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="16" fill="#9FB3D1">BP <tspan fill="#fff" font-weight="700">120/80</tspan></text>
+</svg>
