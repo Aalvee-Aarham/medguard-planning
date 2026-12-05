@@ -489,16 +489,6 @@ Each app folder has the same shape: `src/{app,components,screens,state,mock,i18n
 
 <br>
 
-## 👥 Team O(1)
-
-| | Built |
-|---|---|
-| **Arko** | 🧑‍⚕️ Health Profile |
-| **Anamika** · **Arna** | 🩺 Ward app · 🖥 Ward Dashboard |
-| **Aalvee** | ⚙️ Admin Console |
-
-<br>
-
 <a id="links"></a>
 
 ## 🔗 All the links
