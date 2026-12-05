@@ -44,7 +44,7 @@ export function A2Overview() {
 
   return (
     <div>
-      <PageHeader screenId="A2" eyebrow={activeHospital.name} title={t('a2.title')} subtitle={t('a2.subtitle')} />
+      <PageHeader hero screenId="A2" eyebrow={activeHospital.name} title={t('a2.title')} subtitle={t('a2.subtitle')} />
 
       {loading ? (
         <PageSkeleton />

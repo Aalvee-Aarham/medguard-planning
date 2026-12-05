@@ -1,11 +1,23 @@
 @import 'tailwindcss';
 @import '../../packages/shared/styles/tokens.css';
 
+/* Landing page type and colour: editorial sans + light serif + mono labels, in MedGuard's blues
+   (deep navy sections, brand-blue buttons and accents, white sections). */
+@theme {
+  --font-sans: 'IBM Plex Sans', 'Noto Sans Bengali', system-ui, sans-serif;
+  --font-serif: 'IBM Plex Serif', 'Noto Serif Bengali', ui-serif, Georgia, serif;
+  --font-mono: 'IBM Plex Mono', 'Noto Sans Bengali', ui-monospace, monospace;
+  --color-night: #0b2447;
+  --color-accent-soft: #8cb8ff;
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
 html {
-  background: var(--color-page);
+  background: #fff;
   scroll-behavior: smooth;
-  scroll-padding-top: 84px;
+  scroll-padding-top: 80px;
   -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -17,13 +29,18 @@ html {
 body {
   font-family: var(--font-sans);
   color: var(--color-ink-900);
-  background: var(--color-page);
+  background: #fff;
   font-size: calc(16px * var(--ts));
-  line-height: calc(24px * var(--ts));
-  font-variant-numeric: tabular-nums;
+  line-height: calc(26px * var(--ts));
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Same reason as tokens.css; Plex Mono's wide space was the worst offender in the chips. */
+html[lang='bn'] {
+  --font-serif: 'Noto Serif Bengali', 'IBM Plex Serif', ui-serif, Georgia, serif;
+  --font-mono: 'Noto Sans Bengali', 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 html[lang='bn'] body {
@@ -33,722 +50,196 @@ html[lang='bn'] body {
 
 :focus-visible {
   outline: 2px solid var(--color-primary-600);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+.on-dark :focus-visible {
+  outline-color: var(--color-accent-soft);
 }
 
 @layer components {
-  .hero-doorway-shell {
-    container-type: inline-size;
-    inline-size: 100%;
-  }
-
-  .hero-doorway {
-    --hero-stage-h: clamp(480px, 94svh, 920px);
-    --hero-ring-r: calc(min(100cqi, var(--hero-stage-h)) * 0.185);
-    --hero-center-y: max(calc(144px + var(--hero-ring-r) * 0.95), calc(var(--hero-stage-h) * 0.345));
-    --hero-dial-bottom: calc(
-      var(--hero-center-y) +
-      max(calc(var(--hero-ring-r) * 1.02), calc(var(--hero-ring-r) * 0.865 + 15px))
-    );
-    --hero-dial-gap: clamp(8px, 1.2svh, 14px);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(calc(var(--hero-dial-bottom) + var(--hero-dial-gap)), auto) auto;
-    align-content: start;
-  }
-
-  @media (min-width: 768px) {
-    .hero-doorway {
-      --hero-ring-r: calc(min(100cqi, var(--hero-stage-h)) * 0.215);
-      --hero-center-y: max(calc(112px + var(--hero-ring-r) * 0.95), calc(var(--hero-stage-h) * 0.365));
-      --hero-dial-bottom: calc(
-        var(--hero-center-y) +
-        max(calc(var(--hero-ring-r) * 1.02), calc(var(--hero-ring-r) * 0.865 + 18px))
-      );
-    }
-  }
-
-  .hero-dial-probe {
-    inline-size: var(--hero-ring-r);
-    block-size: var(--hero-center-y);
-  }
-
-  .portal-grid-bg {
-    background-color: var(--color-page);
-    background-image:
-      radial-gradient(ellipse 60% 45% at 86% 14%, color-mix(in oklab, var(--color-primary-100) 82%, transparent) 0%, transparent 62%),
-      radial-gradient(ellipse 48% 40% at 10% 34%, color-mix(in oklab, var(--color-primary-50) 92%, transparent) 0%, transparent 58%),
-      linear-gradient(to right, color-mix(in oklab, var(--color-border-subtle) 35%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in oklab, var(--color-border-subtle) 35%, transparent) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-  }
-
-  .portal-card {
-    background: color-mix(in oklab, var(--color-surface) 86%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid color-mix(in oklab, var(--color-border-subtle) 78%, white);
-    border-radius: var(--radius-card);
-    box-shadow: 0 12px 32px -16px rgb(15 27 45 / 0.1);
-  }
-
-  .portal-glass-stage {
-    background: linear-gradient(
-      145deg,
-      color-mix(in oklab, var(--color-surface) 78%, transparent) 0%,
-      color-mix(in oklab, var(--color-primary-50) 58%, transparent) 100%
-    );
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgb(255 255 255 / 0.85);
-    box-shadow:
-      inset 0 1px 1px rgb(255 255 255 / 0.9),
-      0 14px 36px -14px rgb(15 27 45 / 0.12);
-  }
-
-  .parallax-layer {
-    will-change: transform;
-  }
-
-  .parallax-edge-ruler-left {
-    background-image:
-      repeating-linear-gradient(
-        to bottom,
-        color-mix(in oklab, var(--color-primary-600) 24%, transparent) 0px,
-        color-mix(in oklab, var(--color-primary-600) 24%, transparent) 1px,
-        transparent 1px,
-        transparent 24px
-      ),
-      repeating-linear-gradient(
-        to bottom,
-        color-mix(in oklab, var(--color-primary-600) 42%, transparent) 0px,
-        color-mix(in oklab, var(--color-primary-600) 42%, transparent) 1.5px,
-        transparent 1.5px,
-        transparent 120px
-      );
-    background-size: 8px 100%, 16px 100%;
-    background-position: left top, left top;
-    background-repeat: repeat-y;
-  }
-
-  .parallax-edge-ruler-right {
-    background-image:
-      repeating-linear-gradient(
-        to bottom,
-        color-mix(in oklab, var(--color-primary-600) 24%, transparent) 0px,
-        color-mix(in oklab, var(--color-primary-600) 24%, transparent) 1px,
-        transparent 1px,
-        transparent 24px
-      ),
-      repeating-linear-gradient(
-        to bottom,
-        color-mix(in oklab, var(--color-primary-600) 42%, transparent) 0px,
-        color-mix(in oklab, var(--color-primary-600) 42%, transparent) 1.5px,
-        transparent 1.5px,
-        transparent 120px
-      );
-    background-size: 8px 100%, 16px 100%;
-    background-position: right top, right top;
-    background-repeat: repeat-y;
-  }
-
-  .portal-door {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-card);
-    transition: border-color 180ms ease-out, box-shadow 220ms ease-out, transform 300ms ease-out;
-  }
-
-  .portal-door:hover,
-  .portal-door:focus-within {
-    border-color: var(--color-primary-600);
-    box-shadow: var(--shadow-float);
-  }
-
   .portal-btn-press {
-    transition: background-color 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out, scale 180ms ease-out;
+    transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out, scale 180ms ease-out;
   }
-
   .portal-btn-press:active {
     scale: 0.985;
   }
 
-  .portal-pill-shell {
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.74) 0%, rgb(238 245 255 / 0.56) 100%);
-    backdrop-filter: blur(24px) saturate(185%);
-    -webkit-backdrop-filter: blur(24px) saturate(185%);
-    border: 1px solid rgb(255 255 255 / 0.82);
-    box-shadow:
-      inset 0 1px 1px rgb(255 255 255 / 0.92),
-      inset 0 -1px 0 rgb(29 95 191 / 0.08),
-      0 0 0 1px rgb(29 95 191 / 0.09),
-      0 12px 32px -10px rgb(15 27 45 / 0.15);
-    transition: transform 240ms ease-out, box-shadow 240ms ease-out, background 240ms ease-out;
-  }
-
-  .portal-glass-btn {
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.82) 0%, rgb(238 245 255 / 0.66) 100%);
-    backdrop-filter: blur(16px) saturate(175%);
-    -webkit-backdrop-filter: blur(16px) saturate(175%);
-    border: 1px solid rgb(255 255 255 / 0.9);
-    box-shadow:
-      inset 0 1px 1px rgb(255 255 255 / 0.95),
-      0 0 0 1px rgb(29 95 191 / 0.12),
-      0 6px 18px -6px rgb(15 27 45 / 0.12);
-  }
-
-  .portal-glass-btn:hover,
-  .portal-glass-btn:focus-visible {
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.95) 0%, rgb(234 242 253 / 0.86) 100%);
-    border-color: rgb(255 255 255 / 0.98);
-    box-shadow:
-      inset 0 1px 1px rgb(255 255 255 / 0.98),
-      0 0 0 1px rgb(29 95 191 / 0.32),
-      0 8px 20px -6px rgb(29 95 191 / 0.18);
-  }
-
-  .portal-glass-btn-locked {
-    background: rgb(255 255 255 / 0.48);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgb(255 255 255 / 0.72);
-    box-shadow: 0 0 0 1px rgb(15 27 45 / 0.07);
-  }
-
-  .portal-header {
-    background: color-mix(in oklab, var(--color-surface) 92%, transparent);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--color-border-subtle);
-  }
-
-  .portal-progress {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: var(--color-primary-600);
-    transform-origin: 0 50%;
-    transform: scaleX(0);
-    z-index: 60;
-    pointer-events: none;
-  }
-
-  .ecg-sweep {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-  }
-
-  /* Rx ruled clinical paper style (warm parchment tint while keeping crisp dark-ink readability) */
-  .rx-paper {
-    background-color: #fcfbf7;
-    background-image: repeating-linear-gradient(
-      to bottom,
-      transparent 0px,
-      transparent 29px,
-      color-mix(in oklab, var(--color-primary-100) 70%, transparent) 30px
-    );
-  }
-
-  .rx-handwriting {
-    font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', ui-serif, Georgia, serif;
+  /* Small monospace label in a hairline box ("Why MedGuard", "Care loop", ...) */
+  .chip-mono {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    border: 1px solid color-mix(in oklab, currentColor 28%, transparent);
+    border-radius: 3px;
+    padding: 2px 8px;
+    font-family: var(--font-mono);
+    font-size: calc(12px * var(--ts));
+    line-height: 1.6;
     letter-spacing: 0.01em;
   }
 
-  /* 3D Isometric Exploded Bed Stage */
-  .iso-stage {
-    --explode: 0.92;
-    perspective: 1200px;
+  /* Display type. Bangla gets a little more line height for its matras. */
+  .display {
+    font-size: clamp(2.4rem, 6vw, 5.6rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+  .display-2 {
+    font-size: clamp(1.9rem, 3.8vw, 3.4rem);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+  }
+  html[lang='bn'] .display,
+  html[lang='bn'] .display-2 {
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+  /* Hero headline only: tight Bangla lines; padding (cancelled by margin) keeps vowel signs inside the mask's clip. */
+  html[lang='bn'] .display .mask-line {
+    font-size: 0.9em; /* Bangla glyphs run larger; this matches the English headline's width */
+    line-height: 1.05;
+    padding-block: 0.2em;
+    margin-block: -0.2em;
   }
 
-  .iso-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    transform-style: preserve-3d;
+  /* Headline lines slide up out of a mask once, on load */
+  .mask-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+  }
+  .mask-line > span {
+    display: inline-block;
+    animation: rise 1.2s var(--ease-out-soft) both;
+  }
+  .mask-line.d2 > span { animation-delay: 0.12s; }
+  .fade-in { animation: fade-in 1.2s 0.35s ease-out both; }
+
+  /* Hero video drifts slower than the page and the copy fades as you scroll away (--hp: 0..1) */
+  .hero-media {
+    transform: translate3d(0, calc(var(--hp, 0) * 22vh), 0) scale(calc(1.04 + var(--hp, 0) * 0.08));
+    will-change: transform;
+  }
+  .hero-copy {
+    opacity: calc(1 - var(--hp, 0) * 1.6);
+    transform: translate3d(0, calc(var(--hp, 0) * -6vh), 0);
   }
 
-  .iso-plate {
-    position: relative;
-    border-radius: var(--radius-card);
-    border: 1px solid var(--color-border-subtle);
-    border-bottom-width: 4px;
-    background: color-mix(in oklab, var(--color-surface) 95%, transparent);
-    box-shadow: 0 10px 24px -10px rgb(15 27 45 / 0.14);
-    transform: translateY(calc(var(--plate-offset, 0px) * var(--explode)));
-    transition:
-      border-color 200ms ease-out,
-      box-shadow 240ms ease-out,
-      opacity 200ms ease-out,
-      transform 460ms ease-out;
+  /* Paragraph that fills in word by word as it scrolls past (--on = words lit so far) */
+  .fill-text > span {
+    opacity: clamp(0.18, calc(var(--on, 999) - var(--i)), 1);
+    transition: opacity 120ms linear;
   }
 
-  @media (min-width: 640px) {
-    .iso-scene {
-      transform: rotateX(24deg) rotateY(-12deg) rotateZ(4deg);
-      transform-style: preserve-3d;
-      transition: transform 420ms ease-out;
-    }
-
-    .iso-plate {
-      transform: translate3d(
-        calc(var(--plate-x, 0px) * var(--explode)),
-        calc(var(--plate-offset, 0px) * var(--explode)),
-        calc(var(--plate-z, 0px) * var(--explode))
-      );
-    }
-
-    .iso-plate:nth-child(1) {
-      --plate-x: -8px;
-      --plate-offset: -10px;
-      --plate-z: 56px;
-    }
-    .iso-plate:nth-child(2) {
-      --plate-x: -2px;
-      --plate-offset: -2px;
-      --plate-z: 28px;
-    }
-    .iso-plate:nth-child(3) {
-      --plate-x: 4px;
-      --plate-offset: 6px;
-      --plate-z: 0px;
-    }
-    .iso-plate:nth-child(4) {
-      --plate-x: 10px;
-      --plate-offset: 14px;
-      --plate-z: -24px;
-    }
+  /* Things that ease in when they scroll into view (.in is added once) */
+  .appear {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition: opacity 0.9s ease-out, transform 1.1s var(--ease-out-soft);
+    transition-delay: calc(var(--d, 0) * 90ms);
   }
-
-  /* Care stage scoped View Transitions */
-  .care-stage-body {
-    view-transition-name: care-stage-body;
-  }
-
-  /* Reusable smooth entry container (paired with top-level @starting-style) */
-  .stage-enter {
+  .appear.in {
     opacity: 1;
-    translate: 0 0;
+    transform: none;
+  }
+
+  /* App screenshots: a slow, small zoom on hover */
+  .shot img {
+    transition: transform 1.2s var(--ease-out-soft);
+  }
+  .shot:hover img,
+  .shot:focus-within img {
+    transform: scale(1.035);
+  }
+
+  /* Care loop line art */
+  .loop-svg [data-draw] {
+    stroke-dasharray: 1 1;
+  }
+  .loop-beat {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: beat 1.4s ease-in-out infinite;
+  }
+
+  /* Try-it demos */
+  .stage-enter {
     transition: opacity 280ms ease-out, translate 340ms ease-out;
   }
-
   .token-pop {
-    opacity: 1;
-    scale: 1;
-    translate: 0 0;
     transition: opacity 240ms ease-out, scale 320ms ease-out, translate 260ms ease-out;
   }
-}
-
-/* Keep @starting-style top-level/unscoped for reliable CSS entry transitions */
-@starting-style {
-  .stage-enter {
-    opacity: 0;
-    translate: 0 12px;
-  }
-
-  .token-pop {
-    opacity: 0;
-    scale: 0.92;
-    translate: 0 8px;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .portal-door {
-    transition:
-      border-color 180ms ease-out,
-      box-shadow 220ms ease-out,
-      transform 420ms linear(0, 0.45 16%, 1.06 42%, 0.98 68%, 1);
-  }
-
-  .portal-door:hover,
-  .portal-door:focus-within {
-    transform: translateY(-4px);
-  }
-
-  .iso-plate {
-    transition:
-      border-color 200ms ease-out,
-      box-shadow 240ms ease-out,
-      opacity 220ms ease-out,
-      scale 280ms ease-out,
-      translate 280ms ease-out,
-      transform 560ms linear(0, 0.48 16%, 1.05 42%, 0.98 70%, 1);
-  }
-
-  .iso-plate.is-active {
-    scale: 1.02;
-    translate: 0 -2px;
-  }
-
-  @media (min-width: 640px) {
-    .iso-plate.is-active {
-      scale: 1.035;
-      translate: 6px -4px;
-    }
-  }
-
-  .stage-enter {
-    transition:
-      opacity 260ms ease-out,
-      translate 400ms linear(0, 0.5 18%, 1.04 45%, 0.99 72%, 1);
-  }
-
-  .token-pop {
-    transition:
-      opacity 220ms ease-out,
-      scale 380ms linear(0, 0.45 15%, 1.08 38%, 0.98 66%, 1),
-      translate 300ms ease-out;
-  }
-
-  .ecg-sweep {
-    animation: portal-ecg-draw 3.8s linear infinite;
-  }
-
-  @keyframes portal-ecg-draw {
-    0% {
-      stroke-dashoffset: 1;
-      opacity: 0.25;
-    }
-    50% {
-      opacity: 0.72;
-    }
-    100% {
-      stroke-dashoffset: 0;
-      opacity: 0.25;
-    }
-  }
-
-  @keyframes voice-bar {
-    0%,
-    100% {
-      transform: scaleY(0.32);
-    }
-    50% {
-      transform: scaleY(1);
-    }
-  }
-
   .voice-bar {
     transform-origin: center;
     animation: voice-bar 0.55s ease-in-out infinite;
   }
-
-  @keyframes scan-sweep-y {
-    0% {
-      transform: translateY(0%);
-      opacity: 0.15;
-    }
-    18% {
-      opacity: 0.95;
-    }
-    82% {
-      opacity: 0.95;
-    }
-    100% {
-      transform: translateY(380%);
-      opacity: 0.15;
-    }
-  }
-
   .scan-beam {
-    animation: scan-sweep-y 2.4s ease-in-out infinite;
+    animation: scan-sweep-y 0.9s ease-in-out;
   }
-
-  @keyframes ring-countdown {
-    0% {
-      stroke-dashoffset: 0;
-    }
-    100% {
-      stroke-dashoffset: 138;
-    }
+  .rx-paper {
+    background-color: #fcfbf7;
+    background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 29px, color-mix(in oklab, var(--color-primary-100) 70%, transparent) 30px);
   }
-
-  .countdown-ring {
-    stroke-dasharray: 138;
-    stroke-dashoffset: 0;
-    animation: ring-countdown 4.5s linear infinite;
+  .rx-handwriting {
+    font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', ui-serif, Georgia, serif;
   }
+}
 
-  @keyframes pulse-halo {
-    0%,
-    100% {
-      transform: scale(1);
-      opacity: 0.7;
-    }
-    50% {
-      transform: scale(1.45);
-      opacity: 0;
-    }
-  }
+@starting-style {
+  .stage-enter { opacity: 0; translate: 0 12px; }
+  .token-pop { opacity: 0; scale: 0.92; translate: 0 8px; }
+}
 
-  .pulse-halo {
-    animation: pulse-halo 2.2s ease-out infinite;
-  }
+@keyframes rise {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes beat {
+  0%, 55%, 100% { transform: scale(1); }
+  18% { transform: scale(1.25); }
+  34% { transform: scale(0.94); }
+}
+@keyframes voice-bar {
+  0%, 100% { transform: scaleY(0.32); }
+  50% { transform: scaleY(1); }
+}
+@keyframes scan-sweep-y {
+  from { transform: translateY(0); opacity: 0.9; }
+  to { transform: translateY(2400%); opacity: 0.2; }
+}
 
-  /* WCAG 2.2.2 Pause mechanism turns off continuous decorative animations */
-  .is-paused .scan-beam,
-  .is-paused .countdown-ring,
-  .is-paused .pulse-halo,
-  .is-paused .ecg-sweep,
-  .is-paused .voice-bar {
-    animation-play-state: paused !important;
-  }
-
-  /* Native CSS Scroll-Driven Animations (gated on animation-timeline + animation-range) */
-  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
-    @keyframes progress-grow {
-      from {
-        transform: scaleX(0);
-      }
-      to {
-        transform: scaleX(1);
-      }
-    }
-
-    .portal-progress {
-      animation: progress-grow auto linear both;
-      animation-timeline: scroll(block root);
-      animation-range: 0% 100%;
-    }
-
-    @keyframes pill-tighten {
-      from {
-        transform: scale(1);
-        box-shadow: 0 10px 30px -12px rgb(15 27 45 / 0.14);
-      }
-      to {
-        transform: scale(0.975);
-        box-shadow: 0 14px 36px -10px rgb(15 27 45 / 0.22);
-      }
-    }
-
-    .portal-pill-shell {
-      animation: pill-tighten auto linear both;
-      animation-timeline: scroll(block root);
-      animation-range: 0px 160px;
-    }
-
-    @keyframes parallax-wash-shift {
-      from {
-        transform: translate3d(0, 0, 0);
-      }
-      to {
-        transform: translate3d(0, -10vh, 0);
-      }
-    }
-
-    @keyframes parallax-grid-shift {
-      from {
-        transform: translate3d(0, 0, 0);
-      }
-      to {
-        transform: translate3d(0, -18vh, 0);
-      }
-    }
-
-    @keyframes parallax-arcs-shift {
-      from {
-        transform: translate3d(0, 0, 0);
-      }
-      to {
-        transform: translate3d(0, -28vh, 0);
-      }
-    }
-
-    @keyframes parallax-orbs-shift {
-      from {
-        transform: translate3d(0, 0, 0);
-      }
-      to {
-        transform: translate3d(0, -42vh, 0);
-      }
-    }
-
-    @keyframes hero-canvas-drift {
-      from {
-        transform: translate3d(0, 0, 0) scale(1);
-        opacity: 1;
-      }
-      to {
-        transform: translate3d(0, -64px, 0) scale(0.96);
-        opacity: 0.2;
-      }
-    }
-
-    .parallax-layer-wash {
-      animation: parallax-wash-shift auto linear both;
-      animation-timeline: scroll(block root);
-      animation-range: 0% 100%;
-    }
-
-    .parallax-layer-grid {
-      animation: parallax-grid-shift auto linear both;
-      animation-timeline: scroll(block root);
-      animation-range: 0% 100%;
-    }
-
-    .parallax-layer-arcs {
-      animation: parallax-arcs-shift auto linear both;
-      animation-timeline: scroll(block root);
-      animation-range: 0% 100%;
-    }
-
-    .parallax-layer-orbs {
-      animation: parallax-orbs-shift auto linear both;
-      animation-timeline: scroll(block root);
-      animation-range: 0% 100%;
-    }
-
-    .hero-canvas-parallax {
-      animation: hero-canvas-drift auto linear both;
-      animation-timeline: scroll(block root);
-      animation-range: 0px 92vh;
+/* Sections fade up as they scroll in (browsers without scroll timelines just show them) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
     }
   }
-
-  /* Fallback parallax driven by --scroll-progress when scroll-timeline is unsupported */
-  @supports not ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
-    .parallax-layer-wash {
-      transform: translate3d(0, calc(var(--scroll-progress, 0) * -10vh), 0);
-    }
-    .parallax-layer-grid {
-      transform: translate3d(0, calc(var(--scroll-progress, 0) * -18vh), 0);
-    }
-    .parallax-layer-arcs {
-      transform: translate3d(0, calc(var(--scroll-progress, 0) * -28vh), 0);
-    }
-    .parallax-layer-orbs {
-      transform: translate3d(0, calc(var(--scroll-progress, 0) * -42vh), 0);
-    }
-  }
-
-  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
-    .iso-stage {
-      view-timeline: --exploded block;
-    }
-
-    @keyframes iso-unfold-1 {
-      from {
-        transform: translate3d(0, 26px, 0) scale(0.96);
-        opacity: 0.78;
-      }
-      to {
-        transform: translate3d(-8px, -10px, 56px) scale(1);
-        opacity: 1;
-      }
-    }
-    @keyframes iso-unfold-2 {
-      from {
-        transform: translate3d(0, 10px, 0) scale(0.97);
-        opacity: 0.84;
-      }
-      to {
-        transform: translate3d(-2px, -2px, 28px) scale(1);
-        opacity: 1;
-      }
-    }
-    @keyframes iso-unfold-3 {
-      from {
-        transform: translate3d(0, -6px, 0) scale(0.98);
-        opacity: 0.9;
-      }
-      to {
-        transform: translate3d(4px, 6px, 0px) scale(1);
-        opacity: 1;
-      }
-    }
-    @keyframes iso-unfold-4 {
-      from {
-        transform: translate3d(0, -20px, 0) scale(0.99);
-        opacity: 0.92;
-      }
-      to {
-        transform: translate3d(10px, 14px, -24px) scale(1);
-        opacity: 1;
-      }
-    }
-
-    @media (min-width: 640px) {
-      .iso-stage .iso-plate:nth-child(1) {
-        animation: iso-unfold-1 auto ease-out both;
-        animation-timeline: --exploded;
-        animation-range: entry 8% cover 42%;
-      }
-      .iso-stage .iso-plate:nth-child(2) {
-        animation: iso-unfold-2 auto ease-out both;
-        animation-timeline: --exploded;
-        animation-range: entry 8% cover 42%;
-      }
-      .iso-stage .iso-plate:nth-child(3) {
-        animation: iso-unfold-3 auto ease-out both;
-        animation-timeline: --exploded;
-        animation-range: entry 8% cover 42%;
-      }
-      .iso-stage .iso-plate:nth-child(4) {
-        animation: iso-unfold-4 auto ease-out both;
-        animation-timeline: --exploded;
-        animation-range: entry 8% cover 42%;
-      }
-    }
-
-    @keyframes section-scroll-reveal {
-      from {
-        opacity: 0.38;
-        transform: translate3d(0, 22px, 0);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-      }
-    }
-
-    .scroll-reveal-section {
-      animation: section-scroll-reveal auto ease-out both;
-      animation-timeline: view(block);
-      animation-range: entry 0% cover 24%;
-    }
-  }
+}
+@keyframes reveal-up {
+  from { opacity: 0; translate: 0 28px; }
+  to { opacity: 1; translate: 0 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .portal-btn-press:active { scale: none; }
+  .mask-line > span,
+  .fade-in,
+  .loop-beat,
+  .voice-bar,
+  .scan-beam { animation: none; }
+  .hero-media,
+  .hero-copy { transform: none; opacity: 1; }
+  .appear { opacity: 1; transform: none; transition: none; }
+  .shot img { transition: none; }
+  .shot:hover img,
+  .shot:focus-within img { transform: none; }
   .stage-enter,
-  .token-pop,
-  .iso-plate,
-  .iso-scene,
-  .portal-door,
-  .parallax-layer,
-  .hero-canvas-parallax,
-  .scroll-reveal-section {
-    translate: none !important;
-    scale: none !important;
-    transform: none !important;
-    animation: none !important;
-    opacity: 1 !important;
-  }
-
-  .stage-enter,
-  .token-pop {
-    transition-duration: 100ms;
-  }
-
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .portal-header,
-  .portal-pill-shell,
-  .portal-glass-btn,
-  .portal-glass-btn-locked,
-  .portal-card,
-  .portal-glass-stage {
-    background: var(--color-surface);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
+  .token-pop { transition-duration: 1ms; }
 }

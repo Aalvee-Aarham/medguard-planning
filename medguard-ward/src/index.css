@@ -1,75 +1,10 @@
 @import 'tailwindcss';
 
-/* MedGuard theme: identical in all 4 apps. Use only these tokens. */
-@theme {
-  --color-*: initial;
-  --color-primary-700: #174c99;
-  --color-primary-600: #1d5fbf;
-  --color-primary-100: #d6e6fb;
-  --color-primary-50: #eaf2fd;
-  --color-page: #f5f8fc;
-  --color-surface: #ffffff;
-  --color-ink-900: #0f1b2d;
-  --color-ink-700: #475467;
-  --color-ink-500: #5b6b80;
-  --color-border-input: #7b8ba1;
-  --color-border-subtle: #e3e9f1;
-  --color-danger-text: #b42318;
-  --color-danger-bg: #fef3f2;
-  --color-danger-border: #fda29b;
-  --color-warning-text: #b54708;
-  --color-warning-bg: #fffaeb;
-  --color-warning-border: #fec84b;
-  --color-check-text: #93370d;
-  --color-check-bg: #fef0c7;
-  --color-success-text: #067647;
-  --color-success-bg: #ecfdf3;
-  --color-success-border: #75e0a7;
-  --color-neutral-text: #344054;
-  /* Dose and approval colours, so no two flags share one: overdue dark orange, due now yellow (darkened to pass AA),
-     awaiting approval teal. High fall risk uses danger red. */
-  --color-overdue-text: #c4320a;
-  --color-overdue-bg: #fef6ee;
-  --color-overdue-border: #f9dbaf;
-  --color-due-text: #a15c07;
-  --color-due-bg: #fefbe8;
-  --color-due-border: #fde272;
-  --color-approval-text: #0e7090;
-  --color-approval-bg: #ecfdff;
-  --color-approval-border: #a5f0fc;
-  --color-neutral-bg: #f2f4f7;
-  --color-white: #ffffff;
-  --color-transparent: transparent;
-
-  --font-sans: 'Noto Sans', 'Noto Sans Bengali', system-ui, sans-serif;
-
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-sheet: 16px;
-
-  --shadow-bar: 0 1px 3px rgba(15, 27, 45, 0.08);
-  --shadow-float: 0 8px 24px rgba(15, 27, 45, 0.12);
-
-  /* Spacing: 4 8 12 16 24 32 48 64 only. Tailwind's 4px base gives p-1 p-2 p-3 p-4 p-6 p-8 p-12 p-16. */
-  --spacing: 4px;
-
-  --text-caption: calc(12px * var(--ts, 1));
-  --text-caption--line-height: calc(16px * var(--ts, 1));
-  --text-small: calc(14px * var(--ts, 1));
-  --text-small--line-height: calc(20px * var(--ts, 1));
-  --text-body: calc(16px * var(--ts, 1));
-  --text-body--line-height: calc(24px * var(--ts, 1));
-  --text-h3: calc(18px * var(--ts, 1));
-  --text-h3--line-height: calc(26px * var(--ts, 1));
-  --text-h2: calc(20px * var(--ts, 1));
-  --text-h2--line-height: calc(28px * var(--ts, 1));
-  --text-h1: calc(24px * var(--ts, 1));
-  --text-h1--line-height: calc(32px * var(--ts, 1));
-  --text-display: calc(28px * var(--ts, 1));
-  --text-display--line-height: calc(36px * var(--ts, 1));
-
-  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
-}
+@import '../../packages/shared/styles/tokens.css';
+@import '../../packages/shared/styles/auth-scene.css';
+@import '../../packages/shared/styles/hero-band.css';
+@import '../../packages/shared/styles/lock.css';
+@import '../../packages/shared/styles/shell.css';
 
 /* Text size setting (S9): --ts scales every type token, not the layout.
    Controls use min-height, so they grow with the text. 200% must not break layouts. */
@@ -241,14 +176,10 @@ html.reduce-motion *::after {
   background: repeating-linear-gradient(180deg, transparent 0 27px, #e3e9f1 27px 28px), #fffdf7;
 }
 
-/* Frosted sticky top bar (AI_LOG D4): stays readable, falls back to solid white */
+/* Sticky top bar: solid white with the bar shadow, the same in all four apps (was frosted, AI_LOG D4; flat since 2026-12-05) */
 .frost {
-  background: rgba(255, 255, 255, 0.86);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .frost { background: #fff; }
+  background: var(--color-surface);
+  box-shadow: var(--shadow-bar);
 }
 
 /* Route change: content settles in (150 ms). Safety surfaces render outside <main> and are never animated. */
@@ -313,129 +244,30 @@ html.growing .rise > * { animation: none; }
 ::view-transition-new(root) { animation: none; }
 ::view-transition-group(patient-hero) { animation-duration: 280ms; }
 
-/* ---- Home hero. Ward only (user, 2026-11-30): soft depth, glass and decorative motion are allowed here.
-   Safety surfaces (status line, dose list, Give) sit on top and never move. Global reduce-motion rule above stops all of it. ---- */
-.hero-aurora {
-  background:
-    radial-gradient(120% 90% at 0% 0%, var(--color-primary-50), transparent 60%),
-    linear-gradient(180deg, var(--color-page), var(--color-surface));
-  isolation: isolate;
-}
-.hero-aurora .blob {
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  filter: blur(64px);
-  opacity: 0.6;
-  animation: blob-drift 22s ease-in-out infinite alternate;
-}
-.hero-aurora .blob-a { background: color-mix(in oklab, var(--color-primary-600) 45%, transparent); }
-.hero-aurora .blob-b { background: color-mix(in oklab, var(--color-success-border) 55%, transparent); animation-duration: 28s; animation-delay: -6s; }
-.hero-aurora .blob-c { background: color-mix(in oklab, var(--color-primary-100) 90%, transparent); animation-duration: 18s; animation-delay: -12s; }
-@keyframes blob-drift {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(6%, 10%, 0) scale(1.12); }
-  100% { transform: translate3d(-8%, -4%, 0) scale(0.94); }
-}
-.hero-grid {
-  background-image: radial-gradient(color-mix(in oklab, var(--color-primary-600) 18%, transparent) 1px, transparent 1.2px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(70% 90% at 70% 40%, #000 20%, transparent 75%);
-}
-/* Soft light under the pointer; --hx/--hy are written straight to the element (no React renders) */
-.hero-glow {
-  background: radial-gradient(360px circle at var(--hx, -999px) var(--hy, -999px), color-mix(in oklab, var(--color-primary-600) 9%, transparent), transparent 70%);
-}
-/* A short bright segment sweeps along the heartbeat line forever (path has pathLength="1") */
-.ecg-sweep {
-  stroke-dasharray: 0.08 0.92;
-  animation: ecg-sweep 5.2s linear infinite;
-}
-@keyframes ecg-sweep {
-  to { stroke-dashoffset: -1; }
-}
+/* Flat cards, the same in all four apps (theme prompt §2; user decision 2026-12-05). Names kept so screens did not need edits;
+   .depth no longer adds a shadow: only floating things (sheets, menus, dialogs, sticky bars) have one. */
 .glass {
-  background: linear-gradient(150deg, color-mix(in oklab, var(--color-white) 88%, transparent), color-mix(in oklab, var(--color-white) 64%, transparent));
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  backdrop-filter: blur(16px) saturate(1.5);
-  border-color: color-mix(in oklab, var(--color-white) 70%, var(--color-border-subtle));
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass { background: var(--color-surface); }
-}
-.depth {
-  box-shadow: 0 1px 2px rgba(15, 27, 45, 0.04), 0 10px 28px -14px rgba(15, 27, 45, 0.16);
+  background: var(--color-surface);
+  border-color: var(--color-border-subtle);
 }
 
-/* ---- Before sign-in (W1–W9) and the lock (W7). Ward only; the user picked "calm split" on 2026-11-30. ---- */
+/* ---- Before sign-in (W1–W9): the shared MedGuard sky scene with a white card (packages/shared/styles/auth-scene.css).
+   Replaced the "calm split" blue panel on 2026-12-05 so all four apps share one login look. The lock (W7) uses packages/shared/styles/lock.css. ---- */
 .auth {
   min-height: 100dvh;
-  background: var(--color-surface);
-}
-.auth-panel {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  overflow: hidden;
-  /* min-height, so the bar grows with large text instead of clipping it */
-  min-height: calc(32px + 56px * var(--ts, 1));
-  padding: 12px 16px;
-  color: var(--color-white);
-  background: linear-gradient(160deg, var(--color-primary-700), color-mix(in oklab, var(--color-primary-700) 65%, var(--color-ink-900)));
-  transition: min-height 600ms var(--ease-out), width 600ms var(--ease-out);
 }
 .auth-logo {
   flex: none;
-  width: 44px;
+  width: 56px;
   aspect-ratio: 1;
-  transition: width 600ms var(--ease-out);
+}
+.auth[data-splash] .auth-logo {
+  width: min(144px, 22dvh);
 }
 .auth-mark {
   display: block;
   width: 100%;
   height: 100%;
-}
-.auth-main {
-  display: flex;
-  flex-direction: column;
-}
-@media (min-width: 768px) {
-  .auth-panel {
-    position: fixed;
-    inset: 0 auto 0 0;
-    width: 340px;
-    height: 100dvh;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 40px;
-    padding: 32px;
-    text-align: center;
-  }
-  .auth-logo {
-    width: min(180px, 30dvh);
-  }
-  .auth-main {
-    min-height: 100dvh;
-    margin-left: 340px;
-    justify-content: center;
-  }
-}
-/* Splash: the panel is the whole screen and the status sits on it */
-.auth[data-splash] .auth-panel {
-  width: 100%;
-  min-height: 100dvh;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding-bottom: 36dvh;
-  text-align: center;
-}
-.auth[data-splash] .auth-logo {
-  width: min(180px, 26dvh);
-}
-.auth[data-splash] .auth-panel {
-  gap: 32px;
 }
 .auth[data-splash] .auth-mark g path {
   stroke-dasharray: 1;
@@ -443,20 +275,6 @@ html.growing .rise > * { animation: none; }
 }
 .auth[data-splash] .auth-mark g path + path {
   animation-delay: 250ms;
-}
-.auth[data-splash] .auth-main {
-  position: fixed;
-  inset: auto 0 0;
-  height: 42dvh;
-  min-height: 0;
-  margin: 0;
-  justify-content: flex-start;
-  overflow-y: auto;
-  color: var(--color-white);
-}
-/* the global blue focus ring cannot be seen on the blue panel */
-.auth[data-splash] :focus-visible {
-  outline-color: var(--color-white);
 }
 .auth-status {
   display: grid;
@@ -478,7 +296,7 @@ html.growing .rise > * { animation: none; }
   width: 8px;
   height: 8px;
   border-radius: 9999px;
-  background: var(--color-white);
+  background: var(--color-primary-600);
   animation: mg-pulse 1.4s ease-in-out infinite;
 }
 @keyframes mg-draw {
@@ -502,49 +320,13 @@ html.growing .rise > * { animation: none; }
 .done-btn svg {
   animation: mg-rise 220ms var(--ease-out);
 }
-/* Lock: frosted over the live screen. 28 px blur + 82% tint keeps names unreadable on a shared tablet.
-   It starts solid and clears to frosted, so no frame ever shows the screen sharply. */
-.lock-glass {
-  background-color: color-mix(in oklab, var(--color-page) 82%, transparent);
-  -webkit-backdrop-filter: blur(28px);
-  backdrop-filter: blur(28px);
-  animation: mg-lock-in 400ms ease-out;
-}
-@keyframes mg-lock-in {
-  from { background-color: var(--color-page); }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .lock-glass { background-color: var(--color-page); }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .lock-glass { background-color: var(--color-page); }
-}
+/* Lock (W7): the shared MedGuard lock card (packages/shared/styles/lock.css). Fades out for the same person only. */
 .lock-leave {
   opacity: 0;
   pointer-events: none;
   transition: opacity 280ms ease-in;
 }
-/* two classes: must win over the rise animation set by .auth-view */
-.auth-view > .lock-shake {
-  animation: mg-shake 350ms ease-in-out;
-}
-@keyframes mg-shake {
-  25% { transform: translateX(-8px); }
-  75% { transform: translateX(8px); }
-}
-/* Sign-in: the form sits mid-screen (7rem is about half its height; the phone top bar is taken off), extras scroll below */
-.auth-main:has(> .auth-tall) {
-  justify-content: flex-start;
-}
-.auth-view.auth-tall {
-  padding-top: max(24px, calc(50dvh - 32px - 56px * var(--ts, 1) - 7rem * var(--ts, 1)));
-}
-@media (min-width: 768px) {
-  .auth-view.auth-tall {
-    padding-top: max(32px, calc(50dvh - 7rem * var(--ts, 1)));
-  }
-}
-/* Wide panel: light catches the logo tile once every 8 s; the live shift line's dot breathes */
+/* Light catches the logo tile once every 8 s; the live shift line's dot breathes */
 @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
   .auth-logo {
     position: relative;
@@ -573,6 +355,6 @@ html.growing .rise > * { animation: none; }
 }
 /* No motion, no delays: delayed items would otherwise sit invisible */
 @media (prefers-reduced-motion: reduce) {
-  .auth-view > *, .auth-view > .lock-shake, .auth-status > p, .auth-mark path { animation: none !important; }
+  .auth-view > *, .auth-status > p, .auth-mark path { animation: none !important; }
   .auth-status:has(.connected) .connecting { display: none; }
 }

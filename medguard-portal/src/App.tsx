@@ -5,35 +5,33 @@ import {
   getAppLaunchParams,
   getCentralSession,
   queueDemoLaunch,
-  readPlatformDB,
   readPlatformPrefs,
   resetPlatformDB,
   signOutCentral,
   subscribeCentralSession,
-  subscribePlatformDB,
   subscribePlatformPrefs,
   writePlatformPrefs,
   type CentralSession,
   type DemoPersona,
   type PlatformAppId,
-  type PlatformDB,
   type PlatformLang,
   type PlatformPrefs,
 } from '@medguard/shared';
 import { translate } from './i18n';
 import { PortalHeader } from './components/PortalHeader';
-import { ParallaxBackdrop } from './components/ParallaxBackdrop';
-import { ClinicalPointerTrail } from './components/ClinicalPointerTrail';
-import { RoleDoorway } from './components/RoleDoorway';
-import { ExplodedBedView } from './components/ExplodedBedView';
-import { CareLoopScrolly } from './components/CareLoopScrolly';
+import { Hero } from './components/Hero';
+import { Manifesto } from './components/Manifesto';
+import { CareLoop } from './components/CareLoop';
+import { Numbers } from './components/Numbers';
+import { AppsRow } from './components/AppsRow';
+import { Statement } from './components/Statement';
 import { InteractiveProofs } from './components/InteractiveProofs';
 import { DemoSwitcher } from './components/DemoSwitcher';
+import { Closing } from './components/Closing';
 import { CentralAuthModal } from './components/CentralAuthModal';
 
 export default function App() {
   const [prefs, setPrefs] = useState<PlatformPrefs>(readPlatformPrefs);
-  const [db, setDb] = useState<PlatformDB>(readPlatformDB);
   const [session, setSession] = useState<CentralSession | null>(getCentralSession);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [pendingApp, setPendingApp] = useState<PlatformAppId | null>(null);
@@ -48,11 +46,9 @@ export default function App() {
 
   useEffect(() => {
     const unsubPrefs = subscribePlatformPrefs(setPrefs);
-    const unsubDb = subscribePlatformDB((next) => setDb(next));
     const unsubAuth = subscribeCentralSession(setSession);
     return () => {
       unsubPrefs();
-      unsubDb();
       unsubAuth();
     };
   }, []);
@@ -120,41 +116,38 @@ export default function App() {
     window.location.href = persona.path || APP_PATHS[persona.app];
   };
 
+  const openAuth = () => {
+    setPendingApp(null);
+    setAuthModalOpen(true);
+  };
+  const ctas = { prefs, session, onOpenApp: handleOpenApp, onOpenAuth: openAuth, t };
+
   const handleResetShared = () => {
-    setDb(resetPlatformDB());
+    resetPlatformDB();
     setResetNotice(true);
     window.setTimeout(() => setResetNotice(false), 2500);
   };
 
   return (
-    <div className="relative min-h-dvh overflow-x-clip bg-page">
-      <ParallaxBackdrop />
-      <ClinicalPointerTrail />
-      <div className="portal-progress" aria-hidden="true" />
+    <div className="min-h-dvh bg-white">
       <PortalHeader
         lang={prefs.lang}
         largeText={largeText}
         session={session}
         onLang={setLang}
         onToggleText={toggleTextSize}
-        onOpenAuth={() => {
-          setPendingApp(null);
-          setAuthModalOpen(true);
-        }}
+        onOpenAuth={openAuth}
         onSignOut={handleSignOut}
         t={t}
       />
-      <main className="relative z-10">
-        <RoleDoorway
-          prefs={prefs}
-          db={db}
-          session={session}
-          onOpenApp={handleOpenApp}
-          onRequireAuth={handleRequireAuth}
-          t={t}
-        />
-        <ExplodedBedView t={t} />
-        <CareLoopScrolly onLaunchPersona={handleLaunchPersona} t={t} />
+      {/* Navy and white sections alternate; each carries data-tone so the header can match it. */}
+      <main>
+        <Hero {...ctas} />
+        <Manifesto t={t} />
+        <CareLoop t={t} />
+        <Numbers t={t} />
+        <AppsRow session={session} onOpenApp={handleOpenApp} onRequireAuth={handleRequireAuth} t={t} />
+        <Statement t={t} />
         <InteractiveProofs t={t} />
         <DemoSwitcher
           lang={prefs.lang}
@@ -164,6 +157,7 @@ export default function App() {
           t={t}
         />
       </main>
+      <Closing {...ctas} />
       <CentralAuthModal
         open={authModalOpen}
         lang={prefs.lang}

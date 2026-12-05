@@ -94,7 +94,7 @@ export function DevPanel() {
   };
 
   if (!open && sidebarShown) {
-    // Phones: the rail has no Dev tile, so a round button floats bottom-right.
+    // Phones: the bottom bar has no Dev button, so a round button floats bottom-right.
     return (
       <button key="dev-phone" data-dev-toggle type="button" onClick={() => setOpen(true)} className="fixed bottom-24 right-3 z-[58] grid size-12 place-items-center rounded-full border border-border-input bg-surface text-ink-700 shadow-float md:hidden">
         <Wrench size={20} aria-hidden /><span className="sr-only">Dev</span>

@@ -1,10 +1,13 @@
-/* MedGuard AI — Single Source of Truth Design Tokens (shared across Portal + all 4 apps) */
+/* MedGuard AI — Single Source of Truth Design Tokens (shared across Portal + all 4 apps).
+   Every app imports this file; do not copy tokens into an app's index.css. */
 @theme {
   --color-*: initial;
   --color-primary-700: #174c99;
   --color-primary-600: #1d5fbf;
   --color-primary-100: #d6e6fb;
   --color-primary-50: #eaf2fd;
+  /* Landing page navy, used in the apps only as a hint (avatar, greeting name, toasts, dialog scrims, Dev button) */
+  --color-night: #0b2447;
   --color-page: #f5f8fc;
   --color-surface: #ffffff;
   --color-ink-900: #0f1b2d;
@@ -25,19 +28,10 @@
   --color-success-border: #75e0a7;
   --color-neutral-text: #344054;
   --color-neutral-bg: #f2f4f7;
-  --color-overdue-text: #c4320a;
-  --color-overdue-bg: #fef6ee;
-  --color-overdue-border: #f9dbaf;
-  --color-due-text: #a15c07;
-  --color-due-bg: #fefbe8;
-  --color-due-border: #fde272;
-  --color-approval-text: #0e7090;
-  --color-approval-bg: #ecfdff;
-  --color-approval-border: #a5f0fc;
   --color-white: #ffffff;
   --color-transparent: transparent;
 
-  --font-sans: 'Noto Sans', 'Noto Sans Bengali', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', 'Noto Sans Bengali', system-ui, sans-serif;
 
   --radius-control: 8px;
   --radius-card: 12px;
@@ -65,6 +59,12 @@
   --text-display--line-height: calc(36px * var(--ts, 1));
 
   --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* Bangla: Bengali font first, so spaces and punctuation match the Bangla letters
+   (Plex has no Bengali; mixing Plex spaces with Noto letters gave uneven word gaps). */
+html[lang='bn'] {
+  --font-sans: 'Noto Sans Bengali', 'IBM Plex Sans', system-ui, sans-serif;
 }
 
 :root {

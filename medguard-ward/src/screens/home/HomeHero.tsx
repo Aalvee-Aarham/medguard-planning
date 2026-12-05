@@ -64,13 +64,13 @@ export function HomeHero({ hello, name, sub, children }: { hello: string; name: 
     <div ref={ref} className="hero-aurora relative overflow-hidden border-b border-border-subtle">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div data-depth="0.5" className="absolute -top-24 right-[8%] size-[420px]">
-          <span className="blob blob-a" />
+          <span className="blob blob-a inset-0" />
         </div>
         <div data-depth="1.1" className="absolute top-10 right-[34%] size-[300px]">
-          <span className="blob blob-b" />
+          <span className="blob blob-b inset-0" />
         </div>
         <div data-depth="0.8" className="absolute -bottom-32 -left-20 size-[380px]">
-          <span className="blob blob-c" />
+          <span className="blob blob-c inset-0" />
         </div>
         <div className="hero-grid absolute inset-0" />
         <svg className="absolute inset-x-0 bottom-2 hidden h-24 w-full md:block" viewBox="0 0 1200 120" preserveAspectRatio="none">
@@ -90,7 +90,7 @@ export function HomeHero({ hello, name, sub, children }: { hello: string; name: 
             </span>
           ))}
           <span className="inline-block overflow-hidden pb-1 align-bottom">
-            <span data-word className="inline-block bg-linear-to-r from-primary-700 via-primary-600 to-success-text bg-clip-text text-transparent">
+            <span data-word className="inline-block bg-linear-to-r from-night via-primary-600 to-success-text bg-clip-text text-transparent">
               {name}
             </span>
           </span>
@@ -107,8 +107,8 @@ export function HomeHero({ hello, name, sub, children }: { hello: string; name: 
 type Kind = 'given' | 'overdue' | 'now' | 'next' | 'skip'
 const PIN: Record<Kind, string> = {
   given: 'size-[18px] bg-success-text text-white',
-  overdue: 'size-[18px] bg-overdue-text text-white',
-  now: 'size-[18px] border-[3px] border-due-text bg-surface',
+  overdue: 'size-[18px] bg-danger-text text-white',
+  now: 'size-[18px] border-[3px] border-warning-text bg-surface',
   next: 'size-3.5 border-2 border-ink-500 bg-surface',
   skip: 'size-3.5 bg-ink-500',
 }
@@ -194,8 +194,8 @@ export function ShiftStrip({ patients }: { patients: Patient[] }) {
 
   const chips: [Kind, string, string, string][] = [
     ['given', t('{n} given', { n: count('given') }), 'bg-success-bg text-success-text', 'bg-success-text'],
-    ['overdue', t('{n} overdue', { n: count('overdue') }), 'bg-overdue-bg text-overdue-text', 'bg-overdue-text'],
-    ['now', t('{n} due now', { n: count('now') }), 'bg-due-bg text-due-text', 'border-2 border-due-text'],
+    ['overdue', t('{n} overdue', { n: count('overdue') }), 'bg-danger-bg text-danger-text', 'bg-danger-text'],
+    ['now', t('{n} due now', { n: count('now') }), 'bg-warning-bg text-warning-text', 'border-2 border-warning-text'],
     ['next', t('{n} to come', { n: count('next') }), 'bg-neutral-bg text-neutral-text', 'border-2 border-ink-500'],
   ]
 

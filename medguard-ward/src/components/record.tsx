@@ -97,7 +97,7 @@ export function MarChart({ orders, doses, onGive }: { orders: MedOrder[]; doses:
               <div className="relative mx-12" style={{ height: lanes * 52 + 8 }}>
                 <span aria-hidden data-now className="absolute inset-y-0 w-0.5 bg-primary-600" style={{ left: `${pct(now)}%` }} />
                 {o.status === 'awaiting' && (
-                  <p className="absolute inset-x-0 top-2 flex min-h-10 items-center justify-center gap-2 rounded-control border border-dashed border-approval-border bg-approval-bg text-caption font-semibold text-approval-text">
+                  <p className="absolute inset-x-0 top-2 flex min-h-10 items-center justify-center gap-2 rounded-control border border-dashed border-warning-border bg-warning-bg text-caption font-semibold text-warning-text">
                     <StatusChip status="awaiting" />
                     {t('Not on the dose list')}
                   </p>

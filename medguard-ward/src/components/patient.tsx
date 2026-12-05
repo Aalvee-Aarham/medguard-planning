@@ -83,9 +83,9 @@ export function PatientHeader({ p, sticky = true, bedNo, heading }: { p: Patient
   const state = due?.overdue.length ? 'overdue' : due?.now.length ? 'due' : undefined
   const doctor = stay ? staffById(s, stay.attending)?.name : undefined
   return (
-    <div className={cx('z-20 bg-surface shadow-bar', sticky && 'sticky top-14')}>
+    <div className={cx('z-20 bg-surface shadow-bar', sticky && 'sticky top-16')}>
       <div data-hero={heading || undefined} className={cx('flex items-center gap-3 bg-surface px-4', big ? 'py-3 lg:gap-4 lg:px-6' : heading ? 'py-2' : 'py-3')}>
-        <span className={cx('rounded-full', heading && 'ring-2 ring-offset-2', state === 'overdue' ? 'ring-overdue-text' : state === 'due' ? 'ring-due-text' : 'ring-primary-100')}>
+        <span className={cx('rounded-full', heading && 'ring-2 ring-offset-2', state === 'overdue' ? 'ring-danger-text' : state === 'due' ? 'ring-warning-text' : 'ring-primary-100')}>
           <PatientPhoto p={p} size={big ? 56 : heading ? 36 : 48} />
         </span>
         <div className="min-w-0 flex-1">

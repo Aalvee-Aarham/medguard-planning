@@ -145,7 +145,7 @@ export function Handover() {
       <p className="mt-1 text-body text-ink-700">{t('Made automatically from your beds. Review it, add a note, then send.')}</p>
       <div className="mt-4 grid grid-cols-3 gap-2">
         {[
-          [t('Pending doses'), pending.length, g.overdue.length ? 'text-overdue-text' : ''],
+          [t('Pending doses'), pending.length, g.overdue.length ? 'text-danger-text' : ''],
           [t('New admissions'), admissions.length, ''],
           [t('Open alerts'), open.length, open.length ? 'text-warning-text' : ''],
         ].map(([l, n, c]) => (
@@ -218,8 +218,8 @@ export function Handover() {
 const SHIFT_ICON = { morning: Sun, evening: Sunset, night: Moon } as const
 const shiftLen = (k: ShiftKind) => SHIFT_HOURS[k][1] - SHIFT_HOURS[k][0]
 const dayOf = (iso: string) => new Date(iso + 'T12:00:00')
-const SHIFT_TONE: Record<ShiftKind, string> = { morning: 'border-due-border bg-due-bg text-due-text', evening: 'border-primary-100 bg-primary-50 text-primary-700', night: 'border-primary-700 bg-primary-700 text-white' }
-const SHIFT_BAR: Record<ShiftKind, string> = { morning: 'bg-due-text', evening: 'bg-primary-600', night: 'bg-primary-700' }
+const SHIFT_TONE: Record<ShiftKind, string> = { morning: 'border-warning-border bg-warning-bg text-warning-text', evening: 'border-primary-100 bg-primary-50 text-primary-700', night: 'border-primary-700 bg-primary-700 text-white' }
+const SHIFT_BAR: Record<ShiftKind, string> = { morning: 'bg-warning-text', evening: 'bg-primary-600', night: 'bg-primary-700' }
 
 export function MyShifts() {
   const t = useT()

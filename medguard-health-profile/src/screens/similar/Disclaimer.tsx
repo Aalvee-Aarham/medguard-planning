@@ -48,7 +48,7 @@ export function SimilarDisclaimer() {
               <ArrowLeft className="size-5" strokeWidth={2} />
             </button>
             <div className="min-w-0">
-              <p className="text-caption font-semibold tracking-[0.18em] text-primary-600 uppercase">
+              <p className="text-caption font-semibold text-primary-600">
                 {t('Similar cases')} · {t('Read this first')}
               </p>
               <h1 className="text-h1 font-bold tracking-tight text-ink-900 md:text-display">{t('Before you look at similar cases')}</h1>

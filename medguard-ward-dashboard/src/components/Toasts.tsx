@@ -7,7 +7,7 @@ export function Toasts() {
   return (
     <div aria-live="polite" className="pointer-events-none fixed right-4 top-20 z-[60] md:right-8 flex flex-col items-end gap-2">
       {toasts.map((t) => (
-        <div key={t.id} className="flex items-center gap-2 rounded-card bg-ink-900 px-4 py-3 text-surface shadow-float">
+        <div key={t.id} className="flex items-center gap-2 rounded-card bg-night px-4 py-3 text-surface shadow-float">
           <CircleCheck size={20} aria-hidden className="text-success-border" />
           {t.text}
         </div>

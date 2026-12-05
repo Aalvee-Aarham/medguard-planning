@@ -1130,5 +1130,9 @@
   "How colleagues see you": "সহকর্মীরা আপনাকে যেভাবে দেখবেন",
   "Preview": "নমুনা",
   "Hospital found: {name}": "হাসপাতাল পাওয়া গেছে: {name}",
-  "All MedGuard apps": "সব মেডগার্ড অ্যাপ"
+  "All MedGuard apps": "সব মেডগার্ড অ্যাপ",
+  "Ward App": "ওয়ার্ড অ্যাপ",
+  "Lock screen": "স্ক্রিন লক করুন",
+  "Switch user": "ব্যবহারকারী বদলান",
+  "Account menu": "অ্যাকাউন্ট মেনু"
 }

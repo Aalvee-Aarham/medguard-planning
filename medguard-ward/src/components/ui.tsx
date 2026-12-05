@@ -324,11 +324,11 @@ export function GrowLink({ to, onClick, ...rest }: Omit<LinkProps, 'to'> & { to:
 
 /** Headline number: label, then the number. Colour only when it needs attention, always with an icon and a word. */
 export function StatTile({ label, value, icon: Icon, to, tone, hint, reveal }: { label: string; value: ReactNode; icon: LucideIcon; to: string; tone?: 'danger' | 'warning' | 'success' | 'overdue'; hint?: string; reveal?: boolean }) {
-  const color = tone ? { danger: 'text-danger-text', warning: 'text-warning-text', success: 'text-success-text', overdue: 'text-overdue-text' }[tone] : 'text-ink-900'
-  const chip = tone ? { danger: 'bg-danger-bg text-danger-text', warning: 'bg-warning-bg text-warning-text', success: 'bg-success-bg text-success-text', overdue: 'bg-overdue-bg text-overdue-text' }[tone] : 'bg-neutral-bg text-ink-700'
+  const color = tone ? { danger: 'text-danger-text', warning: 'text-warning-text', success: 'text-success-text', overdue: 'text-danger-text' }[tone] : 'text-ink-900'
+  const chip = tone ? { danger: 'bg-danger-bg text-danger-text', warning: 'bg-warning-bg text-warning-text', success: 'bg-success-bg text-success-text', overdue: 'bg-danger-bg text-danger-text' }[tone] : 'bg-neutral-bg text-ink-700'
   const loud = tone === 'danger' || tone === 'overdue'
   return (
-    <Link to={to} data-reveal={reveal || undefined} className={cx('card-link flex flex-col gap-1 rounded-card border p-3', loud ? (tone === 'danger' ? 'border-danger-border bg-danger-bg' : 'border-overdue-border bg-overdue-bg') : 'border-border-subtle bg-surface')}>
+    <Link to={to} data-reveal={reveal || undefined} className={cx('card-link flex flex-col gap-1 rounded-card border p-3', loud ? (tone === 'danger' ? 'border-danger-border bg-danger-bg' : 'border-danger-border bg-danger-bg') : 'border-border-subtle bg-surface')}>
       <span className="flex items-start justify-between gap-2">
         <span className="text-small font-semibold text-ink-700">{label}</span>
         <span className={cx('grid size-8 shrink-0 place-items-center rounded-full', loud ? 'bg-surface ' + color : chip)}>
@@ -351,7 +351,7 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
 }
 
 export function ListRow({ icon: Icon, title, sub, to, onClick, right, danger, iconTone = 'primary' }: { icon?: LucideIcon; title: ReactNode; sub?: ReactNode; to?: string; onClick?: () => void; right?: ReactNode; danger?: boolean; iconTone?: 'primary' | 'danger' | 'neutral' | 'success' | 'warning' | 'approval' }) {
-  const tone = { primary: 'bg-primary-50 text-primary-600', danger: 'bg-danger-bg text-danger-text', neutral: 'bg-neutral-bg text-neutral-text', success: 'bg-success-bg text-success-text', warning: 'bg-warning-bg text-warning-text', approval: 'bg-approval-bg text-approval-text' }[iconTone]
+  const tone = { primary: 'bg-primary-50 text-primary-600', danger: 'bg-danger-bg text-danger-text', neutral: 'bg-neutral-bg text-neutral-text', success: 'bg-success-bg text-success-text', warning: 'bg-warning-bg text-warning-text', approval: 'bg-warning-bg text-warning-text' }[iconTone]
   const inner = (
     <>
       {Icon && (
@@ -405,7 +405,7 @@ export function Panel({ title, action, children, className }: { title: ReactNode
     <section aria-labelledby={id} className={cx('overflow-hidden rounded-card border border-border-subtle bg-surface', className)}>
       {/* Panel titles sit below row items (TYPE.item) so the rows lead */}
       <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-border-subtle px-4 py-2 lg:px-6">
-        <h2 id={id} className="text-body font-semibold text-ink-900">
+        <h2 id={id} className="text-h3 font-semibold text-ink-900">
           {title}
         </h2>
         {action}

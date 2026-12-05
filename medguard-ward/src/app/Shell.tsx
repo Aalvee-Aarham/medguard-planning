@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   AlertTriangle, Bell, BedDouble, CalendarDays, CheckCircle2, ChevronDown, ClipboardCheck, Footprints, Home, LayoutDashboard, ListOrdered,
-  Mic, RefreshCw, Search, ServerOff, Settings, UserRound, Users, Video, WifiOff, type LucideIcon,
+  Lock, Mic, RefreshCw, Search, ServerOff, Settings, UserRound, Users, Video, WifiOff, Wrench, type LucideIcon,
 } from 'lucide-react'
 import { useT } from '../i18n'
 import { useApp } from '../state/store'
@@ -12,9 +12,10 @@ import { shiftProgress } from '../lib/clinical'
 import { dur, fmtTime } from '../lib/format'
 import { myShiftEnd } from '../state/actions'
 import { beep } from '../lib/sound'
-import { Avatar, cx } from '../components/ui'
+import { cx } from '../components/ui'
+import { LangToggle } from '../components/LangToggle'
 import { Toast } from '../components/overlays'
-import { DevPanel } from '../dev/DevPanel'
+import { DEV_ON, DevPanel, openDevPanel } from '../dev/DevPanel'
 import { FallAlarm } from './FallAlarm'
 import { LockOverlay, useAutoLock } from './Gates'
 
@@ -67,10 +68,9 @@ function SyncStatus() {
   const t = useT()
   const { s, online, connected } = useApp()
   const n = s.pending.length
-  const [dot, word] = !online ? ['bg-warning-text', t('Offline')] : !connected ? ['bg-warning-text', t('Server unreachable')] : n ? ['bg-warning-text', t('Syncing')] : ['bg-success-text', t('Synced')]
+  const [tone, word] = !online ? ['is-warn', t('Offline')] : !connected ? ['is-warn', t('Server unreachable')] : n ? ['is-warn', t('Syncing')] : ['', t('Synced')]
   return (
-    <NavLink to="/sync" className="flex min-h-10 items-center gap-1.5 rounded-control px-2 text-small font-semibold text-ink-700 hover:bg-primary-50">
-      <span className={cx('size-2.5 rounded-full', dot)} aria-hidden />
+    <NavLink to="/sync" className={cx('tb-status', tone)}>
       {word}
       {n > 0 && <span className="tabular">· {n}</span>}
     </NavLink>
@@ -98,17 +98,17 @@ function ShiftProgress() {
   )
 }
 
-/** 56 px, always visible: search, shift, sync, who is acting (shared devices never hide it) */
+/** 64 px, always visible: search, shift, then the same right side as the other apps: status, EN/BN, bell, who is acting */
 function TopBar() {
   const t = useT()
-  const { s, me, now, mutate } = useApp()
+  const { s, me, now } = useApp()
   const nav = useNavigate()
   const w = ward(s)
   const end = me ? myShiftEnd(s, me.id, new Date(now)) : null
-  const shared = s.device.kind === 'shared'
+  const alerts = openAlerts(s, me).length
   const left = end ? t('{d} left', { d: dur(end.getTime() - now) }) : t('Off shift')
   return (
-    <header className="frost sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border-subtle px-3 md:px-6">
+    <header className="frost sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border-subtle px-3 md:px-6">
       {/* Phone: the ward and time left (the sidebar shows the ward on tablet and PC) */}
       <div className="flex min-w-0 flex-1 items-center gap-2 text-small md:hidden">
         <span className="truncate font-semibold text-ink-900">{w.name.replace('Neuro Ward ', 'Neuro ')}</span>
@@ -130,7 +130,7 @@ function TopBar() {
         </label>
       </form>
       <div className="hidden min-w-0 flex-1 md:block lg:hidden" />
-      {/* The two-line shift bar does not fit the 56 px bar at large text sizes */}
+      {/* The two-line shift bar does not fit the bar at large text sizes */}
       <span className={cx('hidden shrink-0 text-small whitespace-nowrap text-ink-700 tabular md:inline', s.settings.textSize <= 1.25 && 'xl:hidden')}>{left}</span>
       {s.settings.textSize <= 1.25 && (
         <div className="hidden xl:block">
@@ -138,18 +138,69 @@ function TopBar() {
         </div>
       )}
       <SyncStatus />
-      {me && (
-        <button
-          type="button"
-          onClick={() => (shared ? mutate((d) => void (d.session.locked = true)) : undefined)}
-          aria-label={shared ? t('Switch user. Signed in as {name}', { name: me.short }) : me.short}
-          className="flex min-h-10 shrink-0 items-center gap-2 rounded-full py-1 pr-3 pl-1 hover:bg-primary-50"
-        >
-          <Avatar name={me.name} size={32} />
-          <span className="max-w-28 truncate text-small font-semibold">{me.short.replace(/^(Nurse|Sister) /, '')}</span>
-        </button>
-      )}
+      <LangToggle className="hidden md:flex" />
+      <NavLink to="/alerts" aria-label={alerts ? t('Alerts') + ' · ' + alerts : t('Alerts')} title={t('Alerts')} className="tb-icon-btn hidden md:inline-grid">
+        <Bell className="size-5" strokeWidth={1.75} aria-hidden />
+        {alerts > 0 && <span className="tb-count">{alerts}</span>}
+      </NavLink>
+      <UserMenu />
     </header>
+  )
+}
+
+/** Avatar + name + ▾, the same as the other apps. Holds Profile and settings and Lock (Switch user on shared devices). */
+function UserMenu() {
+  const t = useT()
+  const { s, me, mutate } = useApp()
+  const loc = useLocation()
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => setOpen(false), [loc.pathname])
+  useEffect(() => {
+    if (!open) return
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !box.current?.contains(e.target as Node)) setOpen(false)
+    }
+    window.addEventListener('mousedown', close)
+    window.addEventListener('keydown', close)
+    return () => {
+      window.removeEventListener('mousedown', close)
+      window.removeEventListener('keydown', close)
+    }
+  }, [open])
+  if (!me) return null
+  const shared = s.device.kind === 'shared'
+  const name = me.short.replace(/^(Nurse|Sister) /, '')
+  const initials = me.name.replace(/^(Dr\.|Nurse|Sister) /, '').split(' ').map((p) => p[0]).slice(0, 2).join('')
+  return (
+    <div ref={box} className="relative shrink-0 md:border-l md:border-border-subtle md:pl-3">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={t('Account menu') + ' · ' + me.short}
+        onClick={() => setOpen((o) => !o)}
+        className="tb-user"
+      >
+        <span aria-hidden className="tb-avatar">{initials}</span>
+        <span className="tb-user-name hidden max-w-28 truncate lg:block">{name}</span>
+        <ChevronDown className="hidden size-4 text-ink-700 sm:block" aria-hidden />
+      </button>
+      {open && (
+        <div role="menu" className="tb-menu">
+          <div className="tb-menu-head">
+            <p className="truncate font-semibold">{me.short}</p>
+            <p className="truncate text-small text-ink-700">{t(ROLE_LABEL[roleKey(me)])}</p>
+          </div>
+          <NavLink to="/me" role="menuitem" className="tb-menu-item">
+            <Settings strokeWidth={1.75} aria-hidden /> {t('Profile and settings')}
+          </NavLink>
+          <button type="button" role="menuitem" onClick={() => mutate((d) => void (d.session.locked = true))} className="tb-menu-item">
+            <Lock strokeWidth={1.75} aria-hidden /> {shared ? t('Switch user') : t('Lock screen')}
+          </button>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -171,7 +222,7 @@ function Banners() {
   }, [high, s.settings.sound])
 
   return (
-    <section aria-label={t('Notices')} className="sticky top-14 z-20 flex flex-col">
+    <section aria-label={t('Notices')} className="sticky top-16 z-20 flex flex-col">
       {!online && (
         <NavLink to="/sync" role="status" className="flex min-h-12 items-center gap-2 border-b border-warning-border bg-warning-bg px-4 py-2 text-body font-semibold text-warning-text">
           <WifiOff className="size-5 shrink-0" aria-hidden />
@@ -247,19 +298,15 @@ function BottomNav({ items }: { items: NavItem[] }) {
 function SideLink({ item }: { item: NavItem }) {
   const t = useT()
   return (
-    <NavLink
-      to={item.to}
-      end={item.to === '/manager'}
-      className="flex min-h-12 items-center gap-3 rounded-control px-3 text-body font-medium text-ink-700 transition-colors hover:bg-neutral-bg hover:text-ink-900 aria-[current=page]:bg-primary-50 aria-[current=page]:font-semibold aria-[current=page]:text-primary-700 lg:min-h-10"
-    >
-      <item.icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+    <NavLink to={item.to} end={item.to === '/manager'} className="side-link">
+      <item.icon strokeWidth={1.75} aria-hidden />
       <span className="flex-1">{t(item.label)}</span>
       {!!item.badge && <span className="grid min-h-5 min-w-5 place-items-center rounded-full bg-danger-text px-1 text-caption font-semibold text-white tabular">{item.badge}</span>}
     </NavLink>
   )
 }
 
-/** Tablet and PC menu: ward picker, Ward and Tools groups, the person at the bottom */
+/** Tablet and PC menu, the same as the other apps: brand, ward picker, Ward and Tools groups, All MedGuard apps + Dev at the bottom */
 function Sidebar({ items }: { items: NavItem[] }) {
   const t = useT()
   const { s, me } = useApp()
@@ -277,11 +324,15 @@ function Sidebar({ items }: { items: NavItem[] }) {
   const box = 'flex min-h-14 items-center gap-2 rounded-card bg-page px-3 py-2'
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-border-subtle bg-surface md:flex">
-      <div className="flex h-14 shrink-0 items-center gap-2.5 px-6">
-        <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="size-8" />
-        <span className="text-h3 font-bold tracking-tight text-ink-900">MedGuard</span>
+      <div className="side-brand">
+        <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="size-9 shrink-0" />
+        <div className="min-w-0">
+          <span className="side-brand-name">MedGuard</span>
+          <span className="side-brand-app truncate">{t('Ward App')}</span>
+        </div>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-3 py-6">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <div className="px-3 pt-4 pb-1">
         {(me?.wards.length ?? 0) > 1 ? (
           <Link to="/ward" aria-label={t('Change ward')} className={cx(box, 'transition-colors hover:bg-primary-50')}>
             {wardText}
@@ -290,15 +341,16 @@ function Sidebar({ items }: { items: NavItem[] }) {
         ) : (
           <div className={box}>{wardText}</div>
         )}
-        <nav aria-label={t('Main')} className="flex flex-col gap-6">
+        </div>
+        <nav aria-label={t('Main')} className="py-3">
           {groups.map(
             ([label, list]) =>
               list.length > 0 && (
-                <div key={label} role="group" aria-label={label}>
-                  <p className="px-3 pb-2 text-caption font-semibold tracking-wider text-ink-500 uppercase" aria-hidden>
+                <div key={label} role="group" aria-label={label} className="mb-3">
+                  <p className="side-group" aria-hidden>
                     {label}
                   </p>
-                  <ul className="flex flex-col gap-1">
+                  <ul className="flex flex-col gap-0.5">
                     {list.map((it) => (
                       <li key={it.to}>
                         <SideLink item={it} />
@@ -310,21 +362,16 @@ function Sidebar({ items }: { items: NavItem[] }) {
           )}
         </nav>
       </div>
-      {me && (
-        <div className="flex items-center gap-3 border-t border-border-subtle py-3 pr-3 pl-6">
-          <Avatar name={me.name} size={40} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-semibold">{me.short.replace(/^(Nurse|Sister) /, '')}</p>
-            <p className="truncate text-small text-ink-700">{t(ROLE_LABEL[roleKey(me)])}</p>
-          </div>
-          <NavLink to="/me" aria-label={t('Profile and settings')} className="grid size-12 shrink-0 place-items-center rounded-control text-ink-700 transition-colors hover:bg-primary-50 aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-700">
-            <Settings className="size-5" strokeWidth={1.75} aria-hidden />
-          </NavLink>
-        </div>
-      )}
-      <a href="/" className="flex min-h-10 items-center justify-center gap-2 border-t border-border-subtle px-4 text-small font-semibold text-primary-700 hover:bg-primary-50">
-        {t('All MedGuard apps')}
-      </a>
+      <div className="side-foot">
+        <a href="/" className="side-foot-link">
+          <Home className="size-4" aria-hidden /> {t('All MedGuard apps')}
+        </a>
+        {DEV_ON && (
+          <button type="button" onClick={openDevPanel} className="side-dev-btn">
+            <Wrench className="size-4" aria-hidden /> Dev panel
+          </button>
+        )}
+      </div>
     </aside>
   )
 }

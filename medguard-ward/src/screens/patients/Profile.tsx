@@ -556,7 +556,7 @@ const EVENT: Record<EventKind, [string, string, string]> = {
   meds: ['Medicines', 'bg-success-bg text-success-text', 'bg-success-text'],
   vitals: ['Vitals', 'bg-primary-50 text-primary-700', 'bg-primary-600'],
   notes: ['Notes', 'bg-neutral-bg text-neutral-text', 'bg-ink-500'],
-  reports: ['Reports', 'bg-approval-bg text-approval-text', 'bg-approval-text'],
+  reports: ['Reports', 'bg-warning-bg text-warning-text', 'bg-warning-text'],
   alerts: ['Alerts', 'bg-danger-bg text-danger-text', 'bg-danger-text'],
   stay: ['Stay', 'bg-primary-50 text-primary-700', 'bg-primary-700'],
 }
@@ -670,7 +670,7 @@ export function Notes() {
   const look = {
     doctor: ['Doctor progress note', 'border-l-primary-700', 'bg-primary-100 text-primary-700', Stethoscope],
     nursing: ['Nursing note', 'border-l-success-text', 'bg-success-bg text-success-text', NotebookPen],
-    voice: ['Voice note (transcribed)', 'border-l-approval-text', 'bg-approval-bg text-approval-text', Mic],
+    voice: ['Voice note (transcribed)', 'border-l-warning-text', 'bg-warning-bg text-warning-text', Mic],
   } as const
   // pinned: the newest handover note that names this bed
   const bed = new RegExp(`\\bBed ${bedNoOf(s, p)}\\b`, 'i')
@@ -818,7 +818,7 @@ export function HealthRecord() {
     condition: ['Condition', 'bg-primary-50 text-primary-700', HeartPulse],
     allergy: ['Allergy', 'bg-danger-bg text-danger-text', ShieldAlert],
     medicine: ['Medicine', 'bg-success-bg text-success-text', Pill],
-    test: ['Test', 'bg-approval-bg text-approval-text', Activity],
+    test: ['Test', 'bg-warning-bg text-warning-text', Activity],
     visit: ['Visit', 'bg-neutral-bg text-neutral-text', Stethoscope],
   } as const
   const record = [...p.record].sort((a, b) => b.date.localeCompare(a.date))

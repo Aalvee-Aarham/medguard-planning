@@ -94,15 +94,7 @@ export function RecordOverview({ profileId: forced, doctorView }: { profileId?: 
   const total = makeup.reduce((a, b) => a + b.value, 0)
 
   return (
-    <div className="relative isolate">
-      {/* Aurora wash behind the top of the page so the glass has colour to blur */}
-      <div aria-hidden className="hero-aurora pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] overflow-hidden">
-        <span className="blob blob-a -top-32 right-[6%] size-[460px]" />
-        <span className="blob blob-b top-24 left-[30%] size-[320px]" />
-        <span className="blob blob-c -left-24 top-10 size-[380px]" />
-        <div className="hero-grid absolute inset-0" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-page" />
-      </div>
+    <div>
 
       <Screen wide>
         <div ref={root} className="flex flex-col gap-8">
@@ -146,7 +138,7 @@ export function RecordOverview({ profileId: forced, doctorView }: { profileId?: 
               </div>
               {areas.length > 0 && (
                 <div>
-                  <p className="mb-2 text-caption font-semibold tracking-wide text-ink-500 uppercase">{t('Body systems')}</p>
+                  <p className="mb-2 text-caption font-semibold text-ink-500">{t('Body systems')}</p>
                   <ul className="flex flex-wrap gap-2">
                     {areas.map((a) => {
                       const I = a.def.icon

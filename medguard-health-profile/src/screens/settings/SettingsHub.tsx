@@ -86,7 +86,7 @@ export function SettingsHome() {
           <ArrowLeft className="size-5" strokeWidth={2} />
         </button>
         <div>
-          <p className="text-caption font-semibold tracking-[0.18em] text-primary-600 uppercase">{t('Account')} · {t('App')} · {t('Your data')}</p>
+          <p className="text-caption font-semibold text-primary-600">{t('Account')} · {t('App')} · {t('Your data')}</p>
           <h1 className="text-h1 font-bold tracking-tight text-ink-900 md:text-display">{t('Settings')}</h1>
         </div>
       </header>
@@ -217,7 +217,7 @@ export function SettingsHome() {
       <div className="mt-5 grid gap-5 md:grid-cols-2">
         {groups.map((g) => (
           <section key={g.title} data-rise aria-labelledby={`g-${g.title}`} className="glass glass-sheen rounded-[24px] p-2 md:p-3">
-            <h2 id={`g-${g.title}`} className="flex items-center gap-2 px-3 pt-2 pb-1 text-caption font-bold tracking-[0.16em] text-primary-600 uppercase">
+            <h2 id={`g-${g.title}`} className="flex items-center gap-2 px-3 pt-2 pb-1 text-caption font-bold text-primary-600">
               <g.icon className="size-4" strokeWidth={2} aria-hidden /> {g.title}
             </h2>
             <ul>

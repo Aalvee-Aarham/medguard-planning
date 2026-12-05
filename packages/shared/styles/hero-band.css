@@ -1,0 +1,51 @@
+/* MedGuard home hero band, shared by all 4 apps (Ward Home, Dashboard Overview, Health Profile Home, Admin Overview).
+   The only in-app place with decorative motion (user decision 2026-12-05): drifting blobs behind a dot grid,
+   a heartbeat sweep, a glow under the pointer. Safety content sits on top and never moves. All of it stops under "reduce motion".
+   Markup: .hero-aurora > [aria-hidden] (.blob.blob-a|b|c sized/positioned with utilities, .hero-grid, svg .ecg-sweep, .hero-glow). */
+@layer components {
+  .hero-aurora {
+    background:
+      radial-gradient(120% 90% at 0% 0%, var(--color-primary-50), transparent 60%),
+      linear-gradient(180deg, var(--color-page), var(--color-surface));
+    isolation: isolate;
+  }
+  .hero-aurora .blob {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(64px);
+    opacity: 0.6;
+    animation: blob-drift 22s ease-in-out infinite alternate;
+  }
+  .hero-aurora .blob-a { background: color-mix(in oklab, var(--color-primary-600) 45%, transparent); }
+  .hero-aurora .blob-b { background: color-mix(in oklab, var(--color-success-border) 55%, transparent); animation-duration: 28s; animation-delay: -6s; }
+  .hero-aurora .blob-c { background: color-mix(in oklab, var(--color-primary-100) 90%, transparent); animation-duration: 18s; animation-delay: -12s; }
+  .hero-grid {
+    background-image: radial-gradient(color-mix(in oklab, var(--color-primary-600) 18%, transparent) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(70% 90% at 70% 40%, #000 20%, transparent 75%);
+  }
+  /* Soft light under the pointer; --hx/--hy are written straight to the element (no React renders). */
+  .hero-glow {
+    background: radial-gradient(360px circle at var(--hx, -999px) var(--hy, -999px), color-mix(in oklab, var(--color-primary-600) 9%, transparent), transparent 70%);
+  }
+  /* A short bright segment sweeps along the heartbeat line (path has pathLength="1"). */
+  .ecg-sweep {
+    stroke-dasharray: 0.08 0.92;
+    animation: ecg-sweep 5.2s linear infinite;
+  }
+}
+@keyframes blob-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6%, 10%, 0) scale(1.12); }
+  100% { transform: translate3d(-8%, -4%, 0) scale(0.94); }
+}
+@keyframes ecg-sweep {
+  to { stroke-dashoffset: -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-aurora .blob,
+  .ecg-sweep { animation: none; }
+}
+@media print {
+  .hero-aurora [aria-hidden] { display: none !important; }
+}

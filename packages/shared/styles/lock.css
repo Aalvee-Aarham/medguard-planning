@@ -1,0 +1,103 @@
+/* MedGuard lock / PIN screen, shared by all 4 apps (user decision 2026-12-05): a frosted cover over the live screen,
+   one white card with who is locked, PIN dots, a round keypad (typing on a keyboard works too) and "Not you?".
+   Markup: .lock-cover > .lock-card > … .lock-dots > .lock-dot(.is-on), .lock-pad > button.lock-key(.is-quiet).
+   The 28 px blur + 82% tint keeps names unreadable on a shared screen; it starts solid so no frame shows the screen sharply. */
+.lock-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 24px 12px;
+  background-color: color-mix(in oklab, var(--color-page) 82%, transparent);
+  -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(28px);
+  animation: lock-in 400ms ease-out;
+}
+.lock-cover::backdrop {
+  background: transparent;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lock-cover { background-color: var(--color-page); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .lock-cover { background-color: var(--color-page); }
+}
+@keyframes lock-in {
+  from { background-color: var(--color-page); }
+}
+
+.lock-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 28rem;
+  margin: auto;
+  padding: 32px 24px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-dialog);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-float);
+  text-align: center;
+}
+
+.lock-dots {
+  display: flex;
+  gap: 16px;
+  padding: 4px 0;
+}
+.lock-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-border-input);
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+.lock-dot.is-on {
+  border-color: var(--color-primary-600);
+  background: var(--color-primary-600);
+}
+.lock-dots.is-error .lock-dot:not(.is-on) {
+  border-color: var(--color-danger-text);
+}
+.lock-dots.is-error {
+  animation: lock-shake 350ms ease-in-out;
+}
+@keyframes lock-shake {
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+.lock-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  gap: 12px 24px;
+  justify-content: center;
+}
+.lock-key {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  min-height: 56px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 9999px;
+  background: var(--color-surface);
+  color: var(--color-ink-900);
+  font-size: var(--text-h1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 150ms ease-out;
+}
+.lock-key:hover { background: var(--color-primary-50); }
+.lock-key:active { background: var(--color-primary-100); }
+.lock-key.is-quiet { border-color: transparent; color: var(--color-primary-600); }
+.lock-key:disabled { opacity: 0.5; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lock-cover,
+  .lock-dots.is-error { animation: none; }
+}

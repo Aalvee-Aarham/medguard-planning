@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Delete, Fingerprint, Mail, MailCheck, Phone } from 'lucide-react'
 import { useApp } from '../../state/store'
 import { useT } from '../../i18n'
-import { Button, Input, PageHeader, Screen, Stack, cx, Note } from '../../components/ui'
+import { Avatar, Button, Input, PageHeader, Screen, Stack, cx, Note } from '../../components/ui'
 import { LogoDraw } from '../../components/CheckDraw'
 import { fakeDelay } from '../../mock/api'
 
@@ -410,7 +410,11 @@ export function VerifyEmail() {
   )
 }
 
-/** H16 App lock: biometric or PIN. Rendered as an overlay so unsaved input underneath is kept. */
+/**
+ * H16 App lock: biometric or PIN, the shared MedGuard lock card (packages/shared/styles/lock.css).
+ * Rendered as an overlay so unsaved input underneath is kept; the app behind is inert (Gates).
+ * Digits and Backspace work from a keyboard as well as the on-screen keys.
+ */
 export function LockScreen({ overlay }: { overlay?: boolean }) {
   const { s, mutate } = useApp()
   const t = useT()
@@ -418,6 +422,8 @@ export function LockScreen({ overlay }: { overlay?: boolean }) {
   const loc = useLocation()
   const [pin, setPin] = useState('')
   const [err, setErr] = useState('')
+  const [misses, setMisses] = useState(0)
+  const root = useRef<HTMLDivElement>(null)
   const unlock = () => {
     mutate((d) => {
       d.session.locked = false
@@ -425,7 +431,7 @@ export function LockScreen({ overlay }: { overlay?: boolean }) {
     if (!overlay) nav((loc.state as { to?: string } | null)?.to ?? '/home', { replace: true })
   }
   const press = (k: string) => {
-    if (k === 'del') return setPin(pin.slice(0, -1))
+    if (k === 'del') return setPin((p) => p.slice(0, -1))
     const next = (pin + k).slice(0, 4)
     setPin(next)
     setErr('')
@@ -434,43 +440,73 @@ export function LockScreen({ overlay }: { overlay?: boolean }) {
       else {
         setErr(t('Wrong PIN. Try again.'))
         setPin('')
+        setMisses((m) => m + 1)
       }
     }
   }
+  const pressRef = useRef(press)
+  pressRef.current = press
+  // Focus starts inside the lock, so the first Tab never lands in the app behind
+  useEffect(() => {
+    root.current?.focus({ preventScroll: true })
+  }, [])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      const k = /^\d$/.test(e.key) ? e.key : e.key === 'Backspace' ? 'del' : ''
+      // leave typing alone in anything opened above the lock (Dev panel)
+      const dialog = (e.target as HTMLElement).closest?.('[role="dialog"]')
+      if (!k || (dialog && !dialog.contains(root.current))) return
+      e.preventDefault()
+      pressRef.current(k)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   return (
-    <div className={cx('flex flex-col items-center justify-center gap-6 bg-page px-6 py-8', overlay ? 'fixed inset-0 z-[70]' : 'min-h-dvh')} role={overlay ? 'dialog' : undefined} aria-modal={overlay || undefined} aria-label={t('App locked')}>
-      <LogoDraw size={56} />
-      <h1 className="text-h1 font-semibold">{t('Unlock MedGuard')}</h1>
-      <p className="text-small text-ink-700">{t('Demo PIN: 1234')}</p>
-      <div className="flex gap-3" aria-label={t('{n} of 4 digits entered', { n: pin.length })}>
-        {[0, 1, 2, 3].map((i) => (
-          <span key={i} className={cx('size-4 rounded-full border-2', i < pin.length ? 'border-primary-600 bg-primary-600' : 'border-border-input')} />
-        ))}
-      </div>
-      {err && (
-        <p className="text-small text-danger-text" role="alert">
-          {err}
-        </p>
-      )}
-      <div className="grid w-full max-w-72 grid-cols-3 gap-3">
-        {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k) => (
-          <button key={k} type="button" onClick={() => press(k)} className="btn h-16 rounded-card border border-border-subtle bg-surface text-h1 font-semibold tabular hover:bg-primary-50">
-            {k}
+    // inline outline: the global :focus-visible ring beats utility classes, and this wrapper needs none
+    <div ref={root} tabIndex={-1} style={{ outline: 'none' }} className={overlay ? 'lock-cover z-[70]' : 'flex min-h-dvh items-center justify-center px-3 py-6'} role={overlay ? 'dialog' : undefined} aria-modal={overlay || undefined} aria-label={t('App locked')}>
+      <div className="lock-card">
+        <LogoDraw size={48} />
+        <h1 className="text-h1 font-semibold">{t('Unlock MedGuard')}</h1>
+        <div className="flex items-center gap-3 text-left">
+          <Avatar name={s.account.name} size={48} />
+          <p className="text-h3 font-semibold">{s.account.name}</p>
+        </div>
+        <div key={misses} className={cx('lock-dots', misses > 0 && err && 'is-error')} aria-hidden>
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className={cx('lock-dot', i < pin.length && 'is-on')} />
+          ))}
+        </div>
+        <div>
+          <p className="sr-only" role="status">
+            {t('{n} of 4 digits entered', { n: pin.length })}
+          </p>
+          <p className="min-h-5 text-small font-semibold text-danger-text" role="alert">
+            {err}
+          </p>
+        </div>
+        <div className="lock-pad">
+          {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k) => (
+            <button key={k} type="button" onClick={() => press(k)} className="btn lock-key">
+              {k}
+            </button>
+          ))}
+          {s.settings.biometric ? (
+            <button type="button" onClick={unlock} aria-label={t('Use fingerprint')} className="btn lock-key is-quiet">
+              <Fingerprint className="size-7" strokeWidth={1.75} aria-hidden />
+            </button>
+          ) : (
+            <span />
+          )}
+          <button type="button" onClick={() => press('0')} className="btn lock-key">
+            0
           </button>
-        ))}
-        {s.settings.biometric ? (
-          <button type="button" onClick={unlock} aria-label={t('Use fingerprint')} className="btn grid h-16 place-items-center rounded-card text-primary-600 hover:bg-primary-50">
-            <Fingerprint className="size-8" strokeWidth={1.75} />
+          <button type="button" onClick={() => press('del')} aria-label={t('Delete digit')} className="btn lock-key is-quiet">
+            <Delete className="size-6" strokeWidth={1.75} aria-hidden />
           </button>
-        ) : (
-          <span />
-        )}
-        <button type="button" onClick={() => press('0')} className="btn h-16 rounded-card border border-border-subtle bg-surface text-h1 font-semibold hover:bg-primary-50">
-          0
-        </button>
-        <button type="button" onClick={() => press('del')} aria-label={t('Delete digit')} className="btn grid h-16 place-items-center rounded-card hover:bg-primary-50">
-          <Delete className="size-7" strokeWidth={1.75} />
-        </button>
+        </div>
+        <p className="text-caption text-ink-700">{t('Demo PIN: 1234')}</p>
       </div>
     </div>
   )

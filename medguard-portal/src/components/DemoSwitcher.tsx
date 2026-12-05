@@ -1,5 +1,6 @@
-import { ArrowRight, RotateCcw, UserCheck } from 'lucide-react';
+import { ArrowRight, RotateCcw } from 'lucide-react';
 import { DEMO_PERSONAS, type DemoPersona } from '@medguard/shared';
+import { appTitleKey } from '../lib/apps';
 
 interface DemoSwitcherProps {
   lang: 'en' | 'bn';
@@ -9,51 +10,52 @@ interface DemoSwitcherProps {
   t: (k: string, v?: Record<string, string | number>) => string;
 }
 
+/** One-click sign-in as any of the 8 demo roles, as a hairline grid. */
 export function DemoSwitcher({ lang, onLaunchPersona, onResetShared, resetNotice, t }: DemoSwitcherProps) {
   return (
-    <section id="demo-launch" className="scroll-reveal-section relative pt-12 pb-12 md:pt-16 md:pb-16">
-      <div className="mx-auto max-w-[1280px] px-4 md:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-h1 font-semibold text-ink-900">{t('Quick demo launcher (all 8 roles)')}</h2>
+    <section id="demo-launch" data-tone="light" className="bg-white">
+      <div className="mx-auto w-full max-w-[1320px] px-5 pb-28 md:px-10 md:pb-40">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <span className="chip-mono text-primary-700">{t('Demo')}</span>
+            <h2 className="display-2 mt-6 max-w-[22ch] font-normal text-ink-900">
+              {t('Try a demo')}{' '}
+              <span className="font-serif font-light text-primary-600">{t('Open any app already signed in as one of 8 demo roles.')}</span>
+            </h2>
+          </div>
           <button
             type="button"
             onClick={onResetShared}
-            className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border-subtle bg-surface px-4 text-small font-semibold text-ink-700 hover:border-primary-600 hover:text-primary-700"
+            className="inline-flex min-h-11 items-center gap-2 font-mono text-[calc(12px*var(--ts))] text-ink-700 underline decoration-primary-600/30 underline-offset-4 hover:text-primary-700 hover:decoration-primary-600"
           >
-            <RotateCcw className="size-4" aria-hidden />
-            {resetNotice ? t('Shared data reset') : t('Reset shared demo data')}
+            <RotateCcw className="size-3.5" aria-hidden />
+            <span role="status">{resetNotice ? t('Shared data reset') : t('Reset shared demo data')}</span>
           </button>
         </div>
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-12 grid border-t border-l border-primary-100 sm:grid-cols-2 lg:grid-cols-4">
           {DEMO_PERSONAS.map((p) => (
-            <div key={p.id} className="portal-card flex flex-col justify-between gap-3 p-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <UserCheck className="size-4 shrink-0 text-primary-600" aria-hidden />
-                  <p className="truncate font-semibold text-ink-900">{p.name}</p>
-                </div>
-                <p className="mt-0.5 text-caption font-semibold text-primary-700">
-                  {lang === 'bn' ? p.roleLabelBn : p.roleLabelEn}
-                </p>
-                <p className="mt-2 text-small text-ink-700">{lang === 'bn' ? p.noteBn : p.noteEn}</p>
-                <p className="mt-2 text-caption text-ink-500 tabular-nums">{p.phoneOrEmail}</p>
-              </div>
+            <li key={p.id} className="border-r border-b border-primary-100">
               <button
                 type="button"
                 onClick={() => onLaunchPersona(p)}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-control border border-primary-600 bg-surface px-3 text-small font-semibold text-primary-700 transition-colors hover:bg-primary-50"
+                className="group flex min-h-40 w-full flex-col justify-between gap-6 p-6 text-left transition-colors hover:bg-primary-50"
               >
-                <span>{t('Launch session')}</span>
-                <ArrowRight className="size-4" aria-hidden />
+                <span className="font-mono text-[calc(12px*var(--ts))] text-primary-700">{t(appTitleKey(p.app))}</span>
+                <span className="flex items-end justify-between gap-3">
+                  <span className="min-w-0">
+                    <span className="block text-[calc(18px*var(--ts))] leading-snug font-medium text-ink-900">{p.name}</span>
+                    <span className="mt-1 block text-[calc(14px*var(--ts))] text-ink-700">{lang === 'bn' ? p.roleLabelBn : p.roleLabelEn}</span>
+                  </span>
+                  <ArrowRight
+                    className="size-5 shrink-0 text-primary-600 opacity-40 transition-[opacity,translate] group-hover:translate-x-1 group-hover:opacity-100"
+                    aria-label={t('Launch session')}
+                  />
+                </span>
               </button>
-            </div>
+            </li>
           ))}
-        </div>
-
-        <footer className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-6 text-small text-ink-700">
-          <span className="font-semibold text-ink-900">{t('MedGuard AI · Team O(1) · AUST')}</span>
-        </footer>
+        </ul>
       </div>
     </section>
   );

@@ -58,7 +58,7 @@ function LineCard({ order, line, index, patient, active, onActive }: {
     <li
       onMouseEnter={() => onActive(line.id)}
       onFocusCapture={() => onActive(line.id)}
-      className={`rounded-[20px] border bg-surface p-4 shadow-[0_14px_32px_-18px_rgba(23,76,153,0.28)] ${active ? 'border-primary-600 ring-2 ring-primary-100' : 'border-border-subtle'}`}
+      className={`rounded-card border bg-surface p-4 ${active ? 'border-primary-600 ring-2 ring-primary-100' : 'border-border-subtle'}`}
     >
       <div className="flex items-start gap-3">
         <span aria-hidden className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-600 text-sm font-bold text-surface">{index + 1}</span>

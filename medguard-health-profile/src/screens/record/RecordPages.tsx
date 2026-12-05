@@ -278,7 +278,7 @@ export function SectionList() {
                           <span className="text-h2 leading-none font-bold text-primary-700">
                             {new Date(i.date).getDate()}
                           </span>
-                          <span className="text-caption font-semibold text-ink-700 uppercase">
+                          <span className="text-caption font-semibold text-ink-700">
                             {new Date(i.date).toLocaleString("en", {
                               month: "short",
                             })}
@@ -992,7 +992,7 @@ export function DocumentViewer() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-caption font-semibold tracking-wide text-ink-500 uppercase">
+                      <p className="text-caption font-semibold text-ink-500">
                         {t(e.label)}
                       </p>
                       <p className="font-semibold">{e.value}</p>
@@ -1015,7 +1015,7 @@ export function DocumentViewer() {
             </ul>
             {linked.length > 0 && (
               <>
-                <p className="mt-4 mb-2 text-caption font-semibold tracking-wide text-ink-500 uppercase">
+                <p className="mt-4 mb-2 text-caption font-semibold text-ink-500">
                   {t("In your record")}
                 </p>
                 <ul className="flex flex-wrap gap-2">
@@ -1723,7 +1723,7 @@ export function ManualEntry() {
 
           <aside className="flex flex-col gap-5 lg:sticky lg:top-24 lg:self-start">
             <section data-rise aria-label={t("Preview")}>
-              <p className="mb-2 px-1 text-caption font-bold tracking-[0.16em] text-primary-600 uppercase">
+              <p className="mb-2 px-1 text-caption font-bold text-primary-600">
                 {t("Preview")}
               </p>
               <EntryCard

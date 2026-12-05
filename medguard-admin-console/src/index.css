@@ -1,40 +1,10 @@
 @import 'tailwindcss';
 
-@theme {
-  --color-primary-700: #174C99;
-  --color-primary-600: #1D5FBF;
-  --color-primary-100: #D6E6FB;
-  --color-primary-50: #EAF2FD;
-  --color-page: #F5F8FC;
-  --color-surface: #FFFFFF;
-  --color-ink-900: #0F1B2D;
-  --color-ink-700: #475467;
-  --color-ink-500: #5B6B80;
-  --color-border-input: #7B8BA1;
-  --color-border-subtle: #E3E9F1;
-  --color-danger-text: #B42318;
-  --color-danger-bg: #FEF3F2;
-  --color-danger-border: #FDA29B;
-  --color-warning-text: #B54708;
-  --color-warning-bg: #FFFAEB;
-  --color-warning-border: #FEC84B;
-  --color-check-text: #93370D;
-  --color-check-bg: #FEF0C7;
-  --color-success-text: #067647;
-  --color-success-bg: #ECFDF3;
-  --color-success-border: #75E0A7;
-  --color-neutral-text: #344054;
-  --color-neutral-bg: #F2F4F7;
-
-  --font-sans: 'Noto Sans', 'Noto Sans Bengali', system-ui, sans-serif;
-
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-dialog: 16px;
-
-  --shadow-bar: 0 1px 3px rgba(15, 27, 45, 0.08);
-  --shadow-float: 0 8px 24px rgba(15, 27, 45, 0.12);
-}
+@import '../../packages/shared/styles/tokens.css';
+@import '../../packages/shared/styles/auth-scene.css';
+@import '../../packages/shared/styles/hero-band.css';
+@import '../../packages/shared/styles/lock.css';
+@import '../../packages/shared/styles/shell.css';
 
 :root {
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -97,7 +67,7 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgba(15, 27, 45, 0.42);
+  background: color-mix(in oklab, var(--color-night) 42%, transparent);
 }
 
 /* Input validation after interaction (:user-invalid). */
@@ -137,47 +107,7 @@ dialog::backdrop {
   }
 }
 
-/* ---------- Login scene (A1, M1): calm sky-blue animated backdrop ---------- */
-.auth-scene {
-  background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 45%, #bae6fd 100%);
-}
-.auth-orb {
-  position: absolute;
-  border-radius: 9999px;
-  background: radial-gradient(circle at 35% 35%, #fff, #bae6fd 60%, transparent 70%);
-  opacity: 0.7;
-  animation: auth-drift 14s ease-in-out infinite alternate;
-}
-.auth-sticker {
-  position: absolute;
-  bottom: -70px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9999px;
-  border: 3px solid #bae6fd;
-  background: #fff;
-  color: var(--color-primary-600);
-  animation: auth-float linear infinite;
-}
-.auth-sticker.is-solid {
-  background: var(--color-primary-600);
-  color: #fff;
-  border-color: #fff;
-}
-.auth-wave {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 200%;
-  animation: auth-wave linear infinite;
-}
-.auth-card {
-  animation: auth-rise 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.auth-step-in {
-  animation: auth-slide 0.25s ease-out;
-}
+/* Login scene (A1, M1): shared sky backdrop lives in packages/shared/styles/auth-scene.css. */
 .otp-single {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 1.35rem;
@@ -185,57 +115,20 @@ dialog::backdrop {
   text-align: center;
 }
 
-@keyframes auth-drift {
-  to { transform: translate(40px, -30px) scale(1.1); }
-}
-@keyframes auth-float {
-  0% { transform: translateY(0) rotate(-10deg); opacity: 0; }
-  10%, 90% { opacity: 1; }
-  100% { transform: translateY(-110vh) rotate(15deg); opacity: 0; }
-}
-@keyframes auth-wave {
-  to { transform: translateX(-50%); }
-}
-@keyframes auth-rise {
-  from { opacity: 0; transform: translateY(32px); }
-}
-@keyframes auth-slide {
-  from { opacity: 0; transform: translateX(14px); }
-}
-@keyframes auth-ecg {
-  from { stroke-dashoffset: 1020; }
-  to { stroke-dashoffset: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .auth-scene *,
-  .auth-scene *::before,
-  .auth-scene *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-  .auth-sticker {
-    display: none;
-  }
-}
-
+/* Sticky top bar: solid white, the same in all four apps */
 .topbar {
-  background: color-mix(in oklab, var(--color-surface) 88%, transparent);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: var(--color-surface);
   box-shadow: var(--shadow-bar);
 }
 
+/* Small context label above page titles, sentence case (theme prompt §4), the same as Ward Dashboard */
 .eyebrow {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--color-primary-600);
 }
 :lang(bn) .eyebrow {
-  letter-spacing: 0.04em;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 @media print {

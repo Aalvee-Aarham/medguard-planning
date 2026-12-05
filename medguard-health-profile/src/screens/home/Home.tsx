@@ -291,7 +291,7 @@ function NextDose({ next, canAct, mutate }: { next?: Upcoming; canAct: boolean; 
           <ShieldCheck className="size-6" strokeWidth={1.75} aria-hidden />
         </span>
         <div className="min-w-0">
-          <p className="text-caption font-semibold tracking-wide text-ink-500 uppercase">{t('Next dose')}</p>
+          <p className="text-caption font-semibold text-ink-500">{t('Next dose')}</p>
           <p className="text-body font-semibold text-ink-900">{t('No medicine due today.')}</p>
           <p className="text-small text-ink-700">{t('You are all set.')}</p>
         </div>
@@ -299,7 +299,7 @@ function NextDose({ next, canAct, mutate }: { next?: Upcoming; canAct: boolean; 
     )
   return (
     <section aria-labelledby="next-med" className="glass glass-strong glass-sheen rounded-[20px] p-5">
-      <p className="mb-3 flex items-center gap-2 text-caption font-semibold tracking-wide text-ink-500 uppercase">
+      <p className="mb-3 flex items-center gap-2 text-caption font-semibold text-ink-500">
         <span className="live-dot size-2 rounded-full bg-primary-600 text-primary-600" aria-hidden />
         {t('Next dose')} · <span className="tabular normal-case">{until(next.due, t)}</span>
       </p>

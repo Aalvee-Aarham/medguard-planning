@@ -105,8 +105,8 @@ export function Login() {
     <AuthLayout aside={<LangToggle />}>
       <div className="mb-1 flex gap-1.5" aria-hidden>
         {[1, 2, 3].map((n) => (
-          <span key={n} className="h-1 flex-1 overflow-hidden rounded-full bg-sky-100">
-            <span className={`block h-full origin-left bg-sky-500 transition-transform duration-500 ${n <= stepNo ? 'scale-x-100' : 'scale-x-0'}`} />
+          <span key={n} className="h-1 flex-1 overflow-hidden rounded-full bg-primary-100">
+            <span className={`block h-full origin-left bg-primary-600 transition-transform duration-300 ${n <= stepNo ? 'scale-x-100' : 'scale-x-0'}`} />
           </span>
         ))}
       </div>
@@ -131,7 +131,7 @@ export function Login() {
             autoFocus
             className="tabular-nums"
           /></Shake>
-          <button type="submit" disabled={busy} className="btn-sky">
+          <button type="submit" disabled={busy} className="btn-primary h-11 w-full">
             {busy ? <Spinner /> : null} {t('login.phone.send')} {!busy && <ArrowRight size={18} aria-hidden />}
           </button>
         </form>
@@ -155,11 +155,11 @@ export function Login() {
               if (v.length === 6 && !busy) setTimeout(() => otpForm.current?.requestSubmit(), 0);
             }}
           />
-          <button type="submit" disabled={busy || otp.length !== 6} className="btn-sky">
+          <button type="submit" disabled={busy || otp.length !== 6} className="btn-primary h-11 w-full">
             {busy && <Spinner />} {t('login.otp.verify')}
           </button>
           <div className="flex items-center justify-between text-sm">
-            <button type="button" onClick={() => back('phone')} className="inline-flex h-10 items-center gap-1 font-semibold text-sky-700 hover:underline">
+            <button type="button" onClick={() => back('phone')} className="inline-flex h-10 items-center gap-1 font-semibold text-primary-600 hover:underline">
               <ArrowLeft size={16} aria-hidden /> {t('login.otp.change')}
             </button>
             {resendIn > 0 ? (
@@ -168,7 +168,7 @@ export function Login() {
               <button
                 type="button"
                 onClick={() => { setResendIn(RESEND_SECONDS); setOtp(''); setError(''); toast(t('login.otp.resent')); }}
-                className="h-10 font-semibold text-sky-700 hover:underline"
+                className="h-10 font-semibold text-primary-600 hover:underline"
               >
                 {t('login.otp.resend')}
               </button>
@@ -197,10 +197,10 @@ export function Login() {
             autoFocus
             className="text-center text-2xl tracking-[0.5em]"
           /></Shake>
-          <button type="submit" disabled={busy || pin.length !== 4} className="btn-sky">
+          <button type="submit" disabled={busy || pin.length !== 4} className="btn-primary h-11 w-full">
             {busy && <Spinner />} {t('login.pin.submit')}
           </button>
-          <button type="button" onClick={() => back('otp')} className="inline-flex h-10 items-center gap-1 text-sm font-semibold text-sky-700 hover:underline">
+          <button type="button" onClick={() => back('otp')} className="inline-flex h-10 items-center gap-1 text-sm font-semibold text-primary-600 hover:underline">
             <ArrowLeft size={16} aria-hidden /> {t('login.back')}
           </button>
         </form>

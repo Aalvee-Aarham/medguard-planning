@@ -3,22 +3,16 @@ import type { ReactNode } from 'react';
 
 const DAYS = 7;
 const ROWS = 5;
-/** Which cells "fill" in the looping draft animation, and with which shift tone. */
+/** Shift tone of each cell in the preview grid. */
 const CELL_TONE = ['m', 'e', 'n', 'off', 'm', 'e', 'off', 'n', 'm', 'off', 'e', 'm', 'n', 'off', 'e', 'off', 'm', 'n', 'e', 'm', 'off', 'm', 'n', 'e', 'off', 'm', 'e', 'n', 'off', 'e', 'm', 'n', 'off', 'e', 'm'];
 
 /**
- * Empty state for the shift planner: a mini week grid whose cells light up one after another, as if the AI is
- * drafting, with twinkling sparkles; the call to action is a glossy button with a soft halo.
- * Decorative parts are hidden from screen readers; all motion stops under reduced motion.
+ * Empty state for the shift planner: a static mini week grid previewing a drafted plan, then the call to action.
+ * Decorative parts are hidden from screen readers.
  */
 export function ShiftPlanEmpty({ eyebrow, title, body, steps, hint, action }: { eyebrow: string; title: string; body: string; steps: string[]; hint: string; action: ReactNode }) {
   return (
     <section className="card-soft relative isolate overflow-hidden">
-      <div aria-hidden className="hero-aurora pointer-events-none absolute inset-0 -z-10">
-        <span className="blob blob-a -right-20 -top-24 h-[320px] w-[320px]" />
-        <span className="blob blob-b bottom-[-120px] left-[30%] h-[260px] w-[260px]" />
-        <div className="hero-grid absolute inset-0" />
-      </div>
       <div className="grid grid-cols-1 items-center gap-8 p-5 md:p-10 lg:grid-cols-[1fr_minmax(360px,460px)] lg:gap-10">
         <div>
           <p className="eyebrow">{eyebrow}</p>
@@ -35,11 +29,8 @@ export function ShiftPlanEmpty({ eyebrow, title, body, steps, hint, action }: { 
           <div className="mt-6">{action}</div>
         </div>
 
-        {/* Looping "AI drafting" grid */}
-        <div aria-hidden className="glass relative rounded-[24px] p-5">
-          <span className="sparkle absolute -right-2 -top-3 text-2xl text-warning-border">✦</span>
-          <span className="sparkle sparkle-2 absolute -left-3 top-1/3 text-lg text-primary-600">✦</span>
-          <span className="sparkle sparkle-3 absolute -bottom-3 right-1/4 text-xl text-success-border">✦</span>
+        {/* Static preview of a drafted plan */}
+        <div aria-hidden className="glass relative rounded-card p-5">
           <div className="mb-3 grid grid-cols-[28px_repeat(7,1fr)] gap-1.5 text-center text-[11px] font-semibold text-ink-500">
             <span />
             {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i}>{d}</span>)}
@@ -52,7 +43,7 @@ export function ShiftPlanEmpty({ eyebrow, title, body, steps, hint, action }: { 
                 </span>
                 {Array.from({ length: DAYS }, (_, d) => {
                   const i = r * DAYS + d;
-                  return <span key={d} className={`plan-cell plan-${CELL_TONE[i]} h-7 rounded-md`} style={{ animationDelay: `${(r + d) * 0.12}s` }} />;
+                  return <span key={d} className={`plan-cell plan-${CELL_TONE[i]} h-7 rounded-md`} />;
                 })}
               </div>
             ))}

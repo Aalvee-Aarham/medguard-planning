@@ -1,8 +1,8 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import {
-  Activity,
   BedDouble,
+  Bell,
   Building2,
   Camera,
   ChevronDown,
@@ -22,7 +22,6 @@ import {
   PlusCircle,
   ScanEye,
   Server,
-  ServerOff,
   Settings,
   ShieldAlert,
   ShieldPlus,
@@ -44,6 +43,8 @@ interface NavItem {
   icon: LucideIcon;
   end?: boolean;
   badge?: number;
+  /** Section label key the link sits under */
+  group: string;
 }
 
 function UserMenu() {
@@ -73,25 +74,23 @@ function UserMenu() {
   }, [open]);
 
   return (
-    <div ref={box} className="relative border-l border-border-subtle pl-4">
+    <div ref={box} className="relative border-l border-border-subtle pl-3">
       <button
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t('user.menu')}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-10 items-center gap-2.5 rounded-control px-2 text-left hover:bg-page"
+        className="tb-user"
       >
-        <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-600 text-xs font-semibold text-surface">
-          {initials}
-        </span>
-        <span className="text-sm font-semibold text-ink-900">{user.name}</span>
+        <span aria-hidden className="tb-avatar">{initials}</span>
+        <span className="tb-user-name hidden lg:block">{user.name}</span>
         <ChevronDown size={16} aria-hidden className="text-ink-700" />
       </button>
 
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-40 mt-2 w-56 rounded-card border border-border-subtle bg-surface py-1.5 shadow-float">
-          <div className="border-b border-border-subtle px-4 py-2">
+        <div role="menu" className="tb-menu">
+          <div className="tb-menu-head">
             <div className="text-sm font-semibold text-ink-900">{user.name}</div>
             <div className="text-xs text-ink-500">{user.email || user.phone}</div>
           </div>
@@ -102,9 +101,9 @@ function UserMenu() {
               setOpen(false);
               dispatch({ type: 'lock', reason: 'manual' });
             }}
-            className="flex h-11 w-full items-center gap-2.5 px-4 text-sm text-ink-900 hover:bg-primary-50"
+            className="tb-menu-item"
           >
-            <Lock size={18} strokeWidth={1.75} aria-hidden /> {t('user.lock')}
+            <Lock strokeWidth={1.75} aria-hidden /> {t('user.lock')}
           </button>
           <button
             type="button"
@@ -114,9 +113,9 @@ function UserMenu() {
               dispatch({ type: 'logout' });
               toast(t('user.loggedOut'));
             }}
-            className="flex h-11 w-full items-center gap-2.5 px-4 text-sm text-ink-900 hover:bg-primary-50"
+            className="tb-menu-item"
           >
-            <LogOut size={18} strokeWidth={1.75} aria-hidden /> {t('user.logout')}
+            <LogOut strokeWidth={1.75} aria-hidden /> {t('user.logout')}
           </button>
         </div>
       )}
@@ -128,10 +127,13 @@ function ConsoleShell({
   orgName,
   areaLabel,
   items,
+  bell,
 }: {
   orgName: string;
   areaLabel: string;
   items: NavItem[];
+  /** Top-bar bell: where the things waiting for this person live, and how many */
+  bell: { to: string; count: number };
 }) {
   const { serverDown } = useStore();
   const t = useT();
@@ -157,34 +159,27 @@ function ConsoleShell({
 
       {/* 248 px flat white sidebar (PLAN.md §4 & UI Theme Prompt §1, §6) */}
       <aside className="sticky top-0 flex h-screen w-[248px] shrink-0 flex-col border-r border-border-subtle bg-surface">
-        <div className="flex h-16 items-center gap-3 border-b border-border-subtle px-5">
-          <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-control bg-primary-600 text-surface">
+        <div className="side-brand">
+          <span aria-hidden className="side-brand-logo">
             <ShieldPlus size={20} strokeWidth={1.75} />
           </span>
-          <div className="min-w-0 leading-tight">
-            <div className="truncate text-sm font-bold text-ink-900">{t('app.name')}</div>
-            <div className="truncate text-xs font-semibold text-ink-500">{t('app.console')}</div>
+          <div className="min-w-0">
+            <span className="side-brand-name">MedGuard</span>
+            <span className="side-brand-app truncate">{t('app.console')}</span>
           </div>
         </div>
 
         <nav aria-label={t('nav.label')} className="flex-1 overflow-y-auto py-3">
-          <ul className="space-y-0.5">
-            {items.map((item) => {
+          {[...new Set(items.map((i) => i.group))].map((group) => (
+          <div key={group} className="mb-3">
+          <p className="side-group">{t(group)}</p>
+          <ul aria-label={t(group)} className="space-y-0.5">
+            {items.filter((i) => i.group === group).map((item) => {
               const Icon = item.icon;
               return (
                 <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    end={item.end}
-                    className={({ isActive }) =>
-                      `flex h-11 items-center gap-3 border-l-[3px] px-4 text-sm font-semibold transition-colors ${
-                        isActive
-                          ? 'border-primary-600 bg-primary-50 text-primary-700'
-                          : 'border-transparent text-ink-700 hover:bg-page hover:text-ink-900'
-                      }`
-                    }
-                  >
-                    <Icon size={20} strokeWidth={1.75} aria-hidden className="shrink-0" />
+                  <NavLink to={item.to} end={item.end} className="side-link">
+                    <Icon strokeWidth={1.75} aria-hidden />
                     <span className="truncate">{t(item.labelKey)}</span>
                     {item.badge !== undefined && item.badge > 0 && (
                       <span className="ml-auto rounded-full bg-warning-bg px-2 py-0.5 text-xs font-bold tabular-nums text-warning-text ring-1 ring-warning-border">
@@ -196,13 +191,12 @@ function ConsoleShell({
               );
             })}
           </ul>
+          </div>
+          ))}
         </nav>
 
-        <div className="border-t border-border-subtle p-3 space-y-2">
-          <a
-            href="/"
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-control border border-border-subtle bg-surface px-3 text-sm font-semibold text-primary-700 hover:bg-primary-50"
-          >
+        <div className="side-foot">
+          <a href="/" className="side-foot-link">
             <Home size={16} aria-hidden /> {t('nav.portal')}
           </a>
           {import.meta.env.DEV && (
@@ -210,7 +204,7 @@ function ConsoleShell({
               type="button"
               data-dev-toggle
               onClick={openDevPanel}
-              className="flex h-10 w-full items-center justify-center gap-2 rounded-control bg-ink-900 px-3 text-sm font-semibold text-surface hover:opacity-90"
+              className="side-dev-btn"
             >
               <Wrench size={16} aria-hidden /> Dev panel
             </button>
@@ -218,7 +212,7 @@ function ConsoleShell({
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
         <div className="sticky top-0 z-30">
           <header className="topbar flex h-16 items-center justify-between gap-4 border-b border-border-subtle px-8">
             <div className="flex min-w-0 items-center gap-3 text-sm">
@@ -232,18 +226,18 @@ function ConsoleShell({
               </span>
             </div>
 
-            <div className="flex items-center gap-4">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
-                  serverDown
-                    ? 'border-danger-border bg-danger-bg text-danger-text'
-                    : 'border-success-border bg-success-bg text-success-text'
-                }`}
-              >
-                {serverDown ? <ServerOff size={14} aria-hidden /> : <Activity size={14} aria-hidden />}
-                {serverDown ? t('top.offline') : t('top.online')}
-              </span>
+            <div className="flex items-center gap-3">
+              <span className={`tb-status ${serverDown ? 'is-bad' : ''}`}>{serverDown ? t('top.offline') : t('top.online')}</span>
               <LangToggle />
+              <NavLink
+                to={bell.to}
+                aria-label={bell.count ? `${t('top.notifications')} · ${bell.count}` : t('top.notifications')}
+                title={t('top.notifications')}
+                className="tb-icon-btn"
+              >
+                <Bell size={20} strokeWidth={1.75} aria-hidden />
+                {bell.count > 0 && <span className="tb-count">{bell.count}</span>}
+              </NavLink>
               <UserMenu />
             </div>
           </header>
@@ -267,19 +261,26 @@ export function HospitalShell() {
   ).length;
 
   const items: NavItem[] = [
-    { to: '/hospital', labelKey: 'nav.overview', icon: LayoutDashboard, end: true },
-    { to: '/hospital/staff', labelKey: 'nav.staff', icon: Users },
-    { to: '/hospital/beds', labelKey: 'nav.beds', icon: BedDouble },
-    { to: '/hospital/shift-rules', labelKey: 'nav.shiftRules', icon: Clock },
-    { to: '/hospital/vitals', labelKey: 'nav.vitals', icon: HeartPulse },
-    { to: '/hospital/formulary', labelKey: 'nav.formulary', icon: Pill },
-    { to: '/hospital/emergency-access', labelKey: 'nav.emergency', icon: ShieldAlert, badge: pendingEmergency },
-    { to: '/hospital/audit', labelKey: 'nav.audit', icon: FileClock },
-    { to: '/hospital/subscription', labelKey: 'nav.subscription', icon: CreditCard },
-    { to: '/hospital/settings', labelKey: 'nav.settings', icon: Settings },
+    { to: '/hospital', labelKey: 'nav.overview', icon: LayoutDashboard, end: true, group: 'nav.group.hospital' },
+    { to: '/hospital/staff', labelKey: 'nav.staff', icon: Users, group: 'nav.group.people' },
+    { to: '/hospital/beds', labelKey: 'nav.beds', icon: BedDouble, group: 'nav.group.hospital' },
+    { to: '/hospital/shift-rules', labelKey: 'nav.shiftRules', icon: Clock, group: 'nav.group.people' },
+    { to: '/hospital/vitals', labelKey: 'nav.vitals', icon: HeartPulse, group: 'nav.group.clinical' },
+    { to: '/hospital/formulary', labelKey: 'nav.formulary', icon: Pill, group: 'nav.group.clinical' },
+    { to: '/hospital/emergency-access', labelKey: 'nav.emergency', icon: ShieldAlert, badge: pendingEmergency, group: 'nav.group.review' },
+    { to: '/hospital/audit', labelKey: 'nav.audit', icon: FileClock, group: 'nav.group.review' },
+    { to: '/hospital/subscription', labelKey: 'nav.subscription', icon: CreditCard, group: 'nav.group.account' },
+    { to: '/hospital/settings', labelKey: 'nav.settings', icon: Settings, group: 'nav.group.account' },
   ];
 
-  return <ConsoleShell orgName={activeHospital.name} areaLabel={t('area.hospital')} items={items} />;
+  return (
+    <ConsoleShell
+      orgName={activeHospital.name}
+      areaLabel={t('area.hospital')}
+      items={items}
+      bell={{ to: '/hospital/emergency-access', count: pendingEmergency }}
+    />
+  );
 }
 
 export function MedguardShell() {
@@ -290,18 +291,18 @@ export function MedguardShell() {
   const bmdcIssues = bmdcChecks.filter((b) => b.status !== 'passed').length;
 
   const items: NavItem[] = [
-    { to: '/medguard', labelKey: 'nav.hospitals', icon: Hospital, end: true },
-    { to: '/medguard/onboard', labelKey: 'nav.onboard', icon: PlusCircle },
-    { to: `/medguard/hospitals/${defaultHospitalId}/structure`, labelKey: 'nav.structure', icon: FolderTree },
-    { to: `/medguard/hospitals/${defaultHospitalId}/cameras`, labelKey: 'nav.cameras', icon: Camera },
-    { to: `/medguard/cameras/${defaultCameraId}/mapping`, labelKey: 'nav.mapping', icon: ScanEye },
-    { to: `/medguard/hospitals/${defaultHospitalId}/infra`, labelKey: 'nav.servers', icon: Server },
-    { to: '/medguard/billing', labelKey: 'nav.billing', icon: CreditCard },
-    { to: '/medguard/formulary', labelKey: 'nav.baseFormulary', icon: Pill },
-    { to: '/medguard/bmdc', labelKey: 'nav.bmdc', icon: FileCheck2, badge: bmdcIssues },
-    { to: '/medguard/support', labelKey: 'nav.support', icon: LifeBuoy },
-    { to: '/medguard/audit', labelKey: 'nav.teamAudit', icon: FileClock },
+    { to: '/medguard', labelKey: 'nav.hospitals', icon: Hospital, end: true, group: 'nav.group.hospitals' },
+    { to: '/medguard/onboard', labelKey: 'nav.onboard', icon: PlusCircle, group: 'nav.group.hospitals' },
+    { to: `/medguard/hospitals/${defaultHospitalId}/structure`, labelKey: 'nav.structure', icon: FolderTree, group: 'nav.group.hospitals' },
+    { to: `/medguard/hospitals/${defaultHospitalId}/cameras`, labelKey: 'nav.cameras', icon: Camera, group: 'nav.group.devices' },
+    { to: `/medguard/cameras/${defaultCameraId}/mapping`, labelKey: 'nav.mapping', icon: ScanEye, group: 'nav.group.devices' },
+    { to: `/medguard/hospitals/${defaultHospitalId}/infra`, labelKey: 'nav.servers', icon: Server, group: 'nav.group.devices' },
+    { to: '/medguard/billing', labelKey: 'nav.billing', icon: CreditCard, group: 'nav.group.business' },
+    { to: '/medguard/formulary', labelKey: 'nav.baseFormulary', icon: Pill, group: 'nav.group.business' },
+    { to: '/medguard/bmdc', labelKey: 'nav.bmdc', icon: FileCheck2, badge: bmdcIssues, group: 'nav.group.business' },
+    { to: '/medguard/support', labelKey: 'nav.support', icon: LifeBuoy, group: 'nav.group.team' },
+    { to: '/medguard/audit', labelKey: 'nav.teamAudit', icon: FileClock, group: 'nav.group.team' },
   ];
 
-  return <ConsoleShell orgName="MedGuard AI" areaLabel={t('area.medguard')} items={items} />;
+  return <ConsoleShell orgName="MedGuard AI" areaLabel={t('area.medguard')} items={items} bell={{ to: '/medguard/bmdc', count: bmdcIssues }} />;
 }

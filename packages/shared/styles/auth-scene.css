@@ -1,0 +1,52 @@
+/* MedGuard login scene, shared by all 4 apps: calm sky-blue backdrop, two drifting orbs, one wave, white brand card.
+   Markup: .auth-scene > [aria-hidden] .auth-orb x2 + svg.auth-wave, then the .auth-card. Stops under "reduce motion". */
+.auth-scene {
+  background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 45%, #bae6fd 100%);
+}
+.auth-orb {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #fff, #bae6fd 60%, transparent 70%);
+  opacity: 0.7;
+  animation: auth-drift 14s ease-in-out infinite alternate;
+}
+.auth-wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  animation: auth-wave 18s linear infinite;
+}
+.auth-wave path {
+  fill: #7dd3fc;
+  opacity: 0.35;
+}
+.auth-card {
+  animation: auth-rise 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.auth-step-in {
+  animation: auth-slide 0.25s ease-out;
+}
+
+@keyframes auth-drift {
+  to { transform: translate(40px, -30px) scale(1.1); }
+}
+@keyframes auth-wave {
+  to { transform: translateX(-50%); }
+}
+@keyframes auth-rise {
+  from { opacity: 0; transform: translateY(32px); }
+}
+@keyframes auth-slide {
+  from { opacity: 0; transform: translateX(14px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-scene *,
+  .auth-scene *::before,
+  .auth-scene *::after,
+  .auth-step-in {
+    animation: none !important;
+    transition: none !important;
+  }
+}

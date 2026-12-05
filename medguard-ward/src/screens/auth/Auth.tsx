@@ -13,37 +13,44 @@ import type { Staff } from '../../mock/types'
 import { Avatar, Button, Card, Input, Note, cx } from '../../components/ui'
 import { PermissionDenied } from '../../components/states'
 
-/** W1–W9 frame: a blue panel that fills the splash, then narrows to a side panel (a top bar on phones) */
+/** W1–W9 frame: the shared MedGuard sky scene (packages/shared/styles/auth-scene.css) with a white card, same as the other apps' logins */
 export function AuthLayout() {
   const t = useT()
   const { s, now } = useApp()
   const splash = useLocation().pathname === '/'
   const Title = splash ? 'h1' : 'p'
   return (
-    <div className="auth" data-splash={splash || undefined}>
-      <div className="auth-panel">
-        <span className="auth-logo">
-          <svg viewBox="0 0 96 96" className="auth-mark" aria-hidden>
-            <rect width="96" height="96" rx="22" fill="var(--color-primary-600)" />
-            <g fill="none" stroke="var(--color-white)" strokeLinecap="round" strokeLinejoin="round">
-              <path pathLength="1" strokeWidth="5" d="M48 18 26 27v19c0 16 10 27 22 32 12-5 22-16 22-32V27z" />
-              <path pathLength="1" strokeWidth="6" d="M48 37v22M37 48h22" />
-            </g>
-          </svg>
-        </span>
-        <div className="min-w-0">
-          <Title className={cx('font-bold', splash ? 'text-display' : 'text-h2 md:text-display')}>MedGuard Ward</Title>
-          <p className="text-small text-primary-100">{ward(s).hospital}</p>
-          {!splash && (
-            <p className="auth-live mt-6 hidden items-center justify-center gap-2 text-caption text-primary-100/60 tabular md:flex">
-              <span aria-hidden className="auth-live-dot size-1.5 rounded-full bg-success-border" />
-              {t('{s} shift', { s: t(SHIFT_LABEL[shiftKindAt(new Date(now))]) })} · {fmtTime(new Date(now))}
-            </p>
-          )}
-        </div>
+    <div className="auth auth-scene relative flex flex-col overflow-hidden" data-splash={splash || undefined}>
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="auth-orb top-[-80px] left-[-80px] h-80 w-80" />
+        <div className="auth-orb top-1/3 right-[-60px] h-64 w-64 [animation-duration:18s]" />
+        <svg className="auth-wave h-24" viewBox="0 0 1440 110" preserveAspectRatio="none">
+          <path d="M0 60 Q180 20 360 60 T720 60 T1080 60 T1440 60 V110 H0Z" />
+        </svg>
       </div>
-      <main className="auth-main">
-        <Outlet />
+      <main className="relative z-10 flex flex-1 items-center justify-center px-3 py-6 md:px-6 md:pb-20">
+        <div className="auth-card w-full max-w-md rounded-dialog border border-border-subtle bg-surface shadow-float">
+          <div className="flex flex-col items-center px-6 pt-8 text-center">
+            <span className="auth-logo">
+              <svg viewBox="0 0 96 96" className="auth-mark" aria-hidden>
+                <rect width="96" height="96" rx="22" fill="var(--color-primary-600)" />
+                <g fill="none" stroke="var(--color-white)" strokeLinecap="round" strokeLinejoin="round">
+                  <path pathLength="1" strokeWidth="5" d="M48 18 26 27v19c0 16 10 27 22 32 12-5 22-16 22-32V27z" />
+                  <path pathLength="1" strokeWidth="6" d="M48 37v22M37 48h22" />
+                </g>
+              </svg>
+            </span>
+            <Title className={cx('mt-3 font-bold text-ink-900', splash ? 'text-display' : 'text-h3')}>MedGuard Ward</Title>
+            <p className="text-small text-ink-500">{ward(s).hospital}</p>
+            {!splash && (
+              <p className="mt-1 flex items-center justify-center gap-2 text-caption text-ink-500 tabular">
+                <span aria-hidden className="auth-live-dot size-1.5 rounded-full bg-success-text" />
+                {t('{s} shift', { s: t(SHIFT_LABEL[shiftKindAt(new Date(now))]) })} · {fmtTime(new Date(now))}
+              </p>
+            )}
+          </div>
+          <Outlet />
+        </div>
       </main>
     </div>
   )
@@ -177,7 +184,7 @@ export function Splash() {
           </p>
           {/* shown by CSS inside the same 900 ms, so nobody waits longer */}
           {connected && (
-            <p className="connected font-semibold text-success-border">
+            <p className="connected font-semibold text-success-text">
               <Check className="size-5" aria-hidden />
               {t('Connected')}
             </p>
@@ -402,7 +409,7 @@ export function SetPin() {
 
 // ---- W7 Quick unlock / switch user ----
 const PIN_TRIES = 3
-/** `overlay`: frosted over the screen left behind. The blur and tint must keep patient details unreadable (index.css). */
+/** `overlay`: the shared MedGuard lock card over a frosted cover; the blur and tint keep patient details unreadable (packages/shared/styles/lock.css). */
 export function Unlock({ onDone, overlay }: { onDone: (changedUser: boolean) => void; overlay?: boolean }) {
   const t = useT()
   const nav = useNavigate()
@@ -491,11 +498,11 @@ export function Unlock({ onDone, overlay }: { onDone: (changedUser: boolean) => 
     }
   }, [])
 
-  const key = 'btn grid min-h-14 w-18 place-items-center rounded-full border border-border-subtle bg-surface text-h1 font-semibold tabular hover:bg-primary-50 active:bg-primary-100'
+  const key = 'btn lock-key'
   return (
     // inline outline: the global :focus-visible ring beats utility classes, and this wrapper needs none
-    <div ref={root} tabIndex={-1} style={{ outline: 'none' }} className={cx(overlay ? 'lock-glass fixed inset-0 z-[90] overflow-y-auto' : 'w-full', leaving && 'lock-leave')}>
-      <div className={cx('auth-view mx-auto flex w-full max-w-lg flex-col items-center justify-center gap-4 px-4 py-6 text-center', overlay && 'min-h-dvh')}>
+    <div ref={root} tabIndex={-1} style={{ outline: 'none' }} className={cx(overlay ? 'lock-cover' : 'w-full', leaving && 'lock-leave')}>
+      <div className={cx('auth-view', overlay ? 'lock-card' : 'mx-auto flex w-full max-w-lg flex-col items-center justify-center gap-4 px-4 py-6 text-center')}>
         <div>
           <h1 className="text-h1 font-semibold">{shared && !who ? t('Who is using this device?') : t('Locked')}</h1>
           <p className="mt-1 text-body text-ink-700">{shared ? t('Shared device. Tap your photo, then enter your PIN. Unsaved work is kept.') : t('Unlock to continue. Unsaved work is kept.')}</p>
@@ -529,9 +536,9 @@ export function Unlock({ onDone, overlay }: { onDone: (changedUser: boolean) => 
           </div>
         )}
         {who && !blocked && (
-          <div key={misses} className={cx('flex gap-4 py-1', misses > 0 && 'lock-shake')} aria-hidden>
+          <div key={misses} className={cx('lock-dots', misses > 0 && err && 'is-error')} aria-hidden>
             {Array.from({ length: 6 }, (_, i) => (
-              <span key={i} className={cx('size-3 rounded-full border-2 transition-colors', i < pin.length ? 'border-primary-600 bg-primary-600' : err ? 'border-danger-text' : 'border-border-input')} />
+              <span key={i} className={cx('lock-dot', i < pin.length && 'is-on')} />
             ))}
           </div>
         )}
@@ -546,14 +553,14 @@ export function Unlock({ onDone, overlay }: { onDone: (changedUser: boolean) => 
           </div>
         )}
         {who && !blocked && (
-          <div className="grid grid-cols-3 gap-x-6 gap-y-3">
+          <div className="lock-pad">
             {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k) => (
               <button key={k} type="button" className={key} onClick={() => press(k)}>
                 {k}
               </button>
             ))}
             {!shared && s.settings.biometric ? (
-              <button type="button" className={cx(key, 'text-primary-600')} onClick={() => succeed(who)} aria-label={t('Unlock with fingerprint')}>
+              <button type="button" className={cx(key, 'is-quiet')} onClick={() => succeed(who)} aria-label={t('Unlock with fingerprint')}>
                 <Fingerprint className="size-7" strokeWidth={1.75} aria-hidden />
               </button>
             ) : (
@@ -562,7 +569,7 @@ export function Unlock({ onDone, overlay }: { onDone: (changedUser: boolean) => 
             <button type="button" className={key} onClick={() => press('0')}>
               0
             </button>
-            <button type="button" className={key} onClick={() => press('del')} aria-label={t('Delete digit')}>
+            <button type="button" className={cx(key, 'is-quiet')} onClick={() => press('del')} aria-label={t('Delete digit')}>
               <Delete className="size-6" strokeWidth={1.75} aria-hidden />
             </button>
           </div>

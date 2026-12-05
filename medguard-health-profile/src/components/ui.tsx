@@ -34,7 +34,7 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button(
       ref={ref}
       className={cx(
         'btn inline-flex items-center justify-center gap-2 rounded-control px-4 font-semibold text-body select-none',
-        big ? 'min-h-14' : 'min-h-12',
+        big ? 'min-h-14' : 'min-h-12 lg:min-h-10',
         full && 'w-full',
         VAR[variant],
         'disabled:cursor-not-allowed disabled:opacity-100 disabled:bg-neutral-bg disabled:text-ink-500 disabled:border-border-subtle',

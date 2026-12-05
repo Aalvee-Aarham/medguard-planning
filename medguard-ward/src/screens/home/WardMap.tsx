@@ -13,8 +13,8 @@ import type { Patient } from '../../mock/types'
 type State = 'alert' | 'overdue' | 'now' | 'calm' | 'other' | 'ready' | 'cleaning' | 'out'
 const TILE: Record<State, [string, string]> = {
   alert: ['border-danger-text bg-danger-bg', 'text-danger-text'],
-  overdue: ['border-overdue-text bg-overdue-bg', 'text-overdue-text'],
-  now: ['border-due-text bg-due-bg', 'text-due-text'],
+  overdue: ['border-danger-text bg-danger-bg', 'text-danger-text'],
+  now: ['border-warning-text bg-warning-bg', 'text-warning-text'],
   calm: ['border-border-input bg-surface', 'text-ink-700'],
   other: ['border-border-subtle bg-page', 'text-ink-500'],
   ready: ['border-dashed border-success-text bg-success-bg', 'text-success-text'],
@@ -197,17 +197,17 @@ export function WardBar() {
           label={doseText}
           parts={[
             [given, 'bg-success-text'],
-            [g.overdue.length, 'bg-overdue-text'],
-            [g.now.length, 'border-2 border-due-text bg-surface'],
+            [g.overdue.length, 'bg-danger-text'],
+            [g.now.length, 'border-2 border-warning-text bg-surface'],
             [toCome, 'border border-border-subtle bg-neutral-bg'],
           ]}
         />
         <p className="flex flex-wrap gap-x-4 text-caption text-ink-700 tabular">
           <span>{t('{n} given', { n: given })}</span>
-          <Link to="/patients?f=overdue" className="font-semibold text-overdue-text underline-offset-2 hover:underline">
+          <Link to="/patients?f=overdue" className="font-semibold text-danger-text underline-offset-2 hover:underline">
             {t('{n} overdue', { n: g.overdue.length })}
           </Link>
-          <span className="font-semibold text-due-text">{t('{n} due now', { n: g.now.length })}</span>
+          <span className="font-semibold text-warning-text">{t('{n} due now', { n: g.now.length })}</span>
           <span>{t('{n} to come', { n: toCome })}</span>
         </p>
       </div>

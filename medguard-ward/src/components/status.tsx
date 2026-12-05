@@ -14,9 +14,9 @@ export const TONE: Record<Tone, string> = {
   success: 'bg-success-bg text-success-text border-success-border',
   neutral: 'bg-neutral-bg text-neutral-text border-border-subtle',
   check: 'bg-check-bg text-check-text border-warning-border border-dashed',
-  overdue: 'bg-overdue-bg text-overdue-text border-overdue-border',
-  due: 'bg-due-bg text-due-text border-due-border',
-  approval: 'bg-approval-bg text-approval-text border-approval-border',
+  overdue: 'bg-danger-bg text-danger-text border-danger-border',
+  due: 'bg-warning-bg text-warning-text border-warning-border',
+  approval: 'bg-warning-bg text-warning-text border-warning-border',
 }
 
 // Status = colour + icon + word (rule 7). Overdue, due now and fall risk look alike to red–green colour-blind eyes,
@@ -85,9 +85,9 @@ const FLAG_TEXT: Record<Tone, string> = {
   success: 'text-success-text',
   neutral: 'text-neutral-text',
   check: 'text-check-text',
-  overdue: 'text-overdue-text',
-  due: 'text-due-text',
-  approval: 'text-approval-text',
+  overdue: 'text-danger-text',
+  due: 'text-warning-text',
+  approval: 'text-warning-text',
 }
 
 /** Secondary flag: icon + word in the status colour, no pill, so the one StatusChip in a row stays the loudest thing */

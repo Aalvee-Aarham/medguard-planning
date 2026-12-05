@@ -26,17 +26,9 @@ export function Shell() {
   );
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-page">
       <Sidebar />
-      <div className="relative isolate flex min-w-0 flex-1 flex-col">
-        {/* Aurora wash behind the top of every page. Decorative only. */}
-        <div aria-hidden className="hero-aurora pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] overflow-hidden">
-          <span className="blob blob-a -top-40 right-[8%] h-[420px] w-[420px]" />
-          <span className="blob blob-b top-10 left-[35%] h-[300px] w-[300px]" />
-          <span className="blob blob-c -left-24 top-0 h-[360px] w-[360px]" />
-          <div className="hero-grid absolute inset-0" />
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-page" />
-        </div>
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
         {/* Banner sticks under the top bar, so "server unreachable" never scrolls out of view. */}
         <div className="sticky top-0 z-30">
           <TopBar />

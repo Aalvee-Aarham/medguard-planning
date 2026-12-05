@@ -16,9 +16,9 @@ export function Paper({ lines, label, className, hi, pickable, onPick }: { lines
     <figure className={cx('paper relative overflow-hidden rounded-card border border-border-subtle p-4 shadow-bar', className)} aria-label={label ?? t('Original photo')}>
       <div className="-rotate-1 space-y-1" style={{ fontFamily: '"Segoe Print","Bradley Hand","Comic Sans MS",cursive', color: '#23376b' }}>
         {lines.map((l, i) => {
-          const cls = cx('block w-full rounded px-1 text-left text-body leading-7', i === 0 && 'font-bold', i === hi && 'bg-due-bg ring-2 ring-due-border')
+          const cls = cx('block w-full rounded px-1 text-left text-body leading-7', i === 0 && 'font-bold', i === hi && 'bg-warning-bg ring-2 ring-warning-border')
           return onPick && pickable?.includes(i) ? (
-            <button key={i} type="button" aria-pressed={i === hi} onClick={() => onPick(i)} className={cx(cls, 'underline decoration-due-border decoration-dotted underline-offset-4')} style={{ fontFamily: 'inherit' }}>
+            <button key={i} type="button" aria-pressed={i === hi} onClick={() => onPick(i)} className={cx(cls, 'underline decoration-warning-border decoration-dotted underline-offset-4')} style={{ fontFamily: 'inherit' }}>
               {l}
             </button>
           ) : (
@@ -75,7 +75,7 @@ export function CameraView({ camera, from, to, focus, snapshot, tone = 'dark', m
           </span>
         </div>
       ))}
-      <div className="absolute top-2 left-2 flex items-center gap-2 rounded bg-black/60 px-2 py-1 text-caption font-semibold text-white tabular">
+      <div className="absolute top-2 left-2 flex items-center gap-2 rounded bg-ink-900/60 px-2 py-1 text-caption font-semibold text-white tabular">
         {!snapshot && <Circle className="size-2.5 fill-danger-border text-danger-border" aria-hidden />}
         {snapshot ? t('Snapshot') : t('Live')} · {camera} · {fmtTime(new Date(now))}
       </div>

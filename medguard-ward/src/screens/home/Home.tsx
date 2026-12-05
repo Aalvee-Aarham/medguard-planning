@@ -69,8 +69,8 @@ function HomeSkeleton() {
   )
 }
 
-const GROUP_TONE = { overdue: 'text-overdue-text', now: 'text-due-text', next: 'text-ink-700' } as const
-const GROUP_DOT = { overdue: 'bg-overdue-text', now: 'bg-due-text', next: 'bg-ink-500' } as const
+const GROUP_TONE = { overdue: 'text-danger-text', now: 'text-warning-text', next: 'text-ink-700' } as const
+const GROUP_DOT = { overdue: 'bg-danger-text', now: 'bg-warning-text', next: 'bg-ink-500' } as const
 
 /**
  * Dose checklist: Overdue / Now / Next with photo + bed. Overdue always first. Never animated. Sits inside a Panel.
@@ -139,7 +139,7 @@ function BedRows({ patients }: { patients: Patient[] }) {
         return (
           <li key={p.id}>
             <GrowLink to={`/patients/${p.id}`} className="flex min-h-18 items-center gap-3 px-4 py-3 transition-colors hover:bg-primary-50 lg:px-6">
-              <span className={cx('grid size-10 shrink-0 place-items-center rounded-full font-bold tabular', g === 'overdue' ? 'bg-overdue-bg text-overdue-text' : alerting.has(p.id) ? 'bg-danger-bg text-danger-text' : 'bg-neutral-bg text-ink-900')}>
+              <span className={cx('grid size-10 shrink-0 place-items-center rounded-full font-bold tabular', g === 'overdue' ? 'bg-danger-bg text-danger-text' : alerting.has(p.id) ? 'bg-danger-bg text-danger-text' : 'bg-neutral-bg text-ink-900')}>
                 <span className="sr-only">{t('Bed {n}', { n: no })}</span>
                 <span aria-hidden>{no}</span>
               </span>
@@ -315,9 +315,9 @@ function NurseHome({ senior }: { senior: boolean }) {
             {/* Senior only: ward-wide picture shown nowhere else */}
             {senior && <WardBar />}
             {senior && reqs.length > 0 && (
-              <Card to="/approvals" className="depth flex flex-wrap items-center gap-3 border-approval-border bg-approval-bg">
-                <ClipboardCheck className="size-6 text-approval-text" aria-hidden />
-                <p className="min-w-48 flex-1 font-semibold text-approval-text">{t('{n} medicine lists need your approval', { n: reqs.length })}</p>
+              <Card to="/approvals" className="depth flex flex-wrap items-center gap-3 border-warning-border bg-warning-bg">
+                <ClipboardCheck className="size-6 text-warning-text" aria-hidden />
+                <p className="min-w-48 flex-1 font-semibold text-warning-text">{t('{n} medicine lists need your approval', { n: reqs.length })}</p>
                 <StatusChip status="awaiting" />
               </Card>
             )}
@@ -468,9 +468,9 @@ function DoctorHome() {
         <Loadable state={state} retry={retry} skeleton={<HomeSkeleton />}>
           <div ref={body} className="flex flex-col gap-6">
             {!intern && reqs.length > 0 && (
-              <Card to="/approvals" className="depth flex flex-wrap items-center gap-3 border-approval-border bg-approval-bg">
-                <ClipboardCheck className="size-6 text-approval-text" aria-hidden />
-                <p className="min-w-48 flex-1 font-semibold text-approval-text">{t('{n} medicine lists need your approval', { n: reqs.length })}</p>
+              <Card to="/approvals" className="depth flex flex-wrap items-center gap-3 border-warning-border bg-warning-bg">
+                <ClipboardCheck className="size-6 text-warning-text" aria-hidden />
+                <p className="min-w-48 flex-1 font-semibold text-warning-text">{t('{n} medicine lists need your approval', { n: reqs.length })}</p>
                 <StatusChip status="awaiting" />
               </Card>
             )}

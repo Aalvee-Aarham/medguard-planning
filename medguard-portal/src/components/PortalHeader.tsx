@@ -1,4 +1,5 @@
-import { LogOut, Type, User } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { LogOut, Type } from 'lucide-react';
 import { ROLE_LABELS, type CentralSession, type PlatformLang } from '@medguard/shared';
 
 interface PortalHeaderProps {
@@ -12,115 +13,115 @@ interface PortalHeaderProps {
   t: (k: string, v?: Record<string, string | number>) => string;
 }
 
-export function PortalHeader({
-  lang,
-  largeText,
-  session,
-  onLang,
-  onToggleText,
-  onOpenAuth,
-  onSignOut,
-  t,
-}: PortalHeaderProps) {
+type Tone = 'hero' | 'dark' | 'light';
+
+const NAV = [
+  ['#apps', 'Apps'],
+  ['#how-it-works', 'How it works'],
+  ['#try-it', 'Try it'],
+  ['#demo-launch', 'Demo'],
+] as const;
+
+/**
+ * Fixed bar: see-through over the hero video, then it takes the colour of the section under it
+ * (sections carry data-tone). It slides away while you scroll down and comes back when you scroll up.
+ */
+export function PortalHeader({ lang, largeText, session, onLang, onToggleText, onOpenAuth, onSignOut, t }: PortalHeaderProps) {
+  const [tone, setTone] = useState<Tone>('hero');
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    let raf = 0;
+    let lastY = window.scrollY;
+    const run = () => {
+      raf = 0;
+      const y = window.scrollY;
+      const hero = document.getElementById('top');
+      const pastHero = !hero || y > hero.offsetHeight - 72;
+      let next: Tone = 'hero';
+      if (pastHero) {
+        const under = [...document.querySelectorAll<HTMLElement>('[data-tone]')].find((s) => {
+          const r = s.getBoundingClientRect();
+          return r.top <= 36 && r.bottom > 36;
+        });
+        next = under?.dataset.tone === 'dark' ? 'dark' : 'light';
+      }
+      setTone(next);
+      if (!pastHero || lastY - y > 6) setHidden(false);
+      else if (y - lastY > 6 && !document.querySelector('header')?.contains(document.activeElement)) setHidden(true);
+      lastY = y;
+    };
+    const req = () => {
+      if (!raf) raf = requestAnimationFrame(run);
+    };
+    run();
+    addEventListener('scroll', req, { passive: true });
+    addEventListener('resize', req);
+    return () => {
+      removeEventListener('scroll', req);
+      removeEventListener('resize', req);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const dark = tone !== 'light';
+  const other: PlatformLang = lang === 'bn' ? 'en' : 'bn';
+  const link = `rounded-[4px] px-3 py-2 text-[calc(14px*var(--ts))] transition-colors ${dark ? 'text-white/80 hover:text-white' : 'text-ink-700 hover:text-primary-700'}`;
+  const ghost = `inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-[4px] border px-3 text-[calc(13px*var(--ts))] whitespace-nowrap transition-colors ${
+    dark ? 'border-white/25 text-white/85 hover:border-white/60 hover:text-white' : 'border-primary-100 text-ink-700 hover:border-primary-600 hover:text-primary-700'
+  }`;
+
   return (
-    <header className="portal-floating-nav fixed top-3.5 left-1/2 z-50 w-[calc(100%-24px)] max-w-[1180px] -translate-x-1/2">
-      <div className="portal-pill-shell flex min-h-14 items-center justify-between gap-2 rounded-full px-3 py-1.5 sm:px-5 lg:grid lg:grid-cols-[auto_1fr_auto] lg:gap-4">
-        {/* Left: Brand Emblem */}
-        <a href="#top" className="flex min-h-10 w-fit shrink-0 items-center gap-2.5 rounded-full pr-2 whitespace-nowrap">
-          <img src="/icon.svg" alt="" className="size-8 shrink-0" />
-          <span className="text-body leading-none font-bold tracking-tight text-ink-900">{t('MedGuard AI')}</span>
+    <header
+      onFocus={() => setHidden(false)}
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,color,translate] duration-500 ease-out ${
+        hidden ? '-translate-y-full' : 'translate-y-0'
+      } ${
+        tone === 'hero'
+          ? 'on-dark border-transparent bg-transparent text-white'
+          : tone === 'dark'
+            ? 'on-dark border-white/10 bg-night text-white'
+            : 'border-primary-100 bg-white text-ink-900'
+      }`}
+    >
+      <div className="mx-auto flex min-h-16 w-full max-w-[1320px] items-center justify-between gap-2 px-5 md:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
+        <a href="#top" className="flex min-h-10 w-fit shrink-0 items-center gap-2.5 whitespace-nowrap">
+          <img src="/icon.svg" alt="" className="size-7 shrink-0" />
+          <span className="text-[calc(16px*var(--ts))] leading-none font-medium tracking-tight">{t('MedGuard AI')}</span>
         </a>
 
-        {/* Exact Center: Editorial Navigation Links */}
         <nav aria-label={t('Primary navigation')} className="hidden items-center justify-center gap-1 whitespace-nowrap lg:flex">
-          <a
-            href="#workspaces"
-            className="rounded-full px-3.5 py-2 text-small font-medium text-ink-700 transition-colors hover:bg-primary-50 hover:text-primary-700"
-          >
-            {t('Workspaces')}
-          </a>
-          <a
-            href="#how-it-works"
-            className="rounded-full px-3.5 py-2 text-small font-medium text-ink-700 transition-colors hover:bg-primary-50 hover:text-primary-700"
-          >
-            {t('How it connects')}
-          </a>
-          <a
-            href="#interactive-labs"
-            className="rounded-full px-3.5 py-2 text-small font-medium text-ink-700 transition-colors hover:bg-primary-50 hover:text-primary-700"
-          >
-            {t('Try tools')}
-          </a>
-          <a
-            href="#demo-launch"
-            className="rounded-full px-3.5 py-2 text-small font-medium text-ink-700 transition-colors hover:bg-primary-50 hover:text-primary-700"
-          >
-            {t('8-role demo')}
-          </a>
+          {NAV.map(([href, key]) => (
+            <a key={href} href={href} className={link}>
+              {t(key)}
+            </a>
+          ))}
         </nav>
 
-        {/* Right: 150% Text + Bangla/English + Primary Pill */}
         <div className="flex shrink-0 items-center justify-end gap-1.5 whitespace-nowrap sm:gap-2">
           <button
             type="button"
             onClick={onToggleText}
             aria-pressed={largeText}
             aria-label={largeText ? t('150% Text On') : t('Larger text')}
-            className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-caption font-semibold whitespace-nowrap transition-colors sm:px-3.5 ${
-              largeText
-                ? 'border-primary-600 bg-primary-100/90 text-primary-700'
-                : 'border-white/75 bg-white/55 text-ink-700 hover:border-primary-600 hover:bg-white/80'
-            }`}
+            className={`${ghost} ${largeText ? (dark ? 'border-white/70! text-white!' : 'border-primary-600! text-primary-700!') : ''}`}
           >
             <Type className="size-3.5 shrink-0" aria-hidden />
             <span className="hidden xl:inline">{largeText ? t('150% Text On') : t('Larger text')}</span>
           </button>
 
-          <div
-            role="group"
-            aria-label="Language"
-            className="inline-flex shrink-0 rounded-full border border-white/75 bg-white/50 p-0.5 whitespace-nowrap backdrop-blur-md"
-          >
-            <button
-              type="button"
-              lang="bn"
-              aria-pressed={lang === 'bn'}
-              onClick={() => onLang('bn')}
-              className={`min-h-9 rounded-full px-2.5 text-caption font-semibold whitespace-nowrap transition-colors sm:px-3 ${
-                lang === 'bn' ? 'bg-primary-600 text-white' : 'text-ink-700 hover:bg-primary-50'
-              }`}
-            >
-              বাংলা
-            </button>
-            <button
-              type="button"
-              lang="en"
-              aria-pressed={lang === 'en'}
-              onClick={() => onLang('en')}
-              className={`min-h-9 rounded-full px-2.5 text-caption font-semibold whitespace-nowrap transition-colors sm:px-3 ${
-                lang === 'en' ? 'bg-primary-600 text-white' : 'text-ink-700 hover:bg-primary-50'
-              }`}
-            >
-              English
-            </button>
-          </div>
+          <button type="button" lang={other} onClick={() => onLang(other)} aria-label={other === 'bn' ? 'বাংলায় দেখুন' : 'View in English'} className={ghost}>
+            {other === 'bn' ? 'বাংলা' : 'English'}
+          </button>
 
           {session ? (
             <div className="hidden items-center gap-1.5 sm:inline-flex">
-              <span className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-primary-200 bg-primary-50/90 px-3 text-caption font-semibold text-primary-800">
-                <User className="size-3.5 shrink-0" aria-hidden />
-                <span>{session.user.short}</span>
-                <span className="text-primary-600">·</span>
-                <span className="text-primary-700">
-                  {lang === 'bn' ? ROLE_LABELS[session.user.role].bn : ROLE_LABELS[session.user.role].en}
-                </span>
+              <span className={`inline-flex min-h-10 items-center gap-1.5 px-2 text-[calc(13px*var(--ts))] ${dark ? 'text-white/85' : 'text-ink-700'}`}>
+                <span className="font-medium">{session.user.short}</span>
+                <span className="opacity-50">·</span>
+                <span>{lang === 'bn' ? ROLE_LABELS[session.user.role].bn : ROLE_LABELS[session.user.role].en}</span>
               </span>
-              <button
-                type="button"
-                onClick={onSignOut}
-                aria-label={lang === 'bn' ? 'সাইন আউট' : 'Sign out'}
-                className="inline-flex min-h-10 items-center gap-1 rounded-full border border-white/75 bg-white/60 px-3 text-caption font-semibold text-ink-700 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700"
-              >
+              <button type="button" onClick={onSignOut} aria-label={lang === 'bn' ? 'সাইন আউট' : 'Sign out'} className={ghost}>
                 <LogOut className="size-3.5 shrink-0" aria-hidden />
                 <span className="hidden xl:inline">{lang === 'bn' ? 'সাইন আউট' : 'Sign out'}</span>
               </button>
@@ -129,7 +130,9 @@ export function PortalHeader({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="portal-btn-press hidden min-h-10 shrink-0 items-center rounded-full bg-primary-600 px-4 text-caption font-semibold whitespace-nowrap text-white hover:bg-primary-700 sm:inline-flex"
+              className={`portal-btn-press hidden min-h-10 shrink-0 items-center rounded-[4px] px-4 text-[calc(13px*var(--ts))] font-medium whitespace-nowrap sm:inline-flex ${
+                dark ? 'bg-white text-primary-700 hover:bg-primary-50' : 'bg-primary-600 text-white hover:bg-primary-700'
+              }`}
             >
               {lang === 'bn' ? 'সাইন ইন' : 'Sign in'}
             </button>

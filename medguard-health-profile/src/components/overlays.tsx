@@ -31,7 +31,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6">
-      <div className="fade-in absolute inset-0 bg-ink-900/40" onClick={onClose} aria-hidden />
+      <div className="fade-in absolute inset-0 bg-night/40" onClick={onClose} aria-hidden />
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id} className="sheet-in safe-bottom relative flex max-h-[90dvh] w-full max-w-[480px] flex-col rounded-t-sheet bg-surface shadow-float focus:outline-none md:max-w-[560px] md:rounded-sheet">
         <div className="flex justify-center pt-2 md:hidden" aria-hidden>
           <span className="h-1 w-10 rounded-full bg-border-input" />
@@ -80,7 +80,7 @@ export function ConfirmDialog({
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-ink-900/40" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 bg-night/40" onClick={onClose} aria-hidden />
       <div role="alertdialog" aria-modal="true" aria-labelledby={id} className="relative w-full max-w-[420px] rounded-sheet bg-surface p-6 shadow-float">
         <h2 id={id} className="text-h2 font-semibold">
           {title}
@@ -118,7 +118,7 @@ export function Toast() {
   if (!toastMsg) return null
   return createPortal(
     <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex justify-center px-4 lg:bottom-8 lg:pl-[248px]" role="status" aria-live="polite">
-      <div className="fade-in flex max-w-[440px] items-center gap-2 rounded-card bg-ink-900 px-4 py-3 text-body font-semibold text-white shadow-float">
+      <div className="fade-in flex max-w-[440px] items-center gap-2 rounded-card bg-night px-4 py-3 text-body font-semibold text-white shadow-float">
         <CheckCircle2 className="size-5 shrink-0 text-success-border" aria-hidden />
         {toastMsg}
       </div>

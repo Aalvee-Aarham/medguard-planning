@@ -16,7 +16,7 @@ export function useOpenSheet() {
   return (path: string) => nav(path, { state: { bg: (loc.state as { bg?: unknown } | null)?.bg ?? loc } })
 }
 
-const STRIPE = { overdue: 'border-l-overdue-text', now: 'border-l-due-text', next: 'border-l-transparent', later: 'border-l-transparent' } as const
+const STRIPE = { overdue: 'border-l-danger-text', now: 'border-l-warning-text', next: 'border-l-transparent', later: 'border-l-transparent' } as const
 
 /**
  * Dose row (W10): time · "Insulin 10 units SC" · bed + name · status chip · Give.

@@ -189,7 +189,7 @@ export function AreaLogin({ area }: { area: Area }) {
               </span>
             ))}
           </div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-500 tabular-nums">
+          <p className="text-sm font-semibold text-ink-700 tabular-nums">
             {t('login.step', { n: stepNo })}
           </p>
 

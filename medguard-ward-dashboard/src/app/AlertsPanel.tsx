@@ -22,7 +22,7 @@ function AlertCard({ alert }: { alert: Alert }) {
   const ago = since(alert.at);
 
   return (
-    <li className={`rounded-2xl border p-3 ${alert.acknowledged ? 'border-border-subtle bg-surface' : TIER_STYLE[alert.tier]}`}>
+    <li className={`rounded-card border p-3 ${alert.acknowledged ? 'border-border-subtle bg-surface' : TIER_STYLE[alert.tier]}`}>
       <div className="flex items-start gap-3">
         <Icon size={20} strokeWidth={1.75} aria-hidden className={`mt-1 shrink-0 ${alert.acknowledged ? 'text-ink-500' : ''}`} />
         <div className="min-w-0 flex-1">

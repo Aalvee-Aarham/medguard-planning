@@ -19,7 +19,7 @@ function FullPage({ icon: Icon, label, children }: { icon: typeof ShieldCheck; l
           <span aria-hidden className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-50 text-primary-600">
             <Icon size={28} strokeWidth={1.75} />
           </span>
-          <p className="mt-4 text-sm font-semibold uppercase tracking-wide text-ink-500">{label}</p>
+          <p className="mt-4 text-sm font-semibold text-ink-500">{label}</p>
           {children}
         </section>
       </div>

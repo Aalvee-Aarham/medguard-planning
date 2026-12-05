@@ -1,5 +1,5 @@
-// Compact Overview strip:
-// summary pills and a slim "next to act" card over a thin heartbeat line.
+// Overview hero band, the same as the other apps' home bands: full-width, "Good morning, {name}" + the ward,
+// then summary pills and a slim "next to act" card, over drifting colour and a heartbeat sweep.
 import { ArrowRight, BedDouble, Hand, ListOrdered, Siren, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PriorityBadge } from '../../components/Chips';
@@ -36,10 +36,10 @@ function NextCard() {
   const top = rankQueue(queue, now).find((r) => r.entry.bedType === 'General');
 
   return (
-    <section aria-labelledby="next-title" className="glass flex w-full flex-wrap items-center gap-3 rounded-2xl py-2 pl-2 pr-3 sm:w-auto sm:flex-nowrap">
-      <span aria-hidden className="skeuo-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"><BedDouble size={20} strokeWidth={1.75} /></span>
+    <section aria-labelledby="next-title" className="glass flex w-full flex-wrap items-center gap-3 rounded-card py-2 pl-2 pr-3 sm:w-auto sm:flex-nowrap">
+      <span aria-hidden className="skeuo-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-control"><BedDouble size={20} strokeWidth={1.75} /></span>
       <div className="min-w-0">
-        <p id="next-title" className="text-xs font-semibold uppercase tracking-wide text-ink-500">{t('hero.next')}</p>
+        <p id="next-title" className="text-xs font-semibold text-ink-500">{t('hero.next')}</p>
         {ready && top ? (
           <p className="flex flex-wrap items-center gap-x-2 font-semibold">
             {t('hero.bedReady', { bed: ready.id })}
@@ -65,8 +65,10 @@ function NextCard() {
 }
 
 export function OverviewHero() {
-  const { beds, queue, openAlerts, ward } = useStore();
+  const { beds, queue, openAlerts, ward, user } = useStore();
   const t = useT();
+  const h = new Date().getHours();
+  const hello = t(h < 12 ? 'greet.morning' : h < 17 ? 'greet.afternoon' : 'greet.evening');
   const occupied = beds.filter((b) => b.status === 'occupied').length;
   const requests = queue.filter((q) => q.urgencyRequest?.status === 'open').length;
 
@@ -78,13 +80,29 @@ export function OverviewHero() {
   ];
 
   return (
-    <div className="relative isolate mb-6 overflow-hidden">
-      {/* Thin heartbeat line behind the strip. Decorative. */}
-      <svg aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 h-10 w-full -translate-y-1/2" viewBox="0 0 1200 120" preserveAspectRatio="none">
-        <path d={ECG} fill="none" stroke="var(--color-primary-600)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity="0.25" />
-      </svg>
-      {/* The page still has a heading for screen readers; there is no visible title by design. */}
-      <h1 className="sr-only">{t('screen.D3.title')} · {ward.name}</h1>
+    // Breaks out of main's padding so it runs the full content width, like Ward and Health Profile (the shell clips overflow).
+    <div className="hero-aurora relative left-1/2 -mt-4 mb-6 w-screen -translate-x-1/2 overflow-hidden border-b border-border-subtle md:-mt-8 md:mb-8 md:w-[calc(100vw-248px)]">
+      {/* Decoration, sized like Ward's band (packages/shared/styles/hero-band.css). */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <span className="blob blob-a -top-24 right-[8%] size-[420px]" />
+        <span className="blob blob-b top-10 right-[34%] size-[300px]" />
+        <span className="blob blob-c -bottom-32 -left-20 size-[380px]" />
+        <div className="hero-grid absolute inset-0" />
+        <svg className="absolute inset-x-0 bottom-2 hidden h-24 w-full md:block" viewBox="0 0 1200 120" preserveAspectRatio="none">
+          <path d={ECG} fill="none" stroke="var(--color-primary-100)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <path d={ECG} pathLength={1} className="ecg-sweep" fill="none" stroke="var(--color-primary-600)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity="0.5" />
+        </svg>
+      </div>
+      <div className="relative mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-6 md:px-8 md:py-8">
+      <div>
+        <h1 className="text-[28px] leading-[1.15] font-bold tracking-tight text-ink-900 lg:text-[40px]">
+          {hello},{' '}
+          <span className="bg-linear-to-r from-night via-primary-600 to-success-text bg-clip-text text-transparent">{user.name.split(' ')[0]}</span>
+        </h1>
+        <p className="mt-1 text-ink-700">
+          <span className="font-semibold text-ink-900">{ward.name}</span> · {ward.hospital}
+        </p>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <ul aria-label={t('hero.summary')} className="flex flex-wrap gap-2">
           {pills.map((p) => (
@@ -94,6 +112,7 @@ export function OverviewHero() {
           ))}
         </ul>
         <NextCard />
+      </div>
       </div>
     </div>
   );

@@ -58,7 +58,7 @@ export function ReasonDialog({ open, title, body, actionLabel, destructive, reas
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 p-6" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-night/40 p-6" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
       <form
         role="dialog"
         aria-modal="true"

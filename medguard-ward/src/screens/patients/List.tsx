@@ -33,7 +33,7 @@ export function PatientsShell() {
 function BedTile({ no, tone }: { no: number; tone?: 'overdue' | 'alert' }) {
   const t = useT()
   return (
-    <span className={cx('grid size-10 shrink-0 place-items-center rounded-full font-bold tabular', tone === 'overdue' ? 'bg-overdue-bg text-overdue-text' : tone === 'alert' ? 'bg-danger-bg text-danger-text' : 'bg-neutral-bg text-ink-900')}>
+    <span className={cx('grid size-10 shrink-0 place-items-center rounded-full font-bold tabular', tone === 'overdue' ? 'bg-danger-bg text-danger-text' : tone === 'alert' ? 'bg-danger-bg text-danger-text' : 'bg-neutral-bg text-ink-900')}>
       <span className="sr-only">{t('Bed {n}', { n: no })}</span>
       <span aria-hidden>{no}</span>
     </span>
@@ -73,7 +73,7 @@ function PatientRow({ p, mine }: { p: Patient; mine: boolean }) {
         <span className="min-w-0 basis-full pl-14 md:basis-auto md:pl-0">
           {next && o ? (
             <>
-              <span className={cx('block text-small font-semibold tabular', g === 'overdue' ? 'text-overdue-text' : 'text-ink-700')}>{fmtTime(next.due)}</span>
+              <span className={cx('block text-small font-semibold tabular', g === 'overdue' ? 'text-danger-text' : 'text-ink-700')}>{fmtTime(next.due)}</span>
               <span className={cx('block tabular', TYPE.context)}>{medLine(o)}</span>
             </>
           ) : (

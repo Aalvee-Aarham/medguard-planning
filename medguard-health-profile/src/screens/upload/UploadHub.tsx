@@ -79,7 +79,7 @@ export function UploadSource() {
 
         <div className="flex min-w-0 flex-col gap-5">
           <header data-rise>
-            <p className="text-caption font-semibold tracking-[0.18em] text-primary-600 uppercase">{t('Upload')} · AI</p>
+            <p className="text-caption font-semibold text-primary-600">{t('Upload')} · AI</p>
             <h1 className="text-h1 font-bold tracking-tight text-ink-900 md:text-display">{t('Add documents')}</h1>
             <p className="mt-1 text-body text-ink-700">{t('Prescriptions, test reports, discharge papers.')}</p>
           </header>

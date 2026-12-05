@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Bell, BellRing, Check, ChevronDown, ChevronRight, CircleHelp, ClipboardList, Home, LayoutGrid, Menu, MessageCircle, Pill, Plus, Search, Settings, Share2, ShieldAlert, Sparkles, Stethoscope, Users, type LucideIcon } from 'lucide-react'
+import { Bell, BellRing, Check, ChevronDown, CircleHelp, ClipboardList, Home, Lock, Menu, MessageCircle, Pill, Plus, Search, Settings, Share2, ShieldAlert, Sparkles, Stethoscope, Users, Wrench, type LucideIcon } from 'lucide-react'
 import { LogoDraw } from '../components/CheckDraw'
-import { EmptyArt } from '../components/art'
+import { LangToggle } from '../components/LangToggle'
+import { devOn, openDevPanel } from '../dev/DevPanel'
 import { useApp } from '../state/store'
 import { useT } from '../i18n'
 import { Avatar, Button, cx } from '../components/ui'
 import { OfflineBanner, StatusChip } from '../components/status'
 import { Sheet } from '../components/overlays'
 import { age } from '../lib/format'
-import { gsap, MOTION_OK, prefersReduced } from '../lib/motion'
+import { gsap, MOTION_OK } from '../lib/motion'
 
 /** H52 profile switcher: avatar + name always shows whose profile is open */
 export function ProfileSwitcher() {
@@ -86,12 +87,12 @@ export function ProfileSwitcher() {
 export const relationLabel = (r: string) => ({ mother: 'Mother', father: 'Father', sister: 'Sister', brother: 'Brother', spouse: 'Spouse', child: 'Child', other: 'Family member', self: 'You' })[r] ?? 'Family member'
 
 function TopBar() {
-  const { s } = useApp()
+  const { s, online } = useApp()
   const t = useT()
   const unread = s.notifications.filter((n) => !n.read).length
   return (
     <header className="topbar sticky top-0 z-30">
-      <div className="flex h-16 items-center gap-2 px-2 lg:h-[76px] lg:px-6">
+      <div className="flex h-16 items-center gap-2 px-2 lg:px-6">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <ProfileSwitcher />
         </div>
@@ -100,11 +101,14 @@ function TopBar() {
             MedGuard
           </span>
         )}
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <TopIcon to="/help" icon={CircleHelp} label={t('Help')} className="hidden sm:grid" />
-          <TopIcon to="/settings" icon={Settings} label={t('Settings')} className="hidden sm:grid" spin />
-          <TopIcon to="/notifications" icon={Bell} label={unread ? t('Notifications, {n} unread', { n: unread }) : t('Notifications')} tip={t('Notifications')} badge={unread} ring />
-          <MoreMenu />
+        <div className="flex items-center gap-2 sm:gap-3">
+          <span className={cx('tb-status hidden sm:inline-flex', !online && 'is-warn')}>{online ? t('Synced') : t('Offline')}</span>
+          <LangToggle className="hidden md:flex" />
+          <NavLink to="/notifications" aria-label={unread ? t('Notifications, {n} unread', { n: unread }) : t('Notifications')} title={t('Notifications')} className="tb-icon-btn">
+            <Bell className="size-5" strokeWidth={1.75} aria-hidden />
+            {!!unread && <span className="tb-count">{unread}</span>}
+          </NavLink>
+          <UserMenu />
         </div>
       </div>
       <OfflineBanner />
@@ -113,22 +117,13 @@ function TopBar() {
   )
 }
 
-/** Round glass icon button for the top bar, with a label that drops in on hover or focus */
-function TopIcon({ to, icon: Icon, label, tip, badge, className, spin, ring }: { to: string; icon: LucideIcon; label: string; tip?: string; badge?: number; className?: string; spin?: boolean; ring?: boolean }) {
-  return (
-    <NavLink to={to} aria-label={label} className={({ isActive }) => cx('top-icon group relative size-11 place-items-center rounded-2xl', !className && 'grid', className, isActive && 'is-active')}>
-      <Icon className={cx('size-[22px] transition-transform duration-300', spin && 'group-hover:rotate-90', ring && 'group-hover:animate-[bell-ring_600ms_ease-in-out]')} strokeWidth={1.75} aria-hidden />
-      {!!badge && <span className="badge-pop absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-danger-text px-1 text-caption font-semibold text-white">{badge}</span>}
-      <span aria-hidden className="top-tip pointer-events-none absolute top-full left-1/2 mt-2 -translate-x-1/2 rounded-full px-2.5 py-1 text-caption font-semibold whitespace-nowrap">
-        {tip ?? label}
-      </span>
-    </NavLink>
-  )
-}
-
-/** "More" menu: Premium and Share and access (plus Help and Settings on phones, where the icons are hidden) */
-function MoreMenu() {
+/**
+ * Avatar + name + ▾, the same as the other MedGuard apps. Holds what used to be separate top-bar icons and the More menu:
+ * Settings, Help, Premium, Share and access, All MedGuard apps, Lock.
+ */
+function UserMenu() {
   const t = useT()
+  const { s, mutate } = useApp()
   const loc = useLocation()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
@@ -144,52 +139,38 @@ function MoreMenu() {
       document.removeEventListener('keydown', esc)
     }
   }, [open])
-  const items: { to: string; icon: LucideIcon; label: string; sub: string; premium?: boolean; phone?: boolean }[] = [
-    { to: '/premium', icon: Sparkles, label: 'Premium', sub: 'More profiles, searches and storage', premium: true },
-    { to: '/share/access', icon: Share2, label: 'Share and access', sub: 'Who can see your record' },
-    { to: '/help', icon: CircleHelp, label: 'Help', sub: 'Answers and support', phone: true },
-    { to: '/settings', icon: Settings, label: 'Settings', sub: 'Account, app and your data', phone: true },
+  const name = s.account.name
+  const initials = name.split(' ').map((p) => p[0]).slice(0, 2).join('')
+  const items: { to: string; icon: LucideIcon; label: string }[] = [
+    { to: '/settings', icon: Settings, label: 'Settings' },
+    { to: '/help', icon: CircleHelp, label: 'Help' },
+    { to: '/premium', icon: Sparkles, label: 'Premium' },
+    { to: '/share/access', icon: Share2, label: 'Share and access' },
   ]
   return (
-    <div ref={box} className="relative">
-      <button type="button" aria-haspopup="true" aria-expanded={open} aria-label={t('More')} onClick={() => setOpen((o) => !o)} className={cx('top-icon group relative grid size-11 place-items-center rounded-2xl', open && 'is-active')}>
-        <LayoutGrid className={cx('size-[22px] transition-transform duration-300', open ? 'rotate-45' : 'group-hover:rotate-45')} strokeWidth={1.75} aria-hidden />
-        {!open && (
-          <span aria-hidden className="top-tip pointer-events-none absolute top-full left-1/2 mt-2 -translate-x-1/2 rounded-full px-2.5 py-1 text-caption font-semibold whitespace-nowrap">
-            {t('More')}
-          </span>
-        )}
+    <div ref={box} className="relative shrink-0 sm:border-l sm:border-border-subtle sm:pl-3">
+      <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label={t('Account menu') + ' · ' + name} onClick={() => setOpen((o) => !o)} className="tb-user">
+        <span aria-hidden className="tb-avatar">{initials}</span>
+        <span className="tb-user-name hidden max-w-32 truncate lg:block">{name}</span>
+        <ChevronDown className="hidden size-4 text-ink-700 sm:block" aria-hidden />
       </button>
       {open && (
-        <div className="more-pop absolute top-full right-0 z-40 mt-3 w-[300px] origin-top-right rounded-[24px] p-2">
-          <ul className="flex flex-col gap-1">
-            {items.map((it, i) => (
-              <li key={it.to} className={cx(it.phone && 'sm:hidden')} style={{ '--i': i } as React.CSSProperties}>
-                <NavLink to={it.to} className={({ isActive }) => cx('more-item group flex min-h-14 items-center gap-3 rounded-2xl p-2', it.premium && 'is-premium', isActive && 'is-active')}>
-                  <span className={cx('grid size-11 shrink-0 place-items-center rounded-xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105', it.premium ? 'premium-icon' : 'skeuo-icon')}>
-                    <it.icon className="size-5" strokeWidth={1.75} aria-hidden />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-ink-900">{t(it.label)}</span>
-                    <span className="block truncate text-caption text-ink-700">{t(it.sub)}</span>
-                  </span>
-                  <ChevronRight className="size-4 text-ink-500 transition-transform group-hover:translate-x-0.5" aria-hidden />
-                </NavLink>
-              </li>
-            ))}
-            <li className="border-t border-border-subtle pt-1 mt-1">
-              <a href="/" className="more-item group flex min-h-14 items-center gap-3 rounded-2xl p-2">
-                <span className="skeuo-icon grid size-11 shrink-0 place-items-center rounded-xl">
-                  <Home className="size-5" strokeWidth={1.75} aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold text-ink-900">{t('All MedGuard apps')}</span>
-                  <span className="block truncate text-caption text-ink-700">{t('Return to platform doorway')}</span>
-                </span>
-                <ChevronRight className="size-4 text-ink-500 transition-transform group-hover:translate-x-0.5" aria-hidden />
-              </a>
-            </li>
-          </ul>
+        <div role="menu" className="tb-menu">
+          <div className="tb-menu-head">
+            <p className="truncate font-semibold">{name}</p>
+            <p className="truncate text-small text-ink-700">{s.account.phone ?? s.account.email}</p>
+          </div>
+          {items.map((it) => (
+            <NavLink key={it.to} to={it.to} role="menuitem" className="tb-menu-item">
+              <it.icon strokeWidth={1.75} aria-hidden /> {t(it.label)}
+            </NavLink>
+          ))}
+          <a href="/" role="menuitem" className="tb-menu-item lg:hidden">
+            <Home strokeWidth={1.75} aria-hidden /> {t('All MedGuard apps')}
+          </a>
+          <button type="button" role="menuitem" onClick={() => mutate((d) => void (d.session.locked = true))} className="tb-menu-item">
+            <Lock strokeWidth={1.75} aria-hidden /> {t('Lock screen')}
+          </button>
         </div>
       )}
     </div>
@@ -287,91 +268,76 @@ function BottomNav() {
 }
 
 /**
- * Desktop sidebar: a floating glass dock of icon tiles, only as tall as its items, centred on the left edge and gently bobbing, (1024 px and up; phones keep the bottom nav).
- * Hover works like a dock: the tile under the pointer and its neighbours grow, the tile glows and
- * tilts, and its name slides out in a glass label. Labels also show on keyboard focus and stay in the
- * accessibility tree, so screen readers read every link by name. A glowing marker slides to the open page.
- * Settings, Help, Premium, Share and access and Notifications live in the top bar.
+ * Desktop sidebar (1024 px and up; phones keep the bottom nav), the same as Admin Console, Ward app and Ward Dashboard:
+ * 248 px, white, labelled links; active page = primary-50 background, primary-700 text and a 3 px blue bar on the left.
+ * Upload sits at the top as the main action. Settings, Help, Premium, Share and access and Notifications live in the top bar.
  */
 function Sidebar() {
   const { s } = useApp()
   const t = useT()
-  const loc = useLocation()
-  const list = useRef<HTMLUListElement>(null)
-  const [mark, setMark] = useState<{ y: number; on: boolean }>({ y: 0, on: false })
-  const items: { to: string; icon: LucideIcon; label: string }[] = [
-    ...(s.account.type === 'doctor' ? [{ to: '/doctor', icon: Stethoscope, label: 'Doctor home' }] : []),
-    { to: '/home', icon: Home, label: 'Home' },
-    { to: '/record', icon: ClipboardList, label: 'My Record' },
-    { to: '/ai', icon: MessageCircle, label: 'Ask AI' },
-    { to: '/medicines', icon: Pill, label: 'Medicines' },
-    { to: '/similar', icon: Search, label: 'Similar cases' },
-    { to: '/family', icon: Users, label: 'Family' },
+  const groups: { label: string; items: { to: string; icon: LucideIcon; label: string }[] }[] = [
+    {
+      label: 'My health',
+      items: [
+        ...(s.account.type === 'doctor' ? [{ to: '/doctor', icon: Stethoscope, label: 'Doctor home' }] : []),
+        { to: '/home', icon: Home, label: 'Home' },
+        { to: '/record', icon: ClipboardList, label: 'My Record' },
+        { to: '/medicines', icon: Pill, label: 'Medicines' },
+      ],
+    },
+    {
+      label: 'Tools',
+      items: [
+        { to: '/ai', icon: MessageCircle, label: 'Ask AI' },
+        { to: '/similar', icon: Search, label: 'Similar cases' },
+      ],
+    },
+    { label: 'People', items: [{ to: '/family', icon: Users, label: 'Family' }] },
   ]
-
-  // slide the marker to the active tile
-  useEffect(() => {
-    const el = list.current?.querySelector<HTMLElement>('a.is-active')
-    if (!el || !list.current) return setMark((m) => ({ ...m, on: false }))
-    setMark({ y: el.offsetTop + el.offsetHeight / 2, on: true })
-  }, [loc.pathname, items.length])
-
-  // dock magnification: --m on each tile from its distance to the pointer
-  useEffect(() => {
-    const ul = list.current
-    if (!ul || prefersReduced() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
-    const tiles = () => Array.from(ul.querySelectorAll<HTMLElement>('.rail-tile'))
-    let raf = 0
-    const move = (e: PointerEvent) => {
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => {
-        for (const el of tiles()) {
-          const r = el.getBoundingClientRect()
-          const d = Math.abs(e.clientY - (r.top + r.height / 2))
-          const m = Math.max(0, 1 - d / 110)
-          el.style.setProperty('--m', (m * m).toFixed(3))
-          el.style.setProperty('--ry', `${((e.clientX - (r.left + r.width / 2)) / r.width) * 18}deg`)
-          el.style.setProperty('--rx', `${(((r.top + r.height / 2) - e.clientY) / r.height) * 18}deg`)
-        }
-      })
-    }
-    const leave = () => {
-      cancelAnimationFrame(raf)
-      for (const el of tiles()) {
-        el.style.setProperty('--m', '0')
-        el.style.setProperty('--rx', '0deg')
-        el.style.setProperty('--ry', '0deg')
-      }
-    }
-    ul.addEventListener('pointermove', move)
-    ul.addEventListener('pointerleave', leave)
-    return () => {
-      cancelAnimationFrame(raf)
-      ul.removeEventListener('pointermove', move)
-      ul.removeEventListener('pointerleave', leave)
-    }
-  }, [])
-
   return (
-    <aside className="rail glass-strong fixed left-4 z-40 hidden w-[80px] flex-col items-center rounded-[32px] py-4 lg:flex">
-      <NavLink to="/upload" aria-label={t('Upload')} className="rail-upload group relative grid size-14 place-items-center rounded-[20px] text-white">
-        <Plus className="size-7 transition-transform duration-300 group-hover:rotate-90" strokeWidth={2.25} aria-hidden />
-        <span aria-hidden className="rail-tip">{t('Upload')}</span>
-      </NavLink>
-      <nav aria-label={t('Main')} className="relative mt-5 flex w-full flex-col items-center">
-        <span aria-hidden className={cx('rail-mark', mark.on && 'on')} style={{ transform: `translateY(${mark.y}px)` }} />
-        <ul ref={list} className="flex flex-col items-center gap-2.5">
-          {items.map(({ to, icon: Icon, label }) => (
-            <li key={to}>
-              <NavLink to={to} className={({ isActive }) => cx('rail-tile group relative grid size-[52px] place-items-center rounded-[18px]', isActive && 'is-active')}>
-                <span aria-hidden className="rail-glow" />
-                <Icon className="rail-ico relative size-6" strokeWidth={1.75} aria-hidden />
-                <span className="rail-tip">{t(label)}</span>
-              </NavLink>
-            </li>
-          ))}
-        </ul>
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-border-subtle bg-surface lg:flex">
+      <div className="side-brand">
+        <LogoDraw size={36} />
+        <div className="min-w-0">
+          <span className="side-brand-name">MedGuard</span>
+          <span className="side-brand-app truncate">{t('Health Profile')}</span>
+        </div>
+      </div>
+      <div className="p-4">
+        <NavLink to="/upload" className="btn flex min-h-12 lg:min-h-10 w-full items-center justify-center gap-2 rounded-control bg-primary-600 px-4 font-semibold text-white hover:bg-primary-700">
+          <Plus className="size-5" strokeWidth={2} aria-hidden />
+          {t('Upload')}
+        </NavLink>
+      </div>
+      <nav aria-label={t('Main')} className="flex-1 overflow-y-auto pb-3">
+        {groups.map((g) => (
+          <div key={g.label} role="group" aria-label={t(g.label)} className="mb-3">
+            <p className="side-group" aria-hidden>
+              {t(g.label)}
+            </p>
+            <ul className="flex flex-col gap-0.5">
+              {g.items.map(({ to, icon: Icon, label }) => (
+                <li key={to}>
+                  <NavLink to={to} className="side-link">
+                    <Icon strokeWidth={1.75} aria-hidden />
+                    <span className="truncate">{t(label)}</span>
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </nav>
+      <div className="side-foot">
+        <a href="/" className="side-foot-link">
+          <Home className="size-4" aria-hidden /> {t('All MedGuard apps')}
+        </a>
+        {devOn() && (
+          <button type="button" onClick={openDevPanel} className="side-dev-btn">
+            <Wrench className="size-4" aria-hidden /> Dev panel
+          </button>
+        )}
+      </div>
     </aside>
   )
 }
@@ -397,7 +363,7 @@ export function AppLayout() {
         Skip to content
       </a>
       <Sidebar />
-      <div className="pb-24 lg:pb-8 lg:pl-[108px]">
+      <div className="pb-24 lg:pb-8 lg:pl-[248px]">
         <TopBar />
         <main id="main" ref={ref} className="mx-auto w-full max-w-[1440px]">
           <Outlet />
@@ -408,28 +374,24 @@ export function AppLayout() {
   )
 }
 
-/** Onboarding and auth. Phone: one column. Desktop: brand panel on the left, the form column on the right. */
+/** Onboarding and auth: the shared MedGuard sky scene (packages/shared/styles/auth-scene.css) with a white card, same as the other apps' logins. */
 export function BareLayout() {
-  const t = useT()
   return (
-    <div className="min-h-dvh bg-page lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(480px,560px)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col justify-between bg-primary-50 p-12 lg:flex" aria-hidden>
-        <div className="flex items-center gap-3">
-          <LogoDraw size={48} />
-          <span className="text-h1 font-bold text-primary-700">MedGuard</span>
+    <div className="auth-scene relative flex min-h-dvh flex-col overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="auth-orb top-[-80px] left-[-80px] h-80 w-80" />
+        <div className="auth-orb top-1/3 right-[-60px] h-64 w-64 [animation-duration:18s]" />
+        <svg className="auth-wave h-24" viewBox="0 0 1440 110" preserveAspectRatio="none">
+          <path d="M0 60 Q180 20 360 60 T720 60 T1080 60 T1440 60 V110 H0Z" />
+        </svg>
+      </div>
+      <div className="relative z-10 flex flex-1 items-center justify-center px-3 py-6 md:px-6 md:pb-20">
+        <div className="auth-card w-full max-w-[480px] rounded-dialog border border-border-subtle bg-surface shadow-float">
+          <OfflineBanner />
+          <main id="main">
+            <Outlet />
+          </main>
         </div>
-        <div className="max-w-md">
-          <EmptyArt kind="docs" />
-          <p className="mt-6 text-display font-bold text-ink-900">{t('One record for every report')}</p>
-          <p className="mt-2 text-body text-ink-700">{t('You decide who sees your record. Every view is logged, and you are told when a hospital opens it.')}</p>
-        </div>
-        <p className="text-small text-ink-700">{t('Made by Team O(1), Ahsanullah University of Science and Technology.')}</p>
-      </aside>
-      <div className="app-col lg:max-w-none lg:border-l lg:border-border-subtle lg:bg-surface">
-        <OfflineBanner />
-        <main id="main">
-          <Outlet />
-        </main>
       </div>
     </div>
   )

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Wrench, X } from 'lucide-react'
 import { useApp, uid } from '../state/store'
@@ -10,11 +10,21 @@ import type { Role } from '../mock/types'
  * Dev panel (PLAN.md section 9): floating button, dev builds only (or ?dev in the URL).
  * Not translated on purpose: it is a developer tool, not part of the product.
  */
+const isOn = () => import.meta.env.DEV || new URLSearchParams(location.search).has('dev') || sessionStorage.getItem('mg-dev') === '1'
+/** The sidebar shows a Dev button when this is on; it opens the panel with this window event. */
+export const devOn = isOn
+export const openDevPanel = () => window.dispatchEvent(new Event('medguard:open-dev'))
+
 export function DevPanel() {
   const { s, mutate, reset, toast } = useApp()
   const nav = useNavigate()
   const [open, setOpen] = useState(false)
-  const enabled = import.meta.env.DEV || new URLSearchParams(location.search).has('dev') || sessionStorage.getItem('mg-dev') === '1'
+  useEffect(() => {
+    const show = () => setOpen(true)
+    window.addEventListener('medguard:open-dev', show)
+    return () => window.removeEventListener('medguard:open-dev', show)
+  }, [])
+  const enabled = isOn()
   if (!enabled) return null
   if (new URLSearchParams(location.search).has('dev')) sessionStorage.setItem('mg-dev', '1')
   const now = () => new Date().toISOString()
@@ -92,7 +102,7 @@ export function DevPanel() {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label="Open dev panel" className="fixed right-3 bottom-24 z-40 grid lg:right-6 lg:bottom-6 size-12 place-items-center rounded-full border border-border-input bg-surface text-ink-700 shadow-float">
+      <button type="button" onClick={() => setOpen(true)} aria-label="Open dev panel" className="fixed right-3 bottom-24 z-40 grid lg:hidden size-12 place-items-center rounded-full border border-border-input bg-surface text-ink-700 shadow-float">
         <Wrench className="size-5" />
       </button>
       {open && (

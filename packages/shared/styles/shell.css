@@ -1,0 +1,248 @@
+/* App shell pieces shared by all 4 apps (user decision 2026-12-06): sidebar brand block, section labels, links,
+   sidebar footer (All MedGuard apps + Dev), and the top bar's right side (status chip, icon button + count, avatar menu).
+   Sizes use --ts so Ward and Health Profile's text-size setting still scales them (Admin/Dashboard fall back to 1). */
+@layer components {
+  /* Sidebar: logo + "MedGuard" + app name, 64 px, lined up with the 64 px top bar */
+  .side-brand {
+    display: flex;
+    height: 64px;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .side-brand-logo {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: var(--radius-control);
+    background: var(--color-primary-600);
+    color: var(--color-surface);
+  }
+  .side-brand-name {
+    display: block;
+    font-size: calc(14px * var(--ts, 1));
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--color-ink-900);
+  }
+  .side-brand-app {
+    display: block;
+    font-size: calc(12px * var(--ts, 1));
+    line-height: 1.25;
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+  .side-group {
+    padding: 8px 20px 4px;
+    font-size: calc(12px * var(--ts, 1));
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+  /* Link: full width, current page = tint + 3 px blue left edge */
+  .side-link {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    border-left: 3px solid transparent;
+    font-size: calc(14px * var(--ts, 1));
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .side-link:hover {
+    background: var(--color-page);
+    color: var(--color-ink-900);
+  }
+  .side-link[aria-current='page'] {
+    border-left-color: var(--color-primary-600);
+    background: var(--color-primary-50);
+    color: var(--color-primary-700);
+  }
+  .side-link > svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  .side-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+  .side-foot-link,
+  .side-dev-btn {
+    display: flex;
+    height: 40px;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: var(--radius-control);
+    padding: 0 12px;
+    font-size: calc(14px * var(--ts, 1));
+    font-weight: 600;
+  }
+  .side-foot-link {
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-surface);
+    color: var(--color-primary-700);
+  }
+  .side-foot-link:hover {
+    background: var(--color-primary-50);
+  }
+  .side-dev-btn {
+    background: var(--color-night);
+    color: var(--color-surface);
+  }
+  .side-dev-btn:hover {
+    opacity: 0.9;
+  }
+
+  /* Top bar, right side: status chip -> EN/BN -> bell -> avatar menu */
+  .tb-status {
+    display: inline-flex;
+    height: 32px;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    border-radius: 9999px;
+    border: 1px solid var(--color-success-border);
+    background: var(--color-success-bg);
+    padding: 0 12px;
+    font-size: calc(12px * var(--ts, 1));
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-success-text);
+  }
+  .tb-status::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: currentColor;
+  }
+  .tb-status.is-warn {
+    border-color: var(--color-warning-border);
+    background: var(--color-warning-bg);
+    color: var(--color-warning-text);
+  }
+  .tb-status.is-bad {
+    border-color: var(--color-danger-border);
+    background: var(--color-danger-bg);
+    color: var(--color-danger-text);
+  }
+  .tb-status.is-idle {
+    border-color: var(--color-border-subtle);
+    background: var(--color-neutral-bg);
+    color: var(--color-ink-700);
+  }
+  .tb-icon-btn {
+    position: relative;
+    display: inline-grid;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: var(--radius-control);
+    color: var(--color-ink-700);
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .tb-icon-btn:hover,
+  .tb-icon-btn.is-active,
+  .tb-icon-btn[aria-current='page'] {
+    background: var(--color-primary-50);
+    color: var(--color-primary-700);
+  }
+  .tb-count {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    display: grid;
+    min-width: 20px;
+    height: 20px;
+    place-items: center;
+    border-radius: 9999px;
+    background: var(--color-danger-text);
+    padding: 0 4px;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+  }
+  .tb-user {
+    display: flex;
+    height: 40px;
+    align-items: center;
+    gap: 10px;
+    border-radius: var(--radius-control);
+    padding: 0 8px 0 4px;
+    text-align: left;
+    color: var(--color-ink-900);
+  }
+  .tb-user:hover {
+    background: var(--color-page);
+  }
+  .tb-avatar {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 9999px;
+    background: var(--color-night);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-surface);
+  }
+  .tb-user-name {
+    font-size: calc(14px * var(--ts, 1));
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tb-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 40;
+    margin-top: 8px;
+    width: 240px;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-surface);
+    padding: 6px 0;
+    box-shadow: var(--shadow-float);
+  }
+  .tb-menu-head {
+    border-bottom: 1px solid var(--color-border-subtle);
+    padding: 8px 16px;
+  }
+  .tb-menu-item {
+    display: flex;
+    min-height: 44px;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px;
+    font-size: calc(14px * var(--ts, 1));
+    color: var(--color-ink-900);
+    text-align: left;
+  }
+  .tb-menu-item:hover,
+  .tb-menu-item[aria-current='page'] {
+    background: var(--color-primary-50);
+  }
+  .tb-menu-item > svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+}

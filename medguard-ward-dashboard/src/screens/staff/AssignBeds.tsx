@@ -82,7 +82,7 @@ export function AssignBeds() {
                   setOver(null);
                   setDragBed(null);
                 }}
-                className={`flex flex-col rounded-[20px] border-2 bg-surface ${over === n.id ? 'border-primary-600 bg-primary-50' : overRatio ? 'border-warning-border' : 'border-border-subtle'}`}
+                className={`flex flex-col rounded-card border-2 bg-surface ${over === n.id ? 'border-primary-600 bg-primary-50' : overRatio ? 'border-warning-border' : 'border-border-subtle'}`}
               >
                 <div className="border-b border-border-subtle p-4">
                   <h2 className="text-lg font-semibold">{n.name}</h2>

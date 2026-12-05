@@ -85,10 +85,14 @@ export function Gates({ children }: { children: ReactNode }) {
       </div>
     )
 
+  const locked = s.session.signedIn && s.session.locked && !PUBLIC.test(loc.pathname)
   return (
     <>
-      {children}
-      {s.session.signedIn && s.session.locked && !PUBLIC.test(loc.pathname) && <LockScreen overlay />}
+      {/* Kept mounted under the lock so unsaved input survives; inert so Tab and screen readers can't reach it */}
+      <div className="contents" inert={locked || undefined} aria-hidden={locked || undefined}>
+        {children}
+      </div>
+      {locked && <LockScreen overlay />}
       <LimitSheet />
       <Toast />
       <DevPanel />
